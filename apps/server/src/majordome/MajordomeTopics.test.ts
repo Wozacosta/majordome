@@ -158,10 +158,14 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("MajordomeTopics"
       assert.isTrue(first.isVault);
       assert.equal(first.projectsFolder, "projects");
       assert.includeMembers([...first.folders], ["personal/fitness", "projects/flat-move"]);
-      assert.deepEqual(first.suggestions, [
-        { title: "Flat move", folder: "projects/flat-move" },
-        { title: "Fitness", folder: "personal/fitness" },
-      ]);
+      // Order follows when the notes changed, which the test can't pin down.
+      assert.sameDeepMembers(
+        [...first.suggestions],
+        [
+          { title: "Flat move", folder: "projects/flat-move" },
+          { title: "Fitness", folder: "personal/fitness" },
+        ],
+      );
 
       yield* service.create({
         projectId: vaultProject,
