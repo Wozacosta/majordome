@@ -84,8 +84,7 @@ light; the wordmark can show the daemon inside the name: **majord**ome.
   choice at install beside "this computer" and "your own server". The assistant there runs on an
   API key Majordome holds, one per customer with a monthly spend cap, and the customer pays one
   flat price: the server, a small margin and about $20 of AI (2026-11-23). A customer's Claude
-  plan is not signed in on our machines, and they are not asked
-  for their own API key: getting one is a step people who are not technical will not do. One good
+  plan is not signed in on our machines, and they are not asked for their own API key: getting one is a step people who are not technical will not do. One good
   default is enough to start, with no model picker: Claude Sonnet 5.5 for chat and routines,
   Claude Haiku 5.5 for small jobs such as sorting the reading list and summarising notes. Opus
   5.5, measured on a week of real use, came to about $108 a month against about $54 for Sonnet;
