@@ -598,6 +598,11 @@
         margin-top: 20px;
       }
 
+      /* Majordome has no triage tool, so the report command is hidden. */
+      #boot-error details > div:has(#boot-error-command) {
+        display: none;
+      }
+
       #boot-error details > a {
         display: block;
         width: fit-content;
