@@ -14,6 +14,11 @@ Not released yet.
   French. The voice is free and needs no key: it is made on the phone. The first time, Majordome
   asks to download it (145 MB, fetched once from GitHub). Choose among its voices, or remove the
   download, in **Settings > Voice > Speaking**. Not on Android yet.
+- **Replies read aloud on the Mac and in the browser.** The same speaker button sits next to Copy
+  under each answer, and `Cmd+Shift+U` (or **Read the latest reply aloud** in the command palette)
+  reads the newest one. Press again to stop. The speech is made on your computer, by its graphics
+  card. The first time, Majordome asks to download the voice (220 MB on most computers, fetched
+  once). The button is not shown in a browser without WebGPU.
 - **A note about you.** `me.md` in your notes folder holds what forms, bookings and letters ask
   for: your name, address, phone, work, household and emergency contact. Every chat starts
   knowing your name and contact details and reads the rest when a task needs it. Your assistant
@@ -47,6 +52,8 @@ Not released yet.
 - Say "My passport number is 19AB12345, it expires on 2 April 2031". Check that **Settings >
   Passwords and keys** lists `passport-number` with its last day, and that `me.md` has no number.
 - If your notes are older than this version, ask "Fill in me.md from my notes."
+- On the Mac, press `Cmd+Shift+U` after an answer arrives and listen while you do something else.
+  Open another chat: it stops.
 
 ## 0.10.80
 
