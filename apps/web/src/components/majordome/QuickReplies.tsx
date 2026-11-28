@@ -1,3 +1,8 @@
+import {
+  QUICK_REPLIES_LABEL,
+  QUICK_REPLY_NOT_SENT,
+  quickReplyChoices,
+} from "@t3tools/shared/majordomeQuickReplies";
 import { use, useState } from "react";
 
 import { TimelineRowActivityCtx, TimelineRowCtx } from "../chat/timelineRowContext";
@@ -28,12 +33,12 @@ export function QuickReplies(props: {
     setSentRowId(props.rowId);
     onSendAppMessage(reply).catch(() => {
       setSentRowId(null);
-      toastManager.add({ type: "error", title: "Your reply could not be sent. Try again." });
+      toastManager.add({ type: "error", title: QUICK_REPLY_NOT_SENT });
     });
   };
   return (
-    <div role="group" aria-label="Quick replies" className="mt-2 flex flex-wrap gap-1.5">
-      {[...new Set(props.replies)].map((reply) => (
+    <div role="group" aria-label={QUICK_REPLIES_LABEL} className="mt-2 flex flex-wrap gap-1.5">
+      {quickReplyChoices(props.replies).map((reply) => (
         <Button key={reply} type="button" size="xs" variant="outline" onClick={() => send(reply)}>
           {reply}
         </Button>

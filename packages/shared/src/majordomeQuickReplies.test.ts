@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { splitQuickReplies } from "./QuickReplies.logic";
+import { quickReplyChoices, splitQuickReplies } from "./majordomeQuickReplies.ts";
 
 describe("splitQuickReplies", () => {
   it.each([
@@ -38,5 +38,9 @@ describe("splitQuickReplies", () => {
     }
     expect(splitQuickReplies("Shall I?\n\nRemember", true).body).toBe("Shall I?\n\nRemember");
     expect(splitQuickReplies("Shall I?\n\n", true).body).toBe("Shall I?\n\n");
+  });
+
+  it("offers a reply written twice once", () => {
+    expect(quickReplyChoices(["Yes", "No", "Yes"])).toEqual(["Yes", "No"]);
   });
 });

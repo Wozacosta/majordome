@@ -12,11 +12,7 @@ import { useAtomCommand } from "../state/use-atom-command";
 import { findSetupChats, isSetupChat, type SetupChatRef } from "./setupChat.logic";
 import { majordomeEnvironment, vaultTopicsAtom } from "./state";
 
-export {
-  phoneSettingsPage,
-  SETUP_CHAT_BUTTON_LABEL,
-  SETUP_CHAT_PLACEHOLDER,
-} from "./setupChat.logic";
+export { SETUP_CHAT_BUTTON_LABEL, SETUP_CHAT_PLACEHOLDER } from "./setupChat.logic";
 
 /** Each reachable computer's Set-up chat. Empty when none of them knows it. */
 function useSetupChats(): ReadonlyArray<SetupChatRef> {

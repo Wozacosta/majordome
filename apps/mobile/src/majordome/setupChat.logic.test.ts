@@ -1,7 +1,7 @@
 import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { findSetupChats, isSetupChat, phoneSettingsPage } from "./setupChat.logic";
+import { findSetupChats, isSetupChat, phoneScreenFor } from "./setupChat.logic";
 
 const mac = EnvironmentId.make("mac");
 const server = EnvironmentId.make("server");
@@ -53,14 +53,56 @@ describe("isSetupChat", () => {
   });
 });
 
-describe("phoneSettingsPage", () => {
-  it("opens the phone's own page for what the owner alone can do", () => {
-    expect(phoneSettingsPage("/settings/providers")).toBe("SettingsProviderAccounts");
-    expect(phoneSettingsPage("/settings/voice")).toBe("SettingsVoice");
+describe("phoneScreenFor", () => {
+  const phone = { chatEnvironmentId: "mac", hasAccount: true };
+
+  it.each([
+    ["/settings/providers", "SettingsProviderAccounts"],
+    ["/settings/appearance", "SettingsAppearance"],
+    ["/settings/voice", "SettingsVoice"],
+    ["/settings/secrets", "SettingsSavedKeys"],
+    ["/settings/archived", "SettingsArchive"],
+    ["/settings/account", "SettingsAccount"],
+    ["/settings/connections", "SettingsEnvironments"],
+    ["/settings/phone", "SettingsPhoneNotifications"],
+    ["/settings/about", "SettingsAbout"],
+    ["/routines", "SettingsScheduledTasks"],
+    ["/reminders", "SettingsScheduledTasks"],
+  ])("opens the phone's own page for %s", (pathname, page) => {
+    expect(phoneScreenFor(pathname, phone)).toEqual({ opens: { page } });
   });
 
-  it("has no page for a screen only the computer's app has", () => {
-    expect(phoneSettingsPage("/settings/backup")).toBeNull();
-    expect(phoneSettingsPage("/routines")).toBeNull();
+  it("opens the chat's own computer for what the phone keeps on a computer's page", () => {
+    expect(phoneScreenFor("/settings/threads", phone)).toEqual({
+      opens: { page: "SettingsEnvironmentDetail", environmentId: "mac" },
+    });
+  });
+
+  it.each([
+    ["/settings/backup", "Back up my brain"],
+    ["/settings/connectors", "Connections"],
+    ["/settings/always-on", "Your servers"],
+    ["/settings/private-documents", "Private documents"],
+    ["/settings/skills", "Skills"],
+    ["/settings/overview", "Status"],
+    ["/todos", "To-dos"],
+    ["/reading", "Reading list"],
+    ["/notes", "Notes"],
+  ])("names %s as a page of the computer", (pathname, onComputer) => {
+    expect(phoneScreenFor(pathname, phone)).toEqual({ opens: null, onComputer });
+  });
+
+  it("has no account page in a build with no account service", () => {
+    expect(phoneScreenFor("/settings/account", { ...phone, hasAccount: false })).toEqual({
+      opens: null,
+      onComputer: "Your account",
+    });
+  });
+
+  it("gives no name to a screen it has never heard of", () => {
+    expect(phoneScreenFor("/settings/constructor", phone)).toEqual({
+      opens: null,
+      onComputer: null,
+    });
   });
 });

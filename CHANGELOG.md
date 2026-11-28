@@ -23,8 +23,26 @@ The section for a version is also the text of its release on GitHub.
   and the page that brings you back said T3 Code too. So did messages about an AI account
   that is off, not installed or out of date.
 
+- **On the phone, you can allow what the assistant asks for.** When it asked before changing
+  a setting, or to open one of your private documents, the phone showed a box to type a
+  value in, so the only answer was no. It now shows the same card as the computer: **Allow**
+  (or **Allow once** for a document) and **Don't allow**. The Set-up chat on the phone can
+  change settings again.
+- **Replies the assistant offers are buttons on the phone.** An answer that ended with
+  "Replies: Yes, set it | No thanks" showed that line as text. The line is gone, and each
+  reply is a button under the latest answer: a tap sends it.
+- **A link to a Settings page opens that page on the phone.** Passwords and keys, Archived
+  chats, Your account, Computers, Notifications, Routines and About open, as the Claude plan,
+  look and language, and voice already did. For a page only the computer has, the phone
+  now names it: "Skills is on your computer".
+
 **Try this**
 
+- On the phone, open Settings, press the button at the top right and ask "Let routines work
+  for up to 45 minutes", then press **Allow** on the card.
+- On the phone, ask for a reminder without saying when. When the answer ends with a
+  question, tap one of the replies under it.
+- On the phone, ask "Where do I keep my passwords?" and tap the link in the answer.
 - On the phone, with a new server, press **Later** on "Your AI", start your notes, then sign
   in to an AI from the card on top of home.
 - On an Android phone, open Settings, then Notifications, and press "Send a test".

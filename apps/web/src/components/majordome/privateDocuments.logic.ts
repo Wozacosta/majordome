@@ -4,8 +4,8 @@ import {
   MAJORDOME_PRIVATE_DOCUMENT_NAME_MAX,
   type MajordomePrivateDocument,
   type MajordomePrivateDocumentAccess,
-  type OrchestrationV2TurnItem,
 } from "@t3tools/contracts";
+import { ownerRequestFailureMessage } from "@t3tools/shared/majordomeOwnerRequests";
 
 /** "passport_scan-2031.PDF" is offered as "passport scan 2031"; the owner can change it. */
 export function defaultDocumentName(fileName: string): string {
@@ -41,15 +41,7 @@ export function nameProblem(
 
 /** A failed private documents request, as the server words it. */
 export function privateDocumentFailureMessage(error: unknown): string {
-  if (typeof error === "object" && error !== null && "reason" in error) {
-    const { reason } = error;
-    if (typeof reason === "string" && reason in MAJORDOME_PRIVATE_DOCUMENT_FAILURE_MESSAGES) {
-      return MAJORDOME_PRIVATE_DOCUMENT_FAILURE_MESSAGES[
-        reason as keyof typeof MAJORDOME_PRIVATE_DOCUMENT_FAILURE_MESSAGES
-      ];
-    }
-  }
-  return "Something went wrong. Try again.";
+  return ownerRequestFailureMessage("private_document", error);
 }
 
 export interface AccessLine {
@@ -87,28 +79,5 @@ export function describeAccess(entry: MajordomePrivateDocumentAccess): AccessLin
       return { what: "You added it.", reason: null, tone: "neutral" };
     case "removed":
       return { what: "You removed it.", reason: null, tone: "neutral" };
-  }
-}
-
-type SecretRequestItem = Extract<OrchestrationV2TurnItem, { readonly type: "secret_request" }>;
-
-/** The card an assistant's request for a private document shows in its conversation. */
-export function isPrivateDocumentRequest(
-  item: OrchestrationV2TurnItem,
-): item is SecretRequestItem & { readonly delivery: "private_document" } {
-  return item.type === "secret_request" && item.delivery === "private_document";
-}
-
-/** How an answered request reads in the conversation afterwards. */
-export function requestOutcomeLabel(
-  status: Exclude<SecretRequestItem["secretStatus"], "pending">,
-): string {
-  switch (status) {
-    case "saved":
-      return "Allowed once";
-    case "declined":
-      return "Not allowed";
-    case "cancelled":
-      return "Closed without an answer";
   }
 }

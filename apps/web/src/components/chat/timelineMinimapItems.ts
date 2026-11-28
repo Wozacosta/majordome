@@ -2,6 +2,7 @@ import {
   assistantCitationsToPlainText,
   splitsSurrogatePair,
 } from "@t3tools/shared/assistantCitations";
+import { splitQuickReplies } from "@t3tools/shared/majordomeQuickReplies";
 import { parseThreadLinkHref } from "@t3tools/shared/threadLinks";
 import {
   isAttachmentOnlyBootstrapPrompt,
@@ -12,7 +13,6 @@ import type { Nodes } from "hast";
 import { markdownTree } from "~/markdown/wordsHast";
 
 import { isMajordome } from "~/env";
-import { splitQuickReplies } from "../majordome/QuickReplies.logic";
 import type { MessagesTimelineRow } from "./MessagesTimeline.logic";
 
 export interface TimelineMinimapItem {

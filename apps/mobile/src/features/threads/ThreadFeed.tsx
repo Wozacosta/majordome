@@ -3,7 +3,11 @@ import { msg, T, useGT, useLocale, useMessages } from "gt-react-native";
 import { m } from "../../i18n/messages";
 import { isMajordome } from "../../majordome/env";
 import { topicLinkCustomization } from "../../majordome/topicLinks";
-import { phoneSettingsPage } from "../../majordome/setupChat.logic";
+import { phoneScreenFor } from "../../majordome/setupChat.logic";
+import { hasAccountPublicConfig } from "../cloud/publicConfig";
+import { OwnerRequestCard } from "../../majordome/OwnerRequestCard";
+import { QuickReplyChips } from "../../majordome/QuickReplyChips";
+import { quickRepliesMessageId } from "../../majordome/quickReplies.logic";
 import { useTopicLinks } from "../../majordome/useTopicLinks";
 import {
   ReadAloudButton,
@@ -100,6 +104,8 @@ import {
   threadLinkRefs,
 } from "@t3tools/shared/threadLinks";
 import { parseAppScreenHref } from "@t3tools/shared/appScreenLinks";
+import { ownerRequestKind } from "@t3tools/shared/majordomeOwnerRequests";
+import { splitQuickReplies } from "@t3tools/shared/majordomeQuickReplies";
 import { PROMPT_LINK_MAX_PROMPT_LENGTH } from "@t3tools/shared/promptLinks";
 import {
   parseComposerContextHref,
@@ -429,7 +435,14 @@ export interface ThreadFeedProps {
   readonly skills?: ReadonlyArray<SelectableMarkdownSkill>;
   readonly onUseArtifactTemplate?: (template: CodexArtifactTemplate) => void;
   readonly onCiteAssistantText?: (citation: AssistantCitation) => void;
+  /**
+   * Sends one of the answers the assistant offered as the owner's next message; false when
+   * nothing was sent. Null while no answer is wanted: it is working, or waits on a card.
+   */
+  readonly onSendQuickReply?: ((text: string) => Promise<boolean>) | null;
 }
+
+const NO_REPLIES: ReadonlyArray<string> = [];
 
 const USER_MESSAGE_COPY_MENU_ACTIONS = [
   { id: "copy-prompt-link", title: msg("Copy prompt link"), image: "link" },
@@ -1978,6 +1991,7 @@ function renderFeedEntry(
     | "environmentId"
     | "onUseArtifactTemplate"
     | "onCiteAssistantText"
+    | "onSendQuickReply"
     | "skills"
     | "dispatchingMessageId"
     | "onEditPendingMessage"
@@ -1996,6 +2010,7 @@ function renderFeedEntry(
     readonly workRowSizing: ReturnType<typeof deriveThreadWorkLogSizing>;
     readonly workGroupScrollPositions: Map<string, ThreadWorkGroupScrollPosition>;
     readonly terminalAssistantMessageIds: ReadonlySet<string>;
+    readonly quickRepliesMessageId: string | null;
     readonly unsettledTurnId: RunId | null;
     readonly compactionLabelsByEntryId: ReadonlyMap<string, { title: string; compacting: string }>;
     readonly failedRunIds: ReadonlySet<RunId>;
@@ -2217,10 +2232,19 @@ function renderFeedEntry(
   }
 
   if (entry.type === "activity-group" && isSecretRequestActivityGroup(entry)) {
-    return (
+    const { projectedItem } = entry.activities[0]!;
+    const ownerRequest = ownerRequestKind(projectedItem.item);
+    return ownerRequest === null ? (
       <SecretRequestCard
         environmentId={props.environmentId}
-        projectedItem={entry.activities[0]!.projectedItem}
+        projectedItem={projectedItem}
+        iconColor={iconSubtleColor}
+      />
+    ) : (
+      <OwnerRequestCard
+        kind={ownerRequest}
+        environmentId={props.environmentId}
+        projectedItem={projectedItem}
         iconColor={iconSubtleColor}
       />
     );
@@ -2279,7 +2303,12 @@ function renderFeedEntry(
     const { message } = entry;
     const isUser = message.role === "user";
     const presentation = resolveUserMessagePresentation(message);
-    const renderedText = presentation.text;
+    // Majordome's closing "Replies:" line is drawn as buttons, never as text.
+    const quick =
+      isMajordome && !isUser ? splitQuickReplies(presentation.text, message.streaming) : null;
+    const renderedText = quick?.body ?? presentation.text;
+    const quickReplies =
+      quick !== null && props.quickRepliesMessageId === message.id ? quick.replies : NO_REPLIES;
     const styles = isUser ? markdownStyles.user : markdownStyles.assistant;
     const timestampLabel = props.formatMessageTime(isUser ? message.createdAt : message.updatedAt);
     const attachments = message.attachments ?? [];
@@ -2676,7 +2705,7 @@ function renderFeedEntry(
       );
     }
 
-    if (renderedText.trim().length === 0 && attachments.length === 0) {
+    if (renderedText.trim().length === 0 && attachments.length === 0 && quickReplies.length === 0) {
       return null;
     }
 
@@ -2713,6 +2742,9 @@ function renderFeedEntry(
           onPressPreview={props.onPressPreview}
           onPlaybackStart={props.onPlaybackStart}
         />
+        {quickReplies.length > 0 && props.onSendQuickReply ? (
+          <QuickReplyChips replies={quickReplies} onSend={props.onSendQuickReply} />
+        ) : null}
         {showAssistantMeta ? (
           <View className="mt-1 flex-row items-center gap-1">
             <CopyTextButton
@@ -3420,18 +3452,25 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     }
     if (topicLinks.open(href)) return;
     const appScreen = parseAppScreenHref(href);
-    const settingsPage = appScreen === null ? null : phoneSettingsPage(appScreen);
-    if (settingsPage !== null) {
-      // Pushed over the chat, so Back returns to the answer that sent the owner there.
-      navigation.navigate(settingsPage);
-      return;
-    }
     if (appScreen !== null) {
-      // The link names a screen of the computer app; this app has other screens.
-      Dialog.alert(
-        gt("This page is on your computer"),
-        gt("Open the app on your computer to find it there."),
-      );
+      const screen = phoneScreenFor(appScreen, {
+        chatEnvironmentId: props.environmentId,
+        hasAccount: hasAccountPublicConfig(),
+      });
+      if (screen.opens === null) {
+        // The link names a screen of the computer app; this app has other screens.
+        Dialog.alert(
+          screen.onComputer === null
+            ? gt("This page is on your computer")
+            : gt("{page} is on your computer", { page: screen.onComputer }),
+          gt("Open the app on your computer to find it there."),
+        );
+      } else if (screen.opens.page === "SettingsEnvironmentDetail") {
+        navigation.navigate(screen.opens.page, { environmentId: screen.opens.environmentId });
+      } else {
+        // Pushed over the chat, so Back returns to the answer that sent the owner there.
+        navigation.navigate(screen.opens.page);
+      }
       return;
     }
     const media = resolveMarkdownMediaPreview(href, {
@@ -3968,6 +4007,9 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     }
     return new Set(terminalIdsByTurn.values());
   })();
+  const repliesMessageId = props.onSendQuickReply
+    ? quickRepliesMessageId(props.feed, props.queuedMessages.length)
+    : null;
   // An interrupted run unfolds; a run that is no longer latest folds back.
   const [previousLatestRun, setPreviousLatestRun] = useState(props.latestRun);
   if (previousLatestRun !== props.latestRun) {
@@ -4269,6 +4311,8 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             onEditPendingMessage: props.onEditPendingMessage,
             onUseArtifactTemplate: props.onUseArtifactTemplate,
             onCiteAssistantText: props.onCiteAssistantText,
+            onSendQuickReply: props.onSendQuickReply,
+            quickRepliesMessageId: repliesMessageId,
             threadId: props.threadId,
             copiedRowId,
             expandedWorkRows,
