@@ -192,6 +192,11 @@ light; the wordmark can show the daemon inside the name: **majord**ome.
   customer signs their own Claude plan in on that server, with the sign-in from the app that
   exists today, and pays Majordome for the server only: no AI in the price, no API key, no
   metering.
+  Since 2026-11-28 the plan can also be ChatGPT or Gemini: set-up offers the three on the
+  computer and the phone, any one signed in is enough, and the image carries all three programs
+  (Gemini's is 280 MB and would not fit comfortably on the 3 GB volume). Majordome names an AI
+  by the plan its owner pays for, "ChatGPT" and "Gemini", not Codex and Antigravity
+  (`MAJORDOME_AIS` in `packages/shared/src/majordome.ts`).
 - **No forge.** The server's vault already is the git repo. For people who edit in Obsidian on a
   laptop, the server can expose it as a git remote (advanced).
 - **History is a local git repo, created silently.** No remote and no account by default. "Undo
