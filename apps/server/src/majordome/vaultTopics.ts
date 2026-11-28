@@ -9,6 +9,7 @@ import {
   type MajordomeTopicSuggestion,
   MajordomeVaultTopic,
 } from "@t3tools/contracts";
+import { formatTopicLink } from "@t3tools/shared/majordomeTopicLinks";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -440,6 +441,15 @@ export const readTopicFolderFacts = Effect.fn("majordome.readTopicFolderFacts")(
 const isoDay = (epochMillis: number) =>
   epochMillis === 0 ? null : DateTime.formatIsoDate(DateTime.makeUnsafe(epochMillis));
 
+/** Model-facing: what a topic's conversation is told about itself, before its notes. */
+export function topicOpening(topic: MajordomeVaultTopic): string {
+  const logPath = `${topic.folder}/log.md`;
+  return [
+    `<topic title="${escapeAttribute(topic.title)}" folder="${escapeAttribute(topic.folder)}">`,
+    `This conversation is the topic "${topic.title}". Its memory is the folder ${topic.folder}: keep its running log in ${logPath} (what was decided, done or learned, newest last), because this chat may be compacted or restarted. At the very top of ${logPath} keep a section headed exactly "${STANDING_HEADING}": at most three short plain lines saying where things are now and what comes next, with its date when there is one. Rewrite that section whenever something changes; the dated entries stay below it, newest last. Whenever an answer names this topic, write it as its link, ${formatTopicLink(topic.title, topic.id)}: the user opens the topic from it.`,
+  ].join("\n");
+}
+
 /**
  * The topic's part of a session's vault context: what this conversation is, where its memory
  * lives, the folder's notes and the contents of its key ones (`log.md`, `README.md` or
@@ -454,12 +464,8 @@ export const readTopicContext = Effect.fn("majordome.readTopicContext")(function
   const { topic } = input;
   const folderPath = path.join(input.vaultRoot, topic.folder);
   const { notes, total } = yield* listTopicNotes(folderPath);
-  const logPath = `${topic.folder}/log.md`;
 
-  const opening = [
-    `<topic title="${escapeAttribute(topic.title)}" folder="${escapeAttribute(topic.folder)}">`,
-    `This conversation is the topic "${topic.title}". Its memory is the folder ${topic.folder}: keep its running log in ${logPath} (what was decided, done or learned, newest last), because this chat may be compacted or restarted. At the very top of ${logPath} keep a section headed exactly "${STANDING_HEADING}": at most three short plain lines saying where things are now and what comes next, with its date when there is one. Rewrite that section whenever something changes; the dated entries stay below it, newest last.`,
-  ].join("\n");
+  const opening = topicOpening(topic);
   const closing = "</topic>";
 
   const listingLines = notes.slice(0, NOTES_LISTING_LIMIT).map((note) => {

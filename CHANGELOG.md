@@ -34,6 +34,10 @@ Not released yet.
   **Subscribe again**. Once you have paid, the same server starts with everything on it and the
   phone connects to it by itself. After paying, the page goes to your list of computers instead
   of staying on **Subscribe** as if nothing had happened.
+- **A topic named in an answer is its badge more often.** The assistant wrote some topics as
+  plain words you could not click, above all the topic you were in. It is now asked to write
+  every topic it names as its link. Conversations started before this update keep the old habit
+  until they start afresh.
 
 **Try this**
 

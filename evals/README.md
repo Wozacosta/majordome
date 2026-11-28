@@ -14,6 +14,7 @@ Write or run an eval when a change affects what a model sees or does: agent inst
 | [workflow-authoring](workflow-authoring/) | Whether a model writes a working workflow file from the `t3-workflows` skill alone.                  |
 | [memory-pass](memory-pass/)               | Whether the nightly memory pass keeps durable facts, skips chatter and secrets, and stays in size.   |
 | [voice-replies](voice-replies/)           | Whether a reply that will be read aloud comes back as short spoken sentences, not tables or code.    |
+| [topic-links](topic-links/)               | Whether a reply names a topic as its link, which the apps draw as a badge that opens it.             |
 
 ## Run an eval
 
