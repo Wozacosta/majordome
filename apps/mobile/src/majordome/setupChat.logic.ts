@@ -42,21 +42,88 @@ export function isSetupChat(
 export const SETUP_CHAT_PLACEHOLDER = "Ask about your set-up…";
 export const SETUP_CHAT_BUTTON_LABEL = "Ask about your set-up";
 
+/** The phone's own page for a screen the assistant links to. A computer's page names which one. */
+export type PhoneScreen<Id extends string = string> =
+  | {
+      readonly page:
+        | "SettingsProviderAccounts"
+        | "SettingsAppearance"
+        | "SettingsVoice"
+        | "SettingsSavedKeys"
+        | "SettingsArchive"
+        | "SettingsAccount"
+        | "SettingsEnvironments"
+        | "SettingsPhoneNotifications"
+        | "SettingsScheduledTasks"
+        | "SettingsAbout";
+    }
+  | { readonly page: "SettingsEnvironmentDetail"; readonly environmentId: Id };
+
+const PHONE_PAGES: Readonly<
+  Record<string, Exclude<PhoneScreen["page"], "SettingsEnvironmentDetail">>
+> = {
+  "/settings/providers": "SettingsProviderAccounts",
+  "/settings/appearance": "SettingsAppearance",
+  "/settings/voice": "SettingsVoice",
+  "/settings/secrets": "SettingsSavedKeys",
+  "/settings/archived": "SettingsArchive",
+  "/settings/account": "SettingsAccount",
+  "/settings/connections": "SettingsEnvironments",
+  // On the computer this page pairs a phone; on the phone it is the phone's own notifications.
+  "/settings/phone": "SettingsPhoneNotifications",
+  "/settings/about": "SettingsAbout",
+  // The phone's Routines list also holds the reminders, as routines that run once.
+  "/routines": "SettingsScheduledTasks",
+  "/reminders": "SettingsScheduledTasks",
+  "/settings/scheduled-tasks": "SettingsScheduledTasks",
+};
+
+/** What the computer keeps on two pages, the phone shows on the page of the computer itself. */
+const COMPUTER_PAGE: ReadonlySet<string> = new Set(["/settings/threads", "/settings/maintenance"]);
+
+/** The computer's name for each screen the phone has no page for. */
+const COMPUTER_ONLY: Readonly<Record<string, string>> = {
+  "/settings/connectors": "Connections",
+  "/settings/backup": "Back up my brain",
+  "/settings/always-on": "Your servers",
+  "/settings/private-documents": "Private documents",
+  "/settings/skills": "Skills",
+  "/settings/overview": "Status",
+  "/settings/account": "Your account",
+  "/settings/general": "General",
+  "/settings/chat": "Writing messages",
+  "/settings/keybindings": "Keyboard shortcuts",
+  "/settings/projects": "Notes folders",
+  "/settings/access": "Sharing & access",
+  "/todos": "To-dos",
+  "/reading": "Reading list",
+  "/notes": "Notes",
+  "/feed": "What it did",
+  "/library": "Library",
+  "/usage": "Usage",
+};
+
 /**
- * The phone's page for a Settings screen the assistant links to, such as
- * `/settings/providers`. Null for a screen only the computer's app has.
+ * Where a screen the assistant links to, such as `/settings/providers`, is: one of the phone's
+ * own pages, or only in the computer's app, with the name it has there (null for a screen this
+ * app has never heard of). `chatEnvironmentId` is the computer the chat is on.
  */
-export function phoneSettingsPage(
+export function phoneScreenFor<Id extends string>(
   pathname: string,
-): "SettingsProviderAccounts" | "SettingsAppearance" | "SettingsVoice" | null {
-  switch (pathname) {
-    case "/settings/providers":
-      return "SettingsProviderAccounts";
-    case "/settings/appearance":
-      return "SettingsAppearance";
-    case "/settings/voice":
-      return "SettingsVoice";
-    default:
-      return null;
+  phone: { readonly chatEnvironmentId: Id; readonly hasAccount: boolean },
+):
+  | { readonly opens: PhoneScreen<Id> }
+  | { readonly opens: null; readonly onComputer: string | null } {
+  if (COMPUTER_PAGE.has(pathname)) {
+    return { opens: { page: "SettingsEnvironmentDetail", environmentId: phone.chatEnvironmentId } };
   }
+  const page = Object.hasOwn(PHONE_PAGES, pathname) ? PHONE_PAGES[pathname] : undefined;
+  // "Your account" exists only in a build that has an account service.
+  if (page !== undefined && (page !== "SettingsAccount" || phone.hasAccount)) {
+    return { opens: { page } };
+  }
+  return {
+    opens: null,
+    onComputer: Object.hasOwn(COMPUTER_ONLY, pathname) ? COMPUTER_ONLY[pathname]! : null,
+  };
 }

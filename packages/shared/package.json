@@ -43,6 +43,14 @@
       "types": "./src/majordomeChatKnowledge.ts",
       "import": "./src/majordomeChatKnowledge.ts"
     },
+    "./majordomeQuickReplies": {
+      "types": "./src/majordomeQuickReplies.ts",
+      "import": "./src/majordomeQuickReplies.ts"
+    },
+    "./majordomeOwnerRequests": {
+      "types": "./src/majordomeOwnerRequests.ts",
+      "import": "./src/majordomeOwnerRequests.ts"
+    },
     "./majordomeToday": {
       "types": "./src/majordomeToday.ts",
       "import": "./src/majordomeToday.ts"

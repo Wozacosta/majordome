@@ -1,5 +1,9 @@
 import { WorkLogBlock } from "./WorkLog";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import {
+  isApprovalRequest,
+  isPrivateDocumentRequest,
+} from "@t3tools/shared/majordomeOwnerRequests";
 import { useAtomValue } from "@effect/atom-react";
 import { environmentThreadDetails } from "../../state/threads";
 import {
@@ -15,9 +19,7 @@ import { EnvironmentSubagentAvatar, SubagentElapsed, V2LifecycleRow } from "./V2
 import { FeedbackRequestCard } from "./FeedbackRequestCard";
 import { LinkRequestCard } from "./LinkRequestCard";
 import { ApprovalRequestCard } from "../majordome/ApprovalRequestCard";
-import { isApprovalRequest } from "../majordome/approvals.logic";
 import { PrivateDocumentRequestCard } from "../majordome/PrivateDocumentRequestCard";
-import { isPrivateDocumentRequest } from "../majordome/privateDocuments.logic";
 import { SecretRequestCard } from "./SecretRequestCard";
 import { TimelineRowCtx, type TimelineRow } from "./timelineRowContext";
 import { subagentGroupTiming } from "./TimelineV2EventRow.logic";

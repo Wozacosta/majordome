@@ -1326,6 +1326,55 @@ function ThreadDetailBody(
       : (appAtomRegistry.get(
           environmentThreadDetails.pendingRequestsAtom(props.selectedThreadDetailRef),
         )?.approvals ?? []);
+  // As on the computer: no reply is offered while the assistant works or waits on a card.
+  const offersQuickReplies =
+    isMajordome &&
+    props.canOperateThread &&
+    !props.activeThreadBusy &&
+    props.activePendingApprovals.length === 0 &&
+    props.activePendingUserInput === null;
+  /** Once a message is on its way: anchors the feed on it and follows it into view. */
+  const followSubmittedMessage = (
+    messageId: MessageId,
+    sent: {
+      readonly scope: AbortSignal;
+      readonly targetThreadKey: string;
+      readonly hasUserMessage: boolean;
+      readonly dismissingKeyboard: boolean;
+    },
+  ) => {
+    const { scope, dismissingKeyboard } = sent;
+    clearUsageLimitsFor(sent.targetThreadKey);
+
+    const nextAnchorMessageId = resolveThreadFeedSubmissionAnchor({
+      currentAnchorMessageId: anchorMessageId,
+      submittedMessageId: messageId,
+      hasStartedTurn: props.selectedThread.latestRun !== null,
+      hasUserMessage: sent.hasUserMessage,
+      queuedMessageCount: props.selectedThreadQueueCount,
+      deliveryDeferred: props.connectionStateLabel !== "connected",
+    });
+    setAnchorMessageId(nextAnchorMessageId);
+    if (!dismissingKeyboard) composerEditorRef.current?.blur();
+    const followSubmission =
+      contentPresentationKind === "ready" &&
+      (dismissingKeyboard || nextAnchorMessageId === messageId);
+    if (dismissingKeyboard || followSubmission) {
+      // Commit the optimistic row before UIKit chooses the closing scroll offset.
+      requestAnimationFrame(() => {
+        if (scope.aborted) return;
+        // Scrolling freezes the keyboard inset, so wait until dismissal has removed it.
+        void KeyboardController.dismiss()
+          .then(() => {
+            if (!followSubmission || scope.aborted) return;
+            return scrollMessageToEnd({ animated: !reduceMotion, closeKeyboard: false });
+          })
+          .catch(() => {
+            if (!scope.aborted) freeze.set(false);
+          });
+      });
+    }
+  };
   const handleSendMessage = async (
     followUp?: ActiveTurnComposerAction,
     stillSendable?: () => boolean,
@@ -1386,38 +1435,33 @@ function ThreadDetailBody(
     if (messageId === null || scope.aborted) {
       return messageId;
     }
-
-    clearUsageLimitsFor(targetThreadKey);
-
-    const nextAnchorMessageId = resolveThreadFeedSubmissionAnchor({
-      currentAnchorMessageId: anchorMessageId,
-      submittedMessageId: messageId,
-      hasStartedTurn: props.selectedThread.latestRun !== null,
+    followSubmittedMessage(messageId, {
+      scope,
+      targetThreadKey,
       hasUserMessage,
-      queuedMessageCount: props.selectedThreadQueueCount,
-      deliveryDeferred: props.connectionStateLabel !== "connected",
+      dismissingKeyboard,
     });
-    setAnchorMessageId(nextAnchorMessageId);
-    if (!dismissingKeyboard) composerEditorRef.current?.blur();
-    const followSubmission =
-      contentPresentationKind === "ready" &&
-      (dismissingKeyboard || nextAnchorMessageId === messageId);
-    if (dismissingKeyboard || followSubmission) {
-      // Commit the optimistic row before UIKit chooses the closing scroll offset.
-      requestAnimationFrame(() => {
-        if (scope.aborted) return;
-        // Scrolling freezes the keyboard inset, so wait until dismissal has removed it.
-        void KeyboardController.dismiss()
-          .then(() => {
-            if (!followSubmission || scope.aborted) return;
-            return scrollMessageToEnd({ animated: !reduceMotion, closeKeyboard: false });
-          })
-          .catch(() => {
-            if (!scope.aborted) freeze.set(false);
-          });
+    return messageId;
+  };
+
+  // A reply the assistant offered goes out as a message of its own, the way a typed one does,
+  // and leaves whatever is being typed in the box.
+  const handleSendQuickReply = async (text: string) => {
+    const scope = threadScope.current.signal;
+    const targetThreadKey = selectedThreadKey;
+    const messageId = await props.onSendCommand(text);
+    if (messageId === null) return false;
+    if (!scope.aborted) {
+      followSubmittedMessage(messageId, {
+        scope,
+        targetThreadKey,
+        hasUserMessage: selectedThreadFeed.some(
+          (entry) => entry.type === "message" && entry.message.role === "user",
+        ),
+        dismissingKeyboard: false,
       });
     }
-    return messageId;
+    return true;
   };
 
   const handleEditPendingMessage = async (message: QueuedThreadMessage) => {
@@ -1618,6 +1662,7 @@ function ThreadDetailBody(
                   skills={selectedProviderSkills}
                   onCiteAssistantText={canCiteAssistantText ? handleCiteAssistantText : undefined}
                   onUseArtifactTemplate={handleUseArtifactTemplate}
+                  onSendQuickReply={offersQuickReplies ? handleSendQuickReply : null}
                 />
               </ColumnWidth>
             </WorkspaceMutationIdProvider>

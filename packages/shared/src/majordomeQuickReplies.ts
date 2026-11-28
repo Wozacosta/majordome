@@ -35,3 +35,11 @@ export function splitQuickReplies(text: string, streaming = false): QuickReplies
     ? { body, replies }
     : untouched;
 }
+
+/** The buttons to draw: a reply written twice is offered once. */
+export function quickReplyChoices(replies: ReadonlyArray<string>): ReadonlyArray<string> {
+  return [...new Set(replies)];
+}
+
+export const QUICK_REPLIES_LABEL = "Quick replies";
+export const QUICK_REPLY_NOT_SENT = "Your reply could not be sent. Try again.";

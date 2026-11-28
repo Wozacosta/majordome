@@ -1,4 +1,5 @@
 import { shouldPreserveAssistantLineBreaks } from "@t3tools/shared/assistantInsights";
+import { splitQuickReplies } from "@t3tools/shared/majordomeQuickReplies";
 import { MessageId, type TurnItemId } from "@t3tools/contracts";
 import { canForkProjectedAssistantItem } from "@t3tools/client-runtime/state/thread-workflows";
 import { agentWorkingDirectories } from "@t3tools/client-runtime/workspace-basename-lookup";
@@ -17,7 +18,6 @@ import { ServicesUsed } from "../majordome/ServicesUsed";
 import { isMajordome } from "~/env";
 import { QuickReplies } from "../majordome/QuickReplies";
 import { SavedNotes } from "../majordome/SavedNotes";
-import { splitQuickReplies } from "../majordome/QuickReplies.logic";
 import { readResponseSubagents, useAssistantMessageText } from "../../state/entities";
 import { MessageCopyButton } from "./MessageCopyButton";
 import { ReadAloudButton } from "~/majordome/speaking/ReadAloudButton";

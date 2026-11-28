@@ -1,3 +1,4 @@
+import { OWNER_REQUEST_DENY } from "@t3tools/shared/majordomeOwnerRequests";
 import { useRef, useState } from "react";
 
 import { Button } from "../ui/button";
@@ -45,7 +46,7 @@ export function OwnerAnswerButtons({
           onClick={() => void send(false)}
         >
           {sending === "deny" ? <Spinner size="sm" /> : null}
-          Don't allow
+          {OWNER_REQUEST_DENY}
         </Button>
       </div>
       {error !== null ? (
