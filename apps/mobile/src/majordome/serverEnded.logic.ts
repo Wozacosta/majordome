@@ -1,0 +1,101 @@
+/** The account's Majordome server while it is stopped because its subscription ended. */
+export interface EndedServer {
+  readonly name: string;
+  readonly url: string;
+  /** When the server and its notes are deleted, in ms; null when the service gave no date. */
+  readonly deleteAt: number | null;
+}
+
+/** Reads the service's `server` for an account that no longer pays; null for a server that runs. */
+export function readEndedServer(live: boolean, server: unknown): EndedServer | null {
+  if (live || typeof server !== "object" || server === null) return null;
+  const { name, url, stopped, deleteAt } = server as Record<string, unknown>;
+  return stopped === true && typeof name === "string" && typeof url === "string"
+    ? { name, url, deleteAt: typeof deleteAt === "number" ? deleteAt : null }
+    : null;
+}
+
+const hostOf = (address: string) =>
+  address
+    .trim()
+    .toLowerCase()
+    .replace(/^[a-z][a-z0-9+.-]*:\/\//, "")
+    .split(/[/?#]/)[0] ?? "";
+
+/** Which of this phone's computers are the account's ended server, by their saved address. */
+export function endedComputerIds<Id extends string>(
+  ended: Pick<EndedServer, "url"> | null,
+  connections: ReadonlyArray<{ readonly environmentId: Id; readonly httpBaseUrl: string }>,
+): ReadonlyArray<Id> {
+  const host = ended === null ? "" : hostOf(ended.url);
+  if (host === "") return [];
+  return connections
+    .filter((connection) => hostOf(connection.httpBaseUrl) === host)
+    .map((connection) => connection.environmentId);
+}
+
+/** The server to connect to again: the one that was ended and that the account now pays for. */
+export function serverBack(
+  before: EndedServer | null,
+  now: { readonly live: boolean; readonly endedServer: EndedServer | null },
+): EndedServer | null {
+  return before !== null && now.live && now.endedServer === null ? before : null;
+}
+
+/**
+ * The computers that stopped answering, and whether one of them is new since `before`. A
+ * computer counts once per outage: it is forgotten when it connects, not when it tries again.
+ */
+export function failedComputers(
+  before: ReadonlySet<string>,
+  computers: ReadonlyArray<{
+    readonly environmentId: string;
+    readonly isEnabled: boolean;
+    readonly connectionState: string;
+    readonly connectionError: string | null;
+  }>,
+): { readonly failed: ReadonlySet<string>; readonly isNew: boolean } {
+  const failed = new Set<string>();
+  let isNew = false;
+  for (const computer of computers) {
+    if (!computer.isEnabled || computer.connectionState === "connected") continue;
+    const known = before.has(computer.environmentId);
+    if (!known && computer.connectionError === null && computer.connectionState !== "error") {
+      continue;
+    }
+    failed.add(computer.environmentId);
+    isNew ||= !known;
+  }
+  return { failed, isNew };
+}
+
+/** The day the notes are kept until, as the phone writes dates; null once that day has passed. */
+function keptUntil(deleteAt: number | null, now: number, locale?: string): string | null {
+  if (deleteAt === null || deleteAt <= now) return null;
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" }).format(deleteAt);
+}
+
+export const SERVER_ENDED = {
+  standing: "Subscription ended",
+  title: "Your subscription ended",
+  subscribe: "Subscribe again",
+  note: "Your Majordome server's subscription ended.",
+  stopped: "Your Majordome server is stopped.",
+} as const;
+
+/** Until when the notes are kept, or nothing to add when the service gave no day. */
+export function notesKept(deleteAt: number | null, now = Date.now(), locale?: string): string {
+  const day = keptUntil(deleteAt, now, locale);
+  return day === null ? "" : `Your notes are kept until ${day}.`;
+}
+
+/** The sentence on the server's own row. */
+export function serverEndedSentence(
+  deleteAt: number | null,
+  now = Date.now(),
+  locale?: string,
+): string {
+  return ["The subscription for this Majordome server ended.", notesKept(deleteAt, now, locale)]
+    .filter((part) => part !== "")
+    .join(" ");
+}

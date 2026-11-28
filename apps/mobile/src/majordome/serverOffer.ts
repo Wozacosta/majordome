@@ -1,5 +1,6 @@
 import { Atom } from "effect/reactivity";
 
+import type { EndedServer } from "./serverEnded.logic";
 import type { ServerOffer } from "./serverPurchase.logic";
 
 /**
@@ -11,8 +12,17 @@ export const serverOfferAtom = Atom.make<ServerOffer | null>(null).pipe(
   Atom.withLabel("majordome:server-offer"),
 );
 
-/** Whether the signed-in account already has a Majordome server, which is offered instead of a sale. */
+/**
+ * Whether the signed-in account has a Majordome server it can connect to, which is offered
+ * instead of a sale. Not one stopped because its subscription ended: that one is sold again.
+ */
 export const accountHasServerAtom = Atom.make(false).pipe(
   Atom.keepAlive,
   Atom.withLabel("majordome:account-has-server"),
+);
+
+/** The signed-in account's server while its subscription has ended; null when unknown. */
+export const endedServerAtom = Atom.make<EndedServer | null>(null).pipe(
+  Atom.keepAlive,
+  Atom.withLabel("majordome:ended-server"),
 );

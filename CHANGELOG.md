@@ -24,12 +24,19 @@ Not released yet.
 - **The voice no longer reads the one-tap replies aloud.** When an answer ended with reply
   buttons, talking with the assistant and **Read aloud** finished by saying "Replies: Start my
   day, What's on my plate…". The buttons are now only on screen.
+- **The phone says when a Majordome server's subscription ended.** It used to say the server
+  "isn't answering" and offer **Try again**, which could never work. Settings, the server's page,
+  Today and home now say the subscription ended and until which day your notes are kept, with
+  **Subscribe again**. Once you have paid, the same server starts with everything on it and the
+  phone connects to it by itself.
 
 **Try this**
 
 - On the phone, open **Settings**, then **AI accounts**, and tap ChatGPT under "New chats use".
   Start a new chat: it answers with ChatGPT. **Set up** next to an AI you have not used yet
   installs it and signs you in from the phone.
+- If your Majordome server's subscription ended, open **Settings** on the phone and tap the
+  server: **Subscribe again** brings it back with your notes.
 
 ## 0.10.98
 

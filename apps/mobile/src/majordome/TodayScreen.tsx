@@ -36,6 +36,8 @@ import {
   type ReminderLine,
   type RoutineRow,
 } from "./routine.logic";
+import { subscribeAgain, useEndedComputers } from "./serverEnded";
+import { SERVER_ENDED } from "./serverEnded.logic";
 import { TodoRow } from "./TodoRow";
 import { localDate, noteLines, noteSections, waitingFor, type TodayStore } from "./today.logic";
 import { useTodaySetup } from "./todaySetup";
@@ -62,8 +64,15 @@ export const NOTE_NOTICES = {
 /** Why the note on screen may be old, with the way to try again. */
 export function NoteNotice(props: {
   readonly notice: keyof typeof NOTE_NOTICES;
+  /** The computer the note is on. */
+  readonly computerId: string;
   readonly onTryAgain: () => void;
 }) {
+  const navigation = useNavigation();
+  const endedComputers = useEndedComputers();
+  const ended =
+    props.notice === "unreachable" &&
+    endedComputers?.ids.some((id) => id === props.computerId) === true;
   return (
     <View className="flex-row items-center gap-2" accessibilityRole="text">
       <SymbolView
@@ -72,9 +81,16 @@ export function NoteNotice(props: {
         tintColorClassName="accent-icon-muted"
       />
       <Text textRole="footnote" className="flex-1 text-foreground-secondary">
-        {NOTE_NOTICES[props.notice]}
+        {ended ? SERVER_ENDED.note : NOTE_NOTICES[props.notice]}
       </Text>
-      {props.notice === "connecting" ? null : (
+      {ended ? (
+        <Button
+          label={SERVER_ENDED.subscribe}
+          tone="text"
+          size="compact"
+          onPress={() => subscribeAgain(navigation)}
+        />
+      ) : props.notice === "connecting" ? null : (
         <Button label="Try again" tone="text" size="compact" onPress={props.onTryAgain} />
       )}
     </View>
@@ -490,7 +506,11 @@ function Today(props: {
         }
       >
         {status.notice !== null ? (
-          <NoteNotice notice={status.notice} onTryAgain={tryAgain} />
+          <NoteNotice
+            notice={status.notice}
+            computerId={vault.environmentId}
+            onTryAgain={tryAgain}
+          />
         ) : null}
         {note.problem !== null ? (
           <Text

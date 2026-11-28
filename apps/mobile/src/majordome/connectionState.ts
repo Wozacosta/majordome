@@ -1,3 +1,5 @@
+import { SERVER_ENDED, serverEndedSentence } from "./serverEnded.logic";
+
 /** What stands between this phone and a computer, as the owner would say it. */
 export type ComputerState =
   | "switchedOff"
@@ -6,12 +8,13 @@ export type ComputerState =
   | "notConnected"
   | "waitingForApproval"
   | "unreachable"
+  | "subscriptionEnded"
   | "signInExpired"
   | "clockWrong"
   | "computerOutdated"
   | "appOutdated";
 
-export type ComputerAction = "switchOn" | "retry" | "pairAgain" | "openComputer";
+export type ComputerAction = "switchOn" | "retry" | "pairAgain" | "openComputer" | "subscribe";
 
 interface ConnectionFailure {
   readonly reason: string;
@@ -25,6 +28,8 @@ export interface ComputerConnection {
   readonly phase: string;
   readonly network?: string | undefined;
   readonly failure: ConnectionFailure | null;
+  /** This is the account's Majordome server and its subscription ended, so nothing answers. */
+  readonly subscriptionEnded?: boolean | undefined;
 }
 
 /** The one thing wrong with a computer's connection, or null when it is connected. */
@@ -33,6 +38,7 @@ export function computerState(connection: ComputerConnection): ComputerState | n
   if (!connection.enabled) return "switchedOff";
   if (phase === "connected") return null;
   if (connection.network === "offline" || phase === "offline") return "phoneOffline";
+  if (connection.subscriptionEnded === true) return "subscriptionEnded";
   if (failure?.serverUpdateRequired === true) return "computerOutdated";
   if (phase === "unsupported" || failure?.reason === "unsupported") return "appOutdated";
   if (failure?.reason === "approval-pending") return "waitingForApproval";
@@ -54,8 +60,15 @@ export interface ComputerStateText {
   readonly failed: boolean;
 }
 
-/** One sentence and at most one thing to do, for each state. `name` is the computer's name. */
-export function computerStateText(state: ComputerState, name: string): ComputerStateText {
+/**
+ * One sentence and at most one thing to do, for each state. `name` is the computer's name, and
+ * `notesDeletedAt` when an ended server's notes go.
+ */
+export function computerStateText(
+  state: ComputerState,
+  name: string,
+  notesDeletedAt: number | null = null,
+): ComputerStateText {
   switch (state) {
     case "switchedOff":
       return {
@@ -87,6 +100,12 @@ export function computerStateText(state: ComputerState, name: string): ComputerS
       return {
         sentence: `${name} isn't answering. It may be asleep, switched off or without internet.`,
         action: { label: "Try again", does: "retry" },
+        failed: true,
+      };
+    case "subscriptionEnded":
+      return {
+        sentence: serverEndedSentence(notesDeletedAt),
+        action: { label: SERVER_ENDED.subscribe, does: "subscribe" },
         failed: true,
       };
     case "signInExpired":

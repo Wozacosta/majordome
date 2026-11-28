@@ -138,6 +138,19 @@ it("opens Apple's sheet only for an account that can buy", async () => {
   expect(
     buyDecision(await read({ state: "active", source: "web", canBuy: false, server: {} })),
   ).toEqual({ buy: false, note: { kind: "hasServer", message: MAJORDOME_SERVER.hasServer } });
+  // A subscription that ended leaves its server stopped: the account can pay for it again.
+  const server = { name: "majordome-abc", url: "https://majordome-abc.fly.dev", stopped: true };
+  const lapsed = await read({
+    state: "ended",
+    source: "apple",
+    server: { ...server, deleteAt: 5 },
+  });
+  expect(buyDecision(lapsed).buy).toBe(true);
+  expect(lapsed.kind === "status" && lapsed.status.endedServer).toEqual({
+    name: server.name,
+    url: server.url,
+    deleteAt: 5,
+  });
   expect(buyDecision(await read({ canBuy: false }))).toEqual({
     buy: false,
     note: { kind: "error", message: MAJORDOME_SERVER.full },

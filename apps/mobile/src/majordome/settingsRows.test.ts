@@ -103,6 +103,12 @@ describe("computerStanding", () => {
       value: "Can't be reached",
       tone: "warning",
     });
+    expect(
+      computerStanding({ enabled: true, phase: "reconnecting", subscriptionEnded: true }),
+    ).toEqual({ value: "Subscription ended", tone: "warning" });
+    expect(
+      computerStanding({ enabled: true, phase: "connected", subscriptionEnded: true }).value,
+    ).toBe("Connected");
     expect(computerStanding({ enabled: false, phase: "connected" })).toEqual({
       value: "Switched off",
     });

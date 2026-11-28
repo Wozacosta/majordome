@@ -41,6 +41,7 @@ import Constants from "expo-constants";
 import { useLanguagePreference } from "../../i18n/I18nProvider";
 import { SUPPORTED_LOCALES } from "../../i18n/locales";
 import { computerAiStanding } from "../../majordome/assistantAi.logic";
+import { useEndedComputers } from "../../majordome/serverEnded";
 import { majordomeSettingsCards, type MajordomeSettingsRow } from "../../majordome/settingsRows";
 import { SETUP_CHAT_BUTTON_LABEL, useOpenSetupChat } from "../../majordome/setupChat";
 import { usePhonePushStanding } from "../../majordome/phonePush";
@@ -241,12 +242,14 @@ function MajordomeSettingsList(props: {
       : connectedEnvironments.find(
           (environment) => environment.environmentId === grant.destination.environmentId,
         );
+  const endedComputers = useEndedComputers();
   const cards = majordomeSettingsCards({
     computers: connectedEnvironments.map((environment) => ({
       id: environment.environmentId,
       label: environment.environmentLabel,
       enabled: environment.isEnabled,
       phase: environment.connectionState,
+      subscriptionEnded: endedComputers?.ids.includes(environment.environmentId) === true,
     })),
     ai,
     account: props.account,

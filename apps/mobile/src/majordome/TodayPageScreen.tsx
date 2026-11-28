@@ -188,7 +188,9 @@ export function MajordomeTodayPageScreen() {
 
   const notices = (
     <>
-      {status.notice !== null ? <NoteNotice notice={status.notice} onTryAgain={tryAgain} /> : null}
+      {status.notice !== null ? (
+        <NoteNotice notice={status.notice} computerId={vault.environmentId} onTryAgain={tryAgain} />
+      ) : null}
       {(problem ?? note.problem) !== null ? (
         <Text
           accessibilityRole="alert"

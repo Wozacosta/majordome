@@ -38,6 +38,7 @@ import {
 } from "../../majordome/connectionState";
 import { MAJORDOME_CONNECT } from "../../majordome/connectWording";
 import { isMajordome } from "../../majordome/env";
+import { subscribeAgain, useEndedComputers } from "../../majordome/serverEnded";
 
 function connectionStatusLabel(
   environment: ConnectedEnvironmentSummary,
@@ -91,16 +92,20 @@ export function ConnectionEnvironmentRow(props: {
   const enabled = props.environment.isEnabled && !unsupported;
   const navigation = useNavigation();
   const onComputerPage = useRoute().name === "SettingsEnvironmentDetail";
+  const ended = useEndedComputers();
   const computer = isMajordome
     ? computerState({
         enabled: props.environment.isEnabled,
         phase: props.environment.connectionState,
         network: connectionState.network,
         failure: connectionState.lastFailure,
+        subscriptionEnded: ended?.ids.includes(props.environment.environmentId),
       })
     : null;
   const computerText =
-    computer === null ? null : computerStateText(computer, props.environment.environmentLabel);
+    computer === null
+      ? null
+      : computerStateText(computer, props.environment.environmentLabel, ended?.notesDeletedAt);
   // The computer's own page already shows its update below this row.
   const computerAction =
     computerText === null ||
@@ -112,6 +117,7 @@ export function ConnectionEnvironmentRow(props: {
     const { environmentId } = props.environment;
     if (action === "switchOn") props.onSetEnabled(environmentId, true);
     else if (action === "retry") props.onReconnect(environmentId);
+    else if (action === "subscribe") subscribeAgain(navigation);
     else if (action === "pairAgain") {
       navigation.navigate("SettingsEnvironmentNew", { routeFor: environmentId });
     } else navigation.navigate("SettingsEnvironmentDetail", { environmentId });

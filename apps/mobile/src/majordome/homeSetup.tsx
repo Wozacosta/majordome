@@ -9,12 +9,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText as Text } from "../components/ui/AppText";
 import { Button } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
+import { SymbolView } from "../components/ui/AppSymbol";
 import { hasAccountPublicConfig } from "../features/cloud/publicConfig";
 import { openSettings } from "../features/settings/settings-navigation";
 import { useEnvironmentQuery } from "../state/query";
 import { AssistantSetup, FinishSetup } from "./FinishSetup";
 import { HomeAsk, useHomeJournal } from "./homeAsk";
 import { HomeHeader } from "./homeHeader";
+import { subscribeAgain, useEndedComputers } from "./serverEnded";
+import { notesKept, SERVER_ENDED } from "./serverEnded.logic";
 import { majordomeEnvironment } from "./state";
 import type { TodayStore } from "./today.logic";
 import { useTodaySetup } from "./todaySetup";
@@ -81,7 +84,27 @@ function HomeNameSheet(props: { readonly vault: NonNullable<TodayStore["vault"]>
 /** Over home's chats: an AI's sign-in, only while the assistant cannot answer without one. */
 export function HomeListTop(props: { readonly home: HomeSetup }) {
   const { vault, connected, setup } = props.home;
-  if (setup !== "ready" || vault === null || !connected) return null;
+  const navigation = useNavigation();
+  const ended = useEndedComputers();
+  if (setup !== "ready" || vault === null) return null;
+  if (!connected) {
+    // The chats on screen are the phone's copy: said only when the reason is known.
+    if (ended?.ids.includes(vault.environmentId) !== true) return null;
+    return (
+      <View className="flex-row items-center gap-2 px-5 pb-2" accessibilityRole="text">
+        <SymbolView name="wifi.slash" size={16} tintColorClassName="accent-icon-muted" />
+        <Text textRole="footnote" className="flex-1 text-foreground-secondary">
+          {SERVER_ENDED.note}
+        </Text>
+        <Button
+          label={SERVER_ENDED.subscribe}
+          tone="text"
+          size="compact"
+          onPress={() => subscribeAgain(navigation)}
+        />
+      </View>
+    );
+  }
   return (
     <View className="px-5 pb-2">
       <AssistantSetup environmentId={vault.environmentId} onlyWhenNeeded />
@@ -92,15 +115,33 @@ export function HomeListTop(props: { readonly home: HomeSetup }) {
 function HomeMissing(props: { readonly home: HomeSetup }) {
   const navigation = useNavigation();
   const { setup, connectedComputer, reconnect } = props.home;
+  const ended = useEndedComputers();
   if (setup === "unreachable") {
     return (
       <View className="flex-1 justify-center px-5">
         <EmptyState
-          title="Your computer can't be reached"
-          detail="Check that it is on and that Majordome is open on it."
+          title={ended === null ? "Your computer can't be reached" : SERVER_ENDED.title}
+          detail={
+            ended === null
+              ? "Check that it is on and that Majordome is open on it."
+              : notesKept(ended.notesDeletedAt) || SERVER_ENDED.stopped
+          }
           action={
             <View className="gap-2">
-              <Button label="Try again" tone="primary" icon="arrow.clockwise" onPress={reconnect} />
+              {ended === null ? (
+                <Button
+                  label="Try again"
+                  tone="primary"
+                  icon="arrow.clockwise"
+                  onPress={reconnect}
+                />
+              ) : (
+                <Button
+                  label={SERVER_ENDED.subscribe}
+                  tone="primary"
+                  onPress={() => subscribeAgain(navigation)}
+                />
+              )}
               <View className="-ml-5 flex-row flex-wrap">
                 <Button
                   label="Your computers"

@@ -1,4 +1,5 @@
 import type { ComputerAiStanding } from "./assistantAi.logic";
+import { SERVER_ENDED } from "./serverEnded.logic";
 
 /** What Majordome calls the settings pages upstream names for developers. */
 export const MAJORDOME_SETTINGS_LABELS = {
@@ -88,18 +89,23 @@ export interface SettingsComputer {
   readonly enabled: boolean;
   /** Upstream's phase: available, offline, connecting, reconnecting, connected, unsupported, error. */
   readonly phase: string;
+  /** It is the account's Majordome server, stopped because its subscription ended. */
+  readonly subscriptionEnded?: boolean;
 }
 
 /** Past this many computers the first screen names none: one row leads to the list. */
 const COMPUTER_ROWS_MAX = 3;
 
 /** A computer's state in two words, and whether it is the good or the bad kind. */
-export function computerStanding(computer: Pick<SettingsComputer, "enabled" | "phase">): {
+export function computerStanding(
+  computer: Pick<SettingsComputer, "enabled" | "phase" | "subscriptionEnded">,
+): {
   readonly value: string;
   readonly tone?: SettingsRowTone;
 } {
   if (!computer.enabled) return { value: "Switched off" };
   if (computer.phase === "connected") return { value: "Connected", tone: "good" };
+  if (computer.subscriptionEnded === true) return { value: SERVER_ENDED.standing, tone: "warning" };
   if (computer.phase === "connecting" || computer.phase === "reconnecting") {
     return { value: "Connecting…" };
   }

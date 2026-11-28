@@ -315,6 +315,11 @@ routines run on your computer again, and the server is left as it is.
 Majordome keeps a copy of the server's disk every day, for a month. That protects against a
 lost disk; a backup you own (**Settings > Back up my brain**) is still the one to rely on.
 
+When the subscription ends, the server is stopped and its notes are kept for 30 days, then
+deleted. The phone app says so on the server's page in **Settings**, with the day the notes are
+kept until. **Subscribe again** there starts the same server, with everything on it, and the
+phone connects to it by itself.
+
 The address is the one the page sent you to, so keep it. A code makes one server.
 
 ## Sign in to Claude and ChatGPT on the server

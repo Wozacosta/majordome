@@ -6,6 +6,7 @@ import {
   type Fetch,
   type SignupNote,
 } from "./hostedSignup.logic";
+import { readEndedServer, type EndedServer } from "./serverEnded.logic";
 
 const DEFAULT_PRODUCT_ID = "io.github.wozacosta.majordome.server.monthly";
 
@@ -146,6 +147,8 @@ interface BillingStatus {
   /** Who takes the payment: only a subscription from Apple has to be cancelled on the phone. */
   readonly fromApple: boolean;
   readonly hasServer: boolean;
+  /** The account's server while it is stopped for want of a subscription; null otherwise. */
+  readonly endedServer: EndedServer | null;
   readonly canBuy: boolean;
   /** Given to Apple with the purchase, so the service can tell whose it is. */
   readonly appToken: string;
@@ -190,6 +193,7 @@ export async function readBillingStatus(
       live,
       fromApple: body.source === "apple",
       hasServer: typeof body.server === "object" && body.server !== null,
+      endedServer: readEndedServer(live, body.server),
       canBuy: body.canBuy === true,
       appToken,
       web: readWebPrice(body.offer),

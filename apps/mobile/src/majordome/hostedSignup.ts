@@ -19,6 +19,7 @@ import { buildPairingUrl, parsePairingUrl } from "../features/connection/pairing
 import { writeFileAtomically } from "../lib/atomic-file";
 import { majordomeStore } from "../native/majordomeStore";
 import { tryOpenExternalUrl } from "../lib/openExternalUrl";
+import { environmentCatalog } from "../connection/catalog";
 import { appAtomRegistry } from "../state/atom-registry";
 import { authEnvironment } from "../state/auth";
 import { readEnvironmentScope } from "../state/session";
@@ -26,13 +27,15 @@ import {
   pairEnvironment,
   savedConnectionsByIdAtom,
 } from "../state/use-remote-environment-registry";
+import { workspaceConnections } from "../state/workspace";
 import {
   accountConnectErrorForOwner,
   connectErrorForOwner,
   MAJORDOME_SERVER,
 } from "./connectWording";
 import { isMajordome } from "./env";
-import { accountHasServerAtom, serverOfferAtom } from "./serverOffer";
+import { endedComputerIds, failedComputers, serverBack } from "./serverEnded.logic";
+import { accountHasServerAtom, endedServerAtom, serverOfferAtom } from "./serverOffer";
 import {
   alreadyConnected,
   brokerUrl,
@@ -242,6 +245,8 @@ async function makeAndConnect(token: string, already: SignupNote | null): Promis
   dispatch({ type: "submit" });
   const made = await makeHostedServer(fetch, BROKER_URL, token);
   if (!made.ok) return stop({ kind: "error", message: made.message });
+  // Paying again starts the server that had ended: what the screens say about it is read anew.
+  void readAccountStatus();
   const connections = Object.values(appAtomRegistry.get(savedConnectionsByIdAtom));
   if (
     made.server.pairingUrl === null &&
@@ -303,10 +308,11 @@ export function installServerPurchases(): () => void {
     const id = session?.id ?? null;
     if (id === signedInAs) return;
     signedInAs = id;
-    if (id === null) return appAtomRegistry.set(accountHasServerAtom, false);
+    if (id === null) return forgetAccountStatus();
     void settleUnfinished();
     void readAccountStatus();
   });
+  const stopWatchingStatus = watchAccountStatus();
   const listening = store.addListener("purchase", (purchase) => void settle(purchase));
   void settleUnfinished();
   void (async () => {
@@ -323,19 +329,67 @@ export function installServerPurchases(): () => void {
   })();
   return () => {
     stopWatchingAccount?.();
+    stopWatchingStatus();
     listening.remove();
   };
 }
 
-/** Reads what the signed-in account has, so a screen offers its server before selling one. */
+function forgetAccountStatus(): void {
+  appAtomRegistry.set(accountHasServerAtom, false);
+  appAtomRegistry.set(endedServerAtom, null);
+}
+
+/**
+ * Reads what the signed-in account has, so a screen offers its server before selling one and
+ * says of a server whose subscription ended that it did. An answer that did not come leaves
+ * what was known as it was.
+ */
 async function readAccountStatus(): Promise<BillingStatusResult | null> {
   const token = await accountToken();
   const read = token === null ? null : await readBillingStatus(fetch, BROKER_URL, token);
-  appAtomRegistry.set(
-    accountHasServerAtom,
-    read?.kind === "status" && (read.status.live || read.status.hasServer),
-  );
+  if (read?.kind !== "status") return read;
+  const { live, hasServer, endedServer } = read.status;
+  const back = serverBack(appAtomRegistry.get(endedServerAtom), read.status);
+  appAtomRegistry.set(accountHasServerAtom, live || (hasServer && endedServer === null));
+  appAtomRegistry.set(endedServerAtom, endedServer);
+  if (back !== null) void reconnectTo(back);
   return read;
+}
+
+/** Connects again to a server that was started again, once it answers: its address is the same. */
+async function reconnectTo(server: { readonly name: string; readonly url: string }): Promise<void> {
+  await waitUntilReady(fetch, BROKER_URL, server.name, wait);
+  const connections = Object.values(appAtomRegistry.get(savedConnectionsByIdAtom));
+  for (const environmentId of endedComputerIds(server, connections)) {
+    void runAtomCommand(appAtomRegistry, environmentCatalog.retryNow, environmentId, {
+      reportFailure: false,
+    });
+  }
+}
+
+/**
+ * Asks about the account again when it matters between launches: a computer of this phone
+ * stops answering, which is how a subscription that ended shows, and the app comes back to the
+ * front, which is how someone returns from paying.
+ */
+function watchAccountStatus(): () => void {
+  let failed: ReadonlySet<string> = new Set();
+  const stopWatchingComputers = appAtomRegistry.subscribe(
+    workspaceConnections.environmentsAtom,
+    (computers) => {
+      const next = failedComputers(failed, computers);
+      failed = next.failed;
+      if (next.isNew) void readAccountStatus();
+    },
+    { immediate: true },
+  );
+  const watchingApp = AppState.addEventListener("change", (state) => {
+    if (state === "active") void readAccountStatus();
+  });
+  return () => {
+    stopWatchingComputers();
+    watchingApp.remove();
+  };
 }
 
 /** Shows the website's offer, with its price once someone is signed in. */
@@ -351,9 +405,10 @@ function installWebOffer(): () => void {
     const id = session?.id ?? null;
     if (id === signedInAs) return;
     signedInAs = id;
-    if (id === null) appAtomRegistry.set(accountHasServerAtom, false);
+    if (id === null) forgetAccountStatus();
     else void showPrice();
   });
+  const stopWatchingStatus = watchAccountStatus();
   void (async () => {
     if (!(await webPayingOffered(fetch, BROKER_URL))) return;
     if (appAtomRegistry.get(serverOfferAtom) === null) {
@@ -361,7 +416,10 @@ function installWebOffer(): () => void {
     }
     await showPrice();
   })();
-  return () => stopWatchingAccount?.();
+  return () => {
+    stopWatchingAccount?.();
+    stopWatchingStatus();
+  };
 }
 
 /** Resolves when the person is back in the app after leaving it for the payment page. */

@@ -29,6 +29,21 @@ describe("computerState", () => {
       "phoneOffline",
     ],
     ["nobody answered", { failure: { reason: "timeout" } }, "unreachable"],
+    [
+      "nobody answers because the server's subscription ended",
+      { failure: { reason: "timeout" }, subscriptionEnded: true },
+      "subscriptionEnded",
+    ],
+    [
+      "an ended server woken for a day answers",
+      { phase: "connected", subscriptionEnded: true },
+      null,
+    ],
+    [
+      "no internet says nothing about the subscription",
+      { network: "offline", subscriptionEnded: true },
+      "phoneOffline",
+    ],
     ["network error", { phase: "error", failure: { reason: "network" } }, "unreachable"],
     ["saved but idle", { phase: "available" }, "notConnected"],
     ["refused sign-in", { phase: "error", failure: { reason: "authentication" } }, "signInExpired"],
@@ -73,6 +88,7 @@ describe("computerStateText", () => {
     expect(computerStateText("signInExpired", "Mac").action?.does).toBe("pairAgain");
     expect(computerStateText("computerOutdated", "Mac").action?.does).toBe("openComputer");
     expect(computerStateText("switchedOff", "Mac").action?.does).toBe("switchOn");
+    expect(computerStateText("subscriptionEnded", "Mac").action?.does).toBe("subscribe");
   });
 
   it.each(states)("says %s without upstream's words", (state) => {
