@@ -12,7 +12,7 @@ The section for a version is also the text of its release on GitHub.
   routines. Press + beside Reminders or Routines to add one; hold a row to run or edit it.
 - **Today's page is one tap away, and you can write in it.** The row above "Write a line…" opens
   today's note as you wrote it. Tap anywhere in it to write: **To-do**, **List**, **Title** and
-  **Indent** shape the line you are on, **Done** saves. The arrows at the top go to earlier days.
+  **Indent** shape the line you are on, **Done** saves. **Yesterday** at the foot goes to earlier days.
 - **A line you add to the day's note lands as you typed it,** on the phone and on the computer.
   It no longer gets the time in front.
 
