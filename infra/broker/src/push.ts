@@ -365,9 +365,17 @@ export function makeFcmClient(config: {
           body: JSON.stringify({
             message: {
               token: message.token,
-              android: { priority: "HIGH", ttl: `${TTL_SECONDS}s` },
-              // Data only, in the shape the app's notification library shows by itself: it
-              // then decides in the app whether the chat is already on screen.
+              // A notification, not data alone: the app's notification library drops a data-only
+              // message that arrives while the app is open, so a test sent from the app never
+              // showed. Android shows this one itself while the app is away, and the app is
+              // asked while it is open, where it stays quiet for the chat already on screen.
+              notification: { title: message.title, body: message.body },
+              android: {
+                priority: "HIGH",
+                ttl: `${TTL_SECONDS}s`,
+                notification: { channel_id: ANDROID_CHANNEL, tag: message.tag },
+              },
+              // What a tap opens, in the shape that library reads it back.
               data: {
                 title: message.title,
                 message: message.body,

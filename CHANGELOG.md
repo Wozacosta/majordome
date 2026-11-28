@@ -14,10 +14,17 @@ The section for a version is also the text of its release on GitHub.
 - **Signing in to ChatGPT or Gemini from the phone opens the page for you** and says what to
   bring back, with a **Paste** button. Cancelling a sign-in no longer reads as a failure.
 
+**Fixed**
+
+- **Notifications show on an Android phone while Majordome is open.** "Send a test" pressed
+  from the app showed nothing on Android, and so did anything that arrived while you were in
+  the app. Nothing to update on the phone.
+
 **Try this**
 
 - On the phone, with a new server, press **Later** on "Your AI", start your notes, then sign
   in to an AI from the card on top of home.
+- On an Android phone, open Settings, then Notifications, and press "Send a test".
 
 ## 0.10.96
 

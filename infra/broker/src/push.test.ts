@@ -344,7 +344,12 @@ describe("Firebase Cloud Messaging", () => {
     expect(JSON.parse(calls[1]?.body ?? "")).toEqual({
       message: {
         token: ANDROID_TOKEN,
-        android: { priority: "HIGH", ttl: "86400s" },
+        notification: { title: android.title, body: android.body },
+        android: {
+          priority: "HIGH",
+          ttl: "86400s",
+          notification: { channel_id: "majordome", tag: android.tag },
+        },
         data: {
           title: android.title,
           message: android.body,

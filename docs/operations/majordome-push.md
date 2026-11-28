@@ -74,6 +74,10 @@ No new build of the iPhone app is needed for the key. A build with the Notificat
 
 ## When a test does not arrive
 
+- Android only, the app's log shows "Starting service" for `AgentMessagingService` and nothing
+  is posted: the message was data-only. The notification library drops a data-only message that
+  arrives while the app is open (`NotificationsHandler.onNotificationReceived`), so the service
+  sends Android a notification message with the tap data beside it.
 - The phone's page says "Your computer can't send them yet": the computer is on an older
   version, or `curl https://broker.majord.link/v1/push` says `false` for that kind of phone. A
   computer remembers the broker's answer for ten minutes.
