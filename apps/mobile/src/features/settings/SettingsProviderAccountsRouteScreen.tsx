@@ -28,6 +28,7 @@ import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";
 import { ControlPill } from "../../components/ui/ControlPill";
 import { Menu } from "../../components/ui/Menu";
+import { ProviderIcon } from "../../components/ProviderIcon";
 import { ScreenScrollView } from "../../components/ui/ScreenScrollView";
 import { environmentPresentations } from "../../state/presentation";
 import { useEnvironmentQuery } from "../../state/query";
@@ -153,18 +154,11 @@ function MajordomeComputerAccounts(props: {
       )}
       <NewChatAi environment={props.environment} providers={props.providers} />
       {hasClaude ? <ClaudeSignInCard environmentId={props.environment.environmentId} /> : null}
-      {accounts.length === 0 ? null : (
-        <SettingsSection>
-          {accounts.map((provider, index) => (
-            <MajordomeAiAccount
-              key={provider.instanceId}
-              environment={props.environment}
-              provider={provider}
-              divider={index > 0}
-            />
-          ))}
+      {accounts.map((provider) => (
+        <SettingsSection key={provider.instanceId}>
+          <MajordomeAiAccount environment={props.environment} provider={provider} />
         </SettingsSection>
-      )}
+      ))}
     </View>
   );
 }
@@ -267,6 +261,7 @@ export function MajordomeAiAccount(props: {
             : "min-h-16 flex-row items-center gap-3 px-4 py-3"
         }
       >
+        <ProviderIcon provider={provider.driver} iconUrl={provider.iconUrl} size={22} />
         <ProviderAccountSummary
           name={name}
           status={failed ? MAJORDOME_AI_SIGN_IN.failed : kind === "setUp" ? null : gt("Signed in")}
@@ -385,6 +380,9 @@ function ProviderAccount({
   const [pending, setPending] = useState(false);
   const pendingRef = useRef(false);
   const openWhenReady = useRef(false);
+  // The computer takes several seconds to check an AI again after a sign-in: one that just
+  // succeeded here is shown as signed in at once.
+  const [startedHere, setStartedHere] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState({ id: "", values: {} as Record<string, string> });
   const state = auth.data;
@@ -400,7 +398,7 @@ function ProviderAccount({
     canInstall && provider.enabled && !installed && installStep.kind === "idle" && !active;
   const signedIn =
     provider.auth.status === "authenticated" ||
-    (provider.auth.status === "unknown" && state?.phase === "succeeded");
+    ((provider.auth.status === "unknown" || startedHere) && state?.phase === "succeeded");
   const isDiscovering =
     provider.driver === "acpRegistry" &&
     !active &&
@@ -579,6 +577,7 @@ function ProviderAccount({
   function startSignIn(methodId?: string) {
     // Majordome opens the page itself; upstream leaves it to a second press.
     openWhenReady.current = isMajordome;
+    setStartedHere(true);
     void run(() => start(methodId ? { environmentId, input: { instanceId, methodId } } : target));
   }
   function signOut() {
@@ -742,6 +741,9 @@ function ProviderAccount({
               : "min-h-16 flex-row items-center gap-3 px-4 py-3"
         }
       >
+        {isMajordome ? (
+          <ProviderIcon provider={provider.driver} iconUrl={provider.iconUrl} size={22} />
+        ) : null}
         <ProviderAccountSummary
           key={email}
           name={name}

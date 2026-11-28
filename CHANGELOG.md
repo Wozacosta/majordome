@@ -14,6 +14,8 @@ Not released yet.
 - **Choose on the phone which AI new chats use.** With more than one AI signed in, the top of
   **AI accounts** lists them under "New chats use". Tap one and new chats, routines and the small
   jobs move to it; chats already open keep theirs.
+- **Each AI has its own card and icon on the phone's AI accounts page.** ChatGPT and Gemini
+  shared one card, so one's sign-in field sat right above the other's name.
 
 **Fixed**
 
@@ -21,7 +23,8 @@ Not released yet.
   page now opens inside Majordome, and when you approve you are back in the app, signed in,
   with nothing to copy. Sign in there with Google, Apple or an email as usual. **Paste** stays
   for the rare time the page still does not come back. On the iPhone the page closed but the
-  app stayed on "Signing in…": it now finishes.
+  app stayed on "Signing in…": it now finishes. The page also says **Signed in** as soon as
+  the sign-in succeeds, instead of several seconds later.
 - **The voice no longer reads the one-tap replies aloud.** When an answer ended with reply
   buttons, talking with the assistant and **Read aloud** finished by saying "Replies: Start my
   day, What's on my plate…". The buttons are now only on screen.

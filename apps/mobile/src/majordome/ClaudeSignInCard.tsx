@@ -22,6 +22,7 @@ import { Button } from "../components/ui/Button";
 import { tryOpenExternalUrl } from "../lib/openExternalUrl";
 import { serverEnvironment } from "../state/server";
 import { useEnvironmentScope } from "../state/session";
+import { ProviderIcon } from "../components/ProviderIcon";
 import { useAtomCommand } from "../state/use-atom-command";
 import { useWorkspaceState } from "../state/workspace";
 import { assistantAis } from "./assistantAi.logic";
@@ -162,6 +163,7 @@ export function ClaudeSignInCard(props: { readonly environmentId: EnvironmentId 
   return (
     <Card>
       <View className="flex-row items-center gap-3">
+        <ProviderIcon provider="claudeAgent" size={22} />
         <View className="min-w-0 flex-1">
           <Text textRole="headline" className="font-t3-bold text-foreground">
             Claude
