@@ -5,6 +5,10 @@ The section for a version is also the text of its release on GitHub.
 
 ## Next
 
+Not released yet.
+
+## 0.10.97
+
 **Changed**
 
 - **After you get a server, the phone takes you through two steps.** "Your server is ready"
