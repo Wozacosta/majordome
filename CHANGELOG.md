@@ -5,6 +5,10 @@ The section for a version is also the text of its release on GitHub.
 
 ## Next
 
+Not released yet.
+
+## 0.10.98
+
 **New**
 
 - **Talk from the phone's home screen.** While "Ask anything" is empty, the button beside it
