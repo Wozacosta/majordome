@@ -17,6 +17,10 @@ Not released yet.
 
 **Fixed**
 
+- **Signing in to ChatGPT from the phone no longer ends on a page that cannot load.** ChatGPT's
+  page now opens inside Majordome, and when you approve you are back in the app, signed in,
+  with nothing to copy. Sign in there with Google, Apple or an email as usual. **Paste** stays
+  for the rare time the page still does not come back.
 - **The voice no longer reads the one-tap replies aloud.** When an answer ended with reply
   buttons, talking with the assistant and **Read aloud** finished by saying "Replies: Start my
   day, What's on my plate…". The buttons are now only on screen.

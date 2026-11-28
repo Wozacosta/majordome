@@ -52,6 +52,7 @@ import {
   turnOnAiMutation,
 } from "../../majordome/assistantAi.logic";
 import { ClaudeSignInCard } from "../../majordome/ClaudeSignInCard";
+import { loopbackReturn, signInCatchingReturn } from "../../majordome/signInReturn";
 import { MAJORDOME_AI_SIGN_IN, MAJORDOME_SETTINGS_LABELS } from "../../majordome/settingsRows";
 
 export function SettingsProviderAccountsRouteScreen() {
@@ -536,10 +537,24 @@ function ProviderAccount({
         },
       ]
     : [];
+  function completeWith(callbackUrl: string) {
+    if (!state?.flowId) return;
+    void run(() =>
+      complete({ environmentId, input: { instanceId, flowId: state.flowId!, callbackUrl } }),
+    ).then((sent) => {
+      if (sent) setDraft({ id: "", values: {} });
+    });
+  }
   async function openSignInPage() {
     if (!url) return;
     const needsConsent = interaction?.type === "browser" && interaction.requiresConsent;
     if (needsConsent && !(await send({ type: "browser", action: "accept" }))) return;
+    const returnsHere = isMajordome ? loopbackReturn(url) : null;
+    if (returnsHere !== null) {
+      const callbackUrl = await signInCatchingReturn(url, returnsHere);
+      if (callbackUrl != null) completeWith(callbackUrl);
+      if (callbackUrl !== undefined) return;
+    }
     if (!(await tryOpenExternalUrl(url, "provider-auth"))) {
       setError(gt("Could not open the sign-in page."));
     }
@@ -553,14 +568,6 @@ function ProviderAccount({
     openWhenReady.current = false;
     openSignInPageOrSay();
   });
-  function completeWith(callbackUrl: string) {
-    if (!state?.flowId) return;
-    void run(() =>
-      complete({ environmentId, input: { instanceId, flowId: state.flowId!, callbackUrl } }),
-    ).then((sent) => {
-      if (sent) setDraft({ id: "", values: {} });
-    });
-  }
   async function pasteBack() {
     const pasted = (await Clipboard.getStringAsync().catch(() => "")).trim();
     if (pasted === "") {

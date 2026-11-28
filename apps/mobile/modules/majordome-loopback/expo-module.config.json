@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["MajordomeLoopbackModule"] },
+  "android": { "modules": ["expo.modules.majordomeloopback.MajordomeLoopbackModule"] }
+}

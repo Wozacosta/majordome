@@ -36,7 +36,7 @@ export const MAJORDOME_AI_SIGN_IN = {
   /** What to bring back from the AI's page: ChatGPT ends on a page that cannot load. */
   pasteHelp: (driver: string) =>
     driver === "codex"
-      ? "Approve on ChatGPT's page. The page after it will not load: copy its address, then come back and paste it here."
+      ? "Approve on ChatGPT's page and you come back here signed in. If the page after it does not load, copy its address and paste it here."
       : "Approve on the sign-in page, copy the code it shows, then come back and paste it here.",
   paste: "Paste",
   nothingToPaste: "There is nothing to paste yet. Copy it on the sign-in page first.",

@@ -128,6 +128,9 @@ The landing page and the README show a short version of this list.
   on the phone. [Phone and notifications](./user/phone-and-notifications.md#in-the-phone-app)
 - **Claude's sign-in from the phone app:** Claude's page opens in the phone's browser and the
   code is pasted back in the app, for a server with no screen; new notes start from the same card.
+- **ChatGPT's sign-in from the phone app, with nothing to copy:** ChatGPT returns to an address
+  on the device, so the phone answers it itself and you come back signed in. T3 Code asks for
+  the address of a page that failed to load.
 - **The camera, on the phone:** "Take a photo" in a chat's "+" menu, and a camera button on
   home's box that opens a new chat holding the photo. T3 Code attaches from the library and
   files only.

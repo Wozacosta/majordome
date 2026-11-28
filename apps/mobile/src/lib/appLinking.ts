@@ -12,6 +12,8 @@ export function shouldHandleAppLink(url: string, cloudConfigured: boolean): bool
   return (
     !route.includes("expo-development-client") &&
     !route.includes("://expo-sharing") &&
+    // Only closes the browser a sign-in was shown in.
+    !/:\/+sign-in-done\/?$/.test(route) &&
     !/^(?:t3code|majordome)(-dev|-preview)?:\/*$/.test(url) &&
     (cloudConfigured || !CLOUD_ONLY_LINK_PATH.test(route))
   );
