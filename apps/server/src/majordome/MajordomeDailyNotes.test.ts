@@ -41,16 +41,16 @@ const setUp = Effect.fn("test.setUp")(function* (config: string | null) {
 });
 
 it.layer(NodeServices.layer)("MajordomeDailyNotes", (it) => {
-  it.effect("adds timed lines to a day's note in the vault's daily folder, creating it", () =>
+  it.effect("adds lines as written to a day's note in the vault's daily folder, creating it", () =>
     Effect.gen(function* () {
       const { service, read } = yield* setUp('{"folders":{"daily":"journal"}}');
       assert.deepEqual(yield* service.get(day), { path: "journal/2026-11-19.md", content: null });
 
       yield* service.add({ ...day, time: "09:05", text: " Call the bank\nbefore noon " });
-      yield* service.save({ ...day, base: "- 09:05 Call the bank before noon\n", content: "Plan" });
+      yield* service.save({ ...day, base: "Call the bank before noon\n", content: "- Plan" });
       yield* service.add({ ...day, time: "10:00", text: "Done" });
 
-      assert.strictEqual(yield* read("journal/2026-11-19.md"), "Plan\n- 10:00 Done\n");
+      assert.strictEqual(yield* read("journal/2026-11-19.md"), "- Plan\n\nDone\n");
     }),
   );
 
@@ -63,7 +63,7 @@ it.layer(NodeServices.layer)("MajordomeDailyNotes", (it) => {
 
       // The editor tells this refusal from a passing failure by its reason, not its words.
       assert.strictEqual(error.reason, "changed");
-      assert.strictEqual(yield* read("daily/2026-11-19.md"), "- 09:05 From a routine\n");
+      assert.strictEqual(yield* read("daily/2026-11-19.md"), "From a routine\n");
     }),
   );
 
@@ -75,7 +75,7 @@ it.layer(NodeServices.layer)("MajordomeDailyNotes", (it) => {
 
       const climbing = yield* setUp(`{"folders":{"daily":"../${outsideName}"}}`);
       yield* climbing.service.add({ ...day, time: "09:05", text: "Stays inside" });
-      assert.strictEqual(yield* climbing.read("daily/2026-11-19.md"), "- 09:05 Stays inside\n");
+      assert.strictEqual(yield* climbing.read("daily/2026-11-19.md"), "Stays inside\n");
 
       const linked = yield* setUp("{}");
       yield* fs.symlink(outside, linked.path("daily"));

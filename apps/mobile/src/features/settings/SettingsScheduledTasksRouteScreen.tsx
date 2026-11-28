@@ -531,15 +531,26 @@ export function SettingsScheduledTasksRouteScreen() {
 // this screen opens, so it starts from the default target.
 export function SettingsScheduledTaskNewRouteScreen() {
   const gt = useGT();
-  return <SettingsScheduledTaskEditorScreen title={gt("New scheduled task")} />;
+  return (
+    <SettingsScheduledTaskEditorScreen title={gt("New scheduled task")} reminder="New reminder" />
+  );
 }
 
 export function SettingsScheduledTaskEditRouteScreen() {
   const gt = useGT();
-  return <SettingsScheduledTaskEditorScreen title={gt("Edit scheduled task")} />;
+  return (
+    <SettingsScheduledTaskEditorScreen title={gt("Edit scheduled task")} reminder="Edit reminder" />
+  );
 }
 
-function SettingsScheduledTaskEditorScreen({ title }: { readonly title: string }) {
+function SettingsScheduledTaskEditorScreen({
+  title,
+  reminder,
+}: {
+  readonly title: string;
+  /** Majordome's title for a one-time one, which it calls a reminder. */
+  readonly reminder: string;
+}) {
   const gt = useGT();
   const {
     editor,
@@ -617,7 +628,7 @@ function SettingsScheduledTaskEditorScreen({ title }: { readonly title: string }
   });
   return (
     <SettingsScreen
-      title={title}
+      title={isMajordome && editor?.draft.schedule.mode === "once" ? reminder : title}
       // Native Back pops before removal guards; a bar action lets the guard run first.
       guardBack={preventRemove}
     >

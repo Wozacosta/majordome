@@ -155,6 +155,7 @@ import { ChatDetailsSheet } from "./majordome/ChatDetailsSheet";
 import { VoiceDownloadSheet } from "./majordome/speaking/VoiceDownloadSheet";
 import { HostedSignupScreen } from "./majordome/HostedSignupScreen";
 import { TestingScreen } from "./majordome/TestingScreen";
+import { MajordomeTodayPageScreen } from "./majordome/TodayPageScreen";
 import { MajordomeTodayScreen } from "./majordome/TodayScreen";
 import { UseComputerScreen } from "./majordome/UseComputerScreen";
 import { MAJORDOME_SETTINGS_LABELS } from "./majordome/settingsRows";
@@ -697,6 +698,12 @@ const RootStackConfig = createWorkspaceStackNavigator({
     Today: createNativeStackScreen({
       screen: MajordomeTodayScreen,
       linking: "today",
+      options: pageRoute(),
+    }),
+    // The day's note itself, opened from Today.
+    TodayPage: createNativeStackScreen({
+      screen: MajordomeTodayPageScreen,
+      linking: "today/page",
       options: pageRoute(),
     }),
     Thread: createNativeStackScreen({

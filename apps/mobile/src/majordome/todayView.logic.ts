@@ -86,10 +86,64 @@ export function daySheet(sections: ReadonlyArray<NoteSection>): {
   };
 }
 
-/** A line that starts with the time it was written, as the ones added from the phone do. */
-export function timedLine(text: string): { readonly time: string; readonly text: string } | null {
-  const found = /^(\d{1,2}:\d{2})\s+(.+)$/.exec(text);
-  return found ? { time: found[1] ?? "", text: found[2] ?? "" } : null;
+/** How much is on the day's page, for the row that opens it; null when it is empty. */
+export function pageSize(lines: number): string | null {
+  return lines === 0 ? null : lines === 1 ? "1 line" : `${lines} lines`;
+}
+
+/** The time a new reminder starts at, as an ISO time: the next full hour, an hour from now at least. */
+export function reminderStart(now: Date): string {
+  return new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+    now.getHours() + 2,
+  ).toISOString();
+}
+
+/** Where line `index` of the note ends, so the editor opens with the caret on the line tapped. */
+export function lineEnd(content: string, index: number): number {
+  const lines = content.split("\n");
+  let offset = 0;
+  for (let at = 0; at < lines.length; at += 1) {
+    offset += (lines[at] ?? "").length;
+    if (at >= index) return offset;
+    offset += 1;
+  }
+  return content.length;
+}
+
+export const LINE_MARKS = { todo: "- [ ] ", bullet: "- ", heading: "## " } as const;
+const MARK = /^(\s*)(- \[[ xX]\] |[-*+] |#{1,6} )?/;
+
+/**
+ * The note with the caret's line turned into a to-do, a bullet or a heading, or back into plain
+ * text when it already is one. The caret keeps its place in the line's words.
+ */
+export function markLine(
+  content: string,
+  caret: number,
+  mark: keyof typeof LINE_MARKS,
+): { readonly content: string; readonly caret: number } {
+  const start = content.lastIndexOf("\n", caret - 1) + 1;
+  const found = MARK.exec(content.slice(start));
+  const indent = found?.[1] ?? "";
+  const had = found?.[2] ?? "";
+  const wanted = had === LINE_MARKS[mark] ? "" : LINE_MARKS[mark];
+  const at = start + indent.length;
+  return {
+    content: content.slice(0, at) + wanted + content.slice(at + had.length),
+    caret: Math.max(at + wanted.length, caret + wanted.length - had.length),
+  };
+}
+
+/** The note with the caret's line moved one step in. */
+export function indentLine(
+  content: string,
+  caret: number,
+): { readonly content: string; readonly caret: number } {
+  const start = content.lastIndexOf("\n", caret - 1) + 1;
+  return { content: `${content.slice(0, start)}  ${content.slice(start)}`, caret: caret + 2 };
 }
 
 export type ComputerReach = "connected" | "connecting" | "unreachable";

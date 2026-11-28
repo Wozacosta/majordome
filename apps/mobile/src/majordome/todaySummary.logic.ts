@@ -1,4 +1,4 @@
-import { routineHeadline, type RoutineRow } from "./routine.logic";
+import { routineHeadline, type ReminderRow, type RoutineRow } from "./routine.logic";
 import { noteSections, type TodayStore } from "./today.logic";
 import { todoProgress } from "./todayView.logic";
 
@@ -35,6 +35,7 @@ export function keepToday(
   fresh: {
     readonly note?: string | null;
     readonly routines?: ReadonlyArray<RoutineRow>;
+    readonly reminders?: ReadonlyArray<ReminderRow>;
   },
 ): TodayStore {
   let next = store;
@@ -49,6 +50,12 @@ export function keepToday(
     JSON.stringify(store.routines ?? null) !== JSON.stringify(fresh.routines)
   ) {
     next = { ...next, routines: fresh.routines };
+  }
+  if (
+    fresh.reminders !== undefined &&
+    JSON.stringify(store.reminders ?? null) !== JSON.stringify(fresh.reminders)
+  ) {
+    next = { ...next, reminders: fresh.reminders };
   }
   return next;
 }

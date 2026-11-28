@@ -2,6 +2,8 @@ import { expect, it } from "vite-plus/test";
 
 import {
   gatherRoutineChats,
+  reminderRows,
+  remindersForToday,
   routineChats,
   routineHeadline,
   routineRows,
@@ -190,4 +192,51 @@ it("picks today's latest run for the home page, else the next one due today", ()
       [],
     ),
   ).toBeNull();
+});
+
+it("lists the reminders still to come, soonest first, then the ones that came back today", () => {
+  const iso = (day: number, hour: number, minute = 0) =>
+    new Date(2026, 10, day, hour, minute).toISOString();
+  const task = (title: string, runAt: string, over: object = {}) => ({
+    id: title,
+    title,
+    threadId: null,
+    enabled: true,
+    schedule: { type: "once", runAt },
+    lastRunAt: null,
+    lastRunStatus: "never",
+    ...over,
+  });
+  const rows = reminderRows([
+    task("Ask Ines", iso(30, 9)),
+    task("Check trains", iso(28, 17, 30)),
+    task("Call the bank", iso(28, 14)),
+    task("In a fortnight", iso(12, 9).replace("-11-", "-12-")),
+    task("Paused one", iso(29, 8), { enabled: false }),
+    task("This morning", iso(28, 8), {
+      threadId: "chat",
+      lastRunAt: iso(28, 8),
+      lastRunStatus: "succeeded",
+    }),
+    task("Computer was off", iso(28, 7), {
+      lastRunAt: iso(28, 7),
+      lastRunStatus: "failed",
+      lastRunErrorCode: "missed",
+    }),
+    task("Last week", iso(20, 8), { lastRunAt: iso(20, 8), lastRunStatus: "succeeded" }),
+    task("Never ran, long gone", iso(20, 8)),
+    { ...task("A routine", ""), schedule: { type: "fixed_time" } },
+  ]);
+  const lines = remindersForToday(rows, "2026-11-28");
+  expect(
+    lines.map((line) => [line.reminder.title, line.lead, line.trail, line.pending, line.tone]),
+  ).toEqual([
+    ["Call the bank", "14:00", null, true, "quiet"],
+    ["Check trains", "17:30", null, true, "quiet"],
+    ["Paused one", "Sun", "Paused", false, "quiet"],
+    ["Ask Ines", "Mon", "09:00", true, "quiet"],
+    ["In a fortnight", "12 Dec", "09:00", true, "quiet"],
+    ["Computer was off", "07:00", "Missed", false, "warning"],
+    ["This morning", "08:00", "Done", false, "quiet"],
+  ]);
 });

@@ -107,7 +107,7 @@ export function answersFromHome(approval: {
 
 /** Words typed in the ask box as one line of the journal; empty when there is nothing to keep. */
 export function journalLine(words: string): string {
-  // A pasted line break would start a second, untimed line in the note.
+  // One line in, one paragraph in the note.
   return words.trim().replace(/\s*\n\s*/g, " ");
 }
 

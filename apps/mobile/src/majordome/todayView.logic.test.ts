@@ -6,9 +6,13 @@ import {
   dayFromToday,
   daySheet,
   dayTitle,
+  indentLine,
+  lineEnd,
+  markLine,
   noteStatus,
+  pageSize,
+  reminderStart,
   shiftDay,
-  timedLine,
   todaySetup,
   todoProgress,
 } from "./todayView.logic";
@@ -142,8 +146,38 @@ it("lays a day out as one sheet: to-dos gathered, those left first, the rest as 
   ]);
 });
 
-it("splits the time off a line written from the phone", () => {
-  expect(timedLine("09:12 Slept badly")).toEqual({ time: "09:12", text: "Slept badly" });
-  expect(timedLine("Slept badly at 09:12")).toBeNull();
-  expect(timedLine("09:12")).toBeNull();
+it("says how much is on the page", () => {
+  expect(pageSize(0)).toBeNull();
+  expect(pageSize(1)).toBe("1 line");
+  expect(pageSize(4)).toBe("4 lines");
+});
+
+it("starts a new reminder on the full hour, an hour away at least", () => {
+  expect(new Date(reminderStart(new Date(2026, 10, 28, 11, 40))).getHours()).toBe(13);
+  expect(new Date(reminderStart(new Date(2026, 10, 28, 23, 5))).getDate()).toBe(29);
+});
+
+it("puts the caret at the end of the line tapped", () => {
+  const note = "# Bank\nCalled them\n\n- parcel";
+  expect(lineEnd(note, 0)).toBe(6);
+  expect(lineEnd(note, 1)).toBe(18);
+  expect(lineEnd(note, 3)).toBe(note.length);
+  expect(lineEnd(note, 99)).toBe(note.length);
+});
+
+it("turns the caret's line into a to-do, a bullet or a heading, and back", () => {
+  const note = "Bank\nBook train";
+  const todo = markLine(note, 8, "todo");
+  expect(todo).toEqual({ content: "Bank\n- [ ] Book train", caret: 14 });
+  // The same mark again takes it off; another one replaces it.
+  expect(markLine(todo.content, todo.caret, "todo")).toEqual({ content: note, caret: 8 });
+  expect(markLine(todo.content, todo.caret, "bullet").content).toBe("Bank\n- Book train");
+  expect(markLine(note, 0, "heading")).toEqual({ content: "## Bank\nBook train", caret: 3 });
+  // A ticked to-do counts as one, and an indented line keeps its indent.
+  expect(markLine("  - [x] Done", 12, "bullet").content).toBe("  - Done");
+  expect(markLine("", 0, "todo")).toEqual({ content: "- [ ] ", caret: 6 });
+});
+
+it("moves the caret's line one step in", () => {
+  expect(indentLine("- a\n- b", 7)).toEqual({ content: "- a\n  - b", caret: 9 });
 });

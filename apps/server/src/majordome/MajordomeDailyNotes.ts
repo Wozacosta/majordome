@@ -40,7 +40,7 @@ export class MajordomeDailyNotes extends Context.Service<
     readonly save: (
       input: MajordomeSaveDailyNoteInput,
     ) => Effect.Effect<void, MajordomeDailyNoteError>;
-    /** Adds one timed line at the end of the day's note, creating the note when missing. */
+    /** Adds one line of text at the end of the day's note, creating the note when missing. */
     readonly add: (
       input: MajordomeAddToDailyNoteInput,
     ) => Effect.Effect<void, MajordomeDailyNoteError>;
@@ -126,11 +126,15 @@ const make = Effect.gen(function* () {
         note.root,
         Effect.gen(function* () {
           const existing = (yield* read(note.file)) ?? "";
-          const lead = existing === "" || existing.endsWith("\n") ? "" : "\n";
+          // A paragraph of its own: straight after a list it would read as part of the last item.
+          const lead =
+            existing.trim() === "" || existing.endsWith("\n\n")
+              ? ""
+              : existing.endsWith("\n")
+                ? "\n"
+                : "\n\n";
           yield* fileSystem.makeDirectory(path.dirname(note.file), { recursive: true });
-          yield* fileSystem.writeFileString(note.file, `${lead}- ${input.time} ${text}\n`, {
-            flag: "a",
-          });
+          yield* fileSystem.writeFileString(note.file, `${lead}${text}\n`, { flag: "a" });
         }),
       );
     },

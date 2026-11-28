@@ -1,7 +1,7 @@
 import type { EnvironmentId, MajordomeTopicIcon, ProjectId } from "@t3tools/contracts";
 import { topicIcon, topicTone, type TopicTone } from "@t3tools/shared/majordomeTopicIcons";
 
-import type { RoutineRow } from "./routine.logic";
+import type { ReminderRow, RoutineRow } from "./routine.logic";
 
 /** A line typed on the phone for a day's note, kept until the server has it. */
 export interface NoteCapture {
@@ -28,6 +28,8 @@ export interface TodayStore {
   readonly hiddenRoutines?: ReadonlyArray<string>;
   /** The routines as the computer last listed them; absent from a copy an older build stored. */
   readonly routines?: ReadonlyArray<RoutineRow>;
+  /** The one-time reminders, kept the same way. */
+  readonly reminders?: ReadonlyArray<ReminderRow>;
 }
 
 /** One topic as the phone lists it: a conversation with its latest message. */

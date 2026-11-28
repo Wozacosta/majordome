@@ -89,6 +89,18 @@ it("keeps what the computer said about today, and the same store when nothing ch
   expect(keepToday(kept, "2026-11-28", { note: NOTE, routines: [{ ...brief }] })).toBe(kept);
   // No answer about the note leaves the kept one alone; a new day replaces it.
   expect(keepToday(kept, "2026-11-28", {})).toBe(kept);
+  const reminder = {
+    id: "r",
+    title: "Call the bank",
+    threadId: null,
+    enabled: true,
+    runAt: at(14),
+    lastRunAt: null,
+    lastRunStatus: "never",
+  };
+  const reminded = keepToday(kept, "2026-11-28", { reminders: [reminder] });
+  expect(reminded.reminders).toEqual([reminder]);
+  expect(keepToday(reminded, "2026-11-28", { reminders: [{ ...reminder }] })).toBe(reminded);
   expect(keepToday(kept, "2026-11-29", { note: null }).note).toEqual({
     date: "2026-11-29",
     content: null,

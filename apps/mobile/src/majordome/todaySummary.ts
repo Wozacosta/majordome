@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { subscribeAppActive } from "../lib/appState";
 import { appAtomRegistry } from "../state/atom-registry";
 import { serverEnvironment } from "../state/server";
-import { routineRows } from "./routine.logic";
+import { reminderRows, routineRows } from "./routine.logic";
 import { majordomeEnvironment } from "./state";
 import { localDate } from "./today.logic";
 import { loadTodayStore, todayStoreAtom, updateTodayStore } from "./todayStore";
@@ -30,6 +30,7 @@ function readToday(get: Atom.AtomContext, date: string) {
     store,
     note: note._tag === "Success" ? note.value.content : undefined,
     routines: listed === null ? undefined : routineRows(listed.tasks),
+    reminders: listed === null ? undefined : reminderRows(listed.tasks),
   };
 }
 
@@ -52,11 +53,13 @@ const todaySummaryAtom = Atom.family((date: string) =>
 const todayFreshAtom = Atom.family((date: string) =>
   Atom.make((get) => {
     const now = readToday(get, date);
-    return now === null ? null : JSON.stringify({ note: now.note, routines: now.routines });
+    return now === null
+      ? null
+      : JSON.stringify({ note: now.note, routines: now.routines, reminders: now.reminders });
   }).pipe(Atom.withLabel(`majordome:today-fresh:${date}`)),
 );
 
-/** Reads the phone's copy, and keeps today's note and the routines on it whenever the computer answers. */
+/** Reads the phone's copy, and keeps today's note, the routines and the reminders on it whenever the computer answers. */
 export function useKeepToday(today: string): void {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the phone's file once and writes what the computer says back to it, both outside React
   useEffect(() => {

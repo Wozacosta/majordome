@@ -32,7 +32,7 @@ export type MajordomeSaveDailyNoteInput = typeof MajordomeSaveDailyNoteInput.Typ
 export const MajordomeAddToDailyNoteInput = Schema.Struct({
   projectId: ProjectId,
   date: DailyNoteDate,
-  /** The owner's local time, written before the line. */
+  /** The owner's local time. Older servers write it before the line, so it is still sent. */
   time: Schema.String.check(Schema.isPattern(/^\d{2}:\d{2}$/)),
   text: Schema.String.check(Schema.isMaxLength(DAILY_LINE_MAX)),
 });

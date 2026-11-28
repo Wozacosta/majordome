@@ -245,3 +245,117 @@ export function routineHeadline(
   }
   return next === null ? null : `${next.routine.title} at ${timeOf(next.at)}`;
 }
+
+/** One one-time reminder as Today lists it, small enough to keep on the phone. */
+export interface ReminderRow {
+  readonly id: string;
+  readonly title: string;
+  /** The chat it came back in; null until it has. */
+  readonly threadId: string | null;
+  readonly enabled: boolean;
+  readonly runAt: string;
+  readonly lastRunAt: string | null;
+  readonly lastRunStatus: string;
+  readonly missed?: boolean;
+}
+
+/** The one-time reminders among a computer's scheduled tasks. */
+export function reminderRows(
+  tasks: ReadonlyArray<{
+    readonly id: string;
+    readonly title: string;
+    readonly threadId: string | null;
+    readonly enabled: boolean;
+    readonly schedule: { readonly type: string; readonly runAt?: string };
+    readonly lastRunAt: string | null;
+    readonly lastRunStatus: string;
+    readonly lastRunErrorCode?: string | undefined;
+  }>,
+): ReadonlyArray<ReminderRow> {
+  return tasks.flatMap((task) =>
+    task.schedule.type !== "once" || task.schedule.runAt === undefined
+      ? []
+      : [
+          {
+            id: String(task.id),
+            title: task.title,
+            threadId: task.threadId === null ? null : String(task.threadId),
+            enabled: task.enabled,
+            runAt: task.schedule.runAt,
+            lastRunAt: task.lastRunAt,
+            lastRunStatus: task.lastRunStatus,
+            ...(task.lastRunErrorCode === "missed" ? { missed: true } : {}),
+          },
+        ],
+  );
+}
+
+export interface ReminderLine {
+  readonly reminder: ReminderRow;
+  /** What leads the row: its time today, or its day ("Mon", "6 Dec") when later. */
+  readonly lead: string;
+  /** The time of a later day, or how today's went ("Done", "Missed"). */
+  readonly trail: string | null;
+  readonly tone: "quiet" | "warning";
+  /** Still to come. */
+  readonly pending: boolean;
+}
+
+/**
+ * The reminders Today lists: those still to come, soonest first, then the ones that came back
+ * today. One that came back on an earlier day is its chat's business now.
+ */
+export function remindersForToday(
+  reminders: ReadonlyArray<ReminderRow>,
+  today: string,
+): ReadonlyArray<ReminderLine> {
+  const coming: Array<ReminderLine & { readonly at: number }> = [];
+  const back: Array<ReminderLine & { readonly at: number }> = [];
+  for (const reminder of reminders) {
+    const ran = reminder.lastRunStatus === "never" ? null : moment(reminder.lastRunAt);
+    if (ran !== null) {
+      if (dayOf(ran) !== today) continue;
+      const failed = reminder.lastRunStatus === "failed";
+      back.push({
+        reminder,
+        lead: timeOf(ran),
+        trail:
+          reminder.lastRunStatus === "running"
+            ? "Running"
+            : failed
+              ? reminder.missed
+                ? "Missed"
+                : "Failed"
+              : "Done",
+        tone: failed ? "warning" : "quiet",
+        pending: false,
+        at: ran.getTime(),
+      });
+      continue;
+    }
+    const at = moment(reminder.runAt);
+    if (at === null) continue;
+    const days = daysBetween(today, dayOf(at));
+    if (days < 0) continue;
+    const time = timeOf(at);
+    const day =
+      days === 0
+        ? null
+        : days < 7
+          ? (WEEKDAYS[at.getDay()] ?? "")
+          : `${at.getDate()} ${MONTHS[at.getMonth()]}`;
+    coming.push({
+      reminder,
+      lead: day ?? time,
+      trail: reminder.enabled ? (day === null ? null : time) : "Paused",
+      tone: "quiet",
+      pending: reminder.enabled,
+      at: at.getTime(),
+    });
+  }
+  const strip = ({ at: _at, ...line }: ReminderLine & { readonly at: number }) => line;
+  return [
+    ...coming.sort((a, b) => a.at - b.at).map(strip),
+    ...back.sort((a, b) => a.at - b.at).map(strip),
+  ];
+}
