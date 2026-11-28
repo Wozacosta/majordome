@@ -10,11 +10,12 @@ import {
 } from "@t3tools/contracts";
 import { AsyncResult } from "effect/reactivity";
 import { useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { SymbolView } from "../components/ui/AppSymbol";
 import { AppText as Text } from "../components/ui/AppText";
 import { Button } from "../components/ui/Button";
+import { cn } from "../lib/cn";
 import { MajordomeAiAccount } from "../features/settings/SettingsProviderAccountsRouteScreen";
 import { useProjects } from "../state/entities";
 import { serverEnvironment } from "../state/server";
@@ -28,6 +29,7 @@ import {
   Problem,
   useMachineName,
 } from "./ClaudeSignInCard";
+import { AI_LATER, finishSteps, type FinishStepStatus } from "./finishSetup.logic";
 import { openSetupPage, SETUP_FAILED, SETUP_NOT_ALLOWED } from "./hostedSignup";
 import { majordomeEnvironment, vaultTopicsAtom } from "./state";
 
@@ -95,9 +97,79 @@ function useHasNotes(environmentId: EnvironmentId): boolean {
   );
 }
 
+function StepHeading(props: {
+  readonly number: number;
+  readonly title: string;
+  readonly status: FinishStepStatus;
+  readonly value?: string | null;
+  /** Given where the answer can be taken back. */
+  readonly onReopen?: (() => void) | undefined;
+}) {
+  const { status } = props;
+  const heading = (
+    <View className="min-h-11 flex-row items-center gap-3">
+      <View
+        className={cn(
+          "size-7 items-center justify-center rounded-full",
+          status === "done" ? "bg-primary" : "border-2",
+          status === "now" && "border-primary",
+          status === "later" && "border-border",
+        )}
+      >
+        {status === "done" ? (
+          <SymbolView name="checkmark" size={13} tintColorClassName="accent-primary-foreground" />
+        ) : (
+          <Text
+            textRole="footnote"
+            className={cn(
+              "font-t3-bold",
+              status === "now" ? "text-primary-text" : "text-foreground-tertiary",
+            )}
+          >
+            {props.number}
+          </Text>
+        )}
+      </View>
+      <Text
+        accessibilityRole="header"
+        textRole="headline"
+        className={cn(
+          "min-w-0 flex-1 font-t3-bold",
+          status === "now" ? "text-foreground" : "text-foreground-muted",
+        )}
+      >
+        {props.title}
+      </Text>
+      {props.value == null ? null : (
+        <Text
+          numberOfLines={1}
+          className={cn(
+            "max-w-[55%] shrink",
+            props.onReopen === undefined ? "text-foreground" : "text-primary-text",
+          )}
+        >
+          {props.value}
+        </Text>
+      )}
+    </View>
+  );
+  return props.onReopen === undefined ? (
+    heading
+  ) : (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${props.title}, ${props.value ?? ""}`}
+      onPress={props.onReopen}
+    >
+      {heading}
+    </Pressable>
+  );
+}
+
 /**
- * What is left before a computer can be used, done on the phone: an AI's sign-in and a new
- * notes folder. The computer's own page stays one tap away for what the phone has no screen for.
+ * What is left before a computer can be used, done on the phone, one step open at a time: an
+ * AI's sign-in, then a new notes folder. The computer's own page stays one tap away for what
+ * the phone has no screen for.
  */
 export function FinishSetup(props: {
   readonly environmentId: EnvironmentId;
@@ -106,10 +178,21 @@ export function FinishSetup(props: {
 }) {
   const { environmentId } = props;
   const hasNotes = useHasNotes(environmentId);
+  const providers = useAtomValue(serverEnvironment.providersValueAtom(environmentId));
+  const claudeStep = useAtomValue(claudeSignInStepAtom(environmentId));
   const startNotes = useAtomCommand(majordomeEnvironment.startNotes, { reportFailure: false });
+  const [aiLater, setAiLater] = useState(false);
   const [starting, setStarting] = useState(false);
   const [opening, setOpening] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const steps = finishSteps({
+    readyAis: assistantAis(providers)
+      .filter((ai) => ai.state === "ready")
+      .map((ai) => ai.name),
+    aiLater,
+    signingIn: claudeStep.kind !== "idle",
+    hasNotes,
+  });
 
   const start = async () => {
     setStarting(true);
@@ -137,47 +220,62 @@ export function FinishSetup(props: {
   };
 
   return (
-    <View className="gap-4">
-      <AssistantSetup environmentId={environmentId} />
-      <Card>
-        <View className="flex-row items-center gap-3">
-          <Text textRole="headline" className="min-w-0 flex-1 font-t3-bold text-foreground">
-            Notes
-          </Text>
-          {hasNotes ? (
-            <SymbolView
-              name="checkmark.circle.fill"
-              size={22}
-              tintColorClassName="accent-primary-text"
-            />
-          ) : (
+    <View className="gap-5">
+      <View className="gap-3">
+        <StepHeading
+          number={1}
+          title="Your AI"
+          status={steps.ai.status}
+          value={steps.ai.value}
+          onReopen={steps.ai.status === "later" ? () => setAiLater(false) : undefined}
+        />
+        {steps.ai.status === "now" ? (
+          <>
+            <Text className="text-foreground-muted">
+              Sign in with the plan you already pay for. One is enough.
+            </Text>
+            <AssistantSetup environmentId={environmentId} />
+            {claudeStep.kind === "idle" ? (
+              <View className="-ml-5 flex-row">
+                <Button
+                  label={AI_LATER}
+                  tone="text"
+                  size="compact"
+                  onPress={() => setAiLater(true)}
+                />
+              </View>
+            ) : null}
+          </>
+        ) : null}
+      </View>
+      <View className="gap-3">
+        <StepHeading number={2} title="Your notes" status={steps.notes.status} />
+        {steps.notes.status === "now" ? (
+          <>
             <Button
               label="Start new notes"
               tone="primary"
-              size="compact"
+              fullWidth
               loading={starting}
               onPress={() => void start()}
             />
-          )}
-        </View>
-        <Problem text={problem} />
-      </Card>
-      {hasNotes ? (
-        props.onDone === undefined ? null : (
-          <Button label="Done" tone="primary" fullWidth onPress={props.onDone} />
-        )
-      ) : (
-        <View className="items-center">
-          <Button
-            label="Restore a backup or use notes you have"
-            tone="text"
-            size="compact"
-            icon="safari"
-            loading={opening}
-            onPress={() => void openPage()}
-          />
-        </View>
-      )}
+            <Problem text={problem} />
+            <View className="-ml-5 flex-row">
+              <Button
+                label="Restore a backup or use notes you have"
+                tone="text"
+                size="compact"
+                icon="safari"
+                loading={opening}
+                onPress={() => void openPage()}
+              />
+            </View>
+          </>
+        ) : null}
+      </View>
+      {steps.canLeave && props.onDone !== undefined ? (
+        <Button label="Start chatting" tone="primary" fullWidth onPress={props.onDone} />
+      ) : null}
     </View>
   );
 }

@@ -13,7 +13,8 @@ import {
   type ServerProvider,
 } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
-import { useRef, useState } from "react";
+import * as Clipboard from "expo-clipboard";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, TextInput, useWindowDimensions, View } from "react-native";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -351,6 +352,7 @@ function ProviderAccount({
   const stacked = useWindowDimensions().fontScale >= 1.5;
   const [pending, setPending] = useState(false);
   const pendingRef = useRef(false);
+  const openWhenReady = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState({ id: "", values: {} as Record<string, string> });
   const state = auth.data;
@@ -447,7 +449,8 @@ function ProviderAccount({
     provider.driver === "antigravity" &&
     (provider.auth.type === "gemini-api-key" || provider.auth.type === "agent-platform");
   const status =
-    active || state?.phase === "failed" || state?.phase === "cancelled"
+    // A sign-in the owner cancelled in Majordome is back to where it was, not a failure.
+    active || state?.phase === "failed" || (state?.phase === "cancelled" && !isMajordome)
       ? // The computer's own sentence is written for a developer.
         !isMajordome
         ? state.message
@@ -502,7 +505,42 @@ function ProviderAccount({
         },
       ]
     : [];
+  async function openSignInPage() {
+    if (!url) return;
+    const needsConsent = interaction?.type === "browser" && interaction.requiresConsent;
+    if (needsConsent && !(await send({ type: "browser", action: "accept" }))) return;
+    if (!(await tryOpenExternalUrl(url, "provider-auth"))) {
+      setError(gt("Could not open the sign-in page."));
+    }
+  }
+  const openSignInPageOrSay = () => {
+    openSignInPage().catch(() => setError(gt("Could not open the sign-in page.")));
+  };
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the page's address comes from the computer some time after the press, and the phone's browser is what has to open it
+  useEffect(() => {
+    if (!url || !openWhenReady.current) return;
+    openWhenReady.current = false;
+    openSignInPageOrSay();
+  });
+  function completeWith(callbackUrl: string) {
+    if (!state?.flowId) return;
+    void run(() =>
+      complete({ environmentId, input: { instanceId, flowId: state.flowId!, callbackUrl } }),
+    ).then((sent) => {
+      if (sent) setDraft({ id: "", values: {} });
+    });
+  }
+  async function pasteBack() {
+    const pasted = (await Clipboard.getStringAsync().catch(() => "")).trim();
+    if (pasted === "") {
+      setError(MAJORDOME_AI_SIGN_IN.nothingToPaste);
+      return;
+    }
+    completeWith(pasted);
+  }
   function startSignIn(methodId?: string) {
+    // Majordome opens the page itself; upstream leaves it to a second press.
+    openWhenReady.current = isMajordome;
     void run(() => start(methodId ? { environmentId, input: { instanceId, methodId } } : target));
   }
   function signOut() {
@@ -627,7 +665,7 @@ function ProviderAccount({
         accessibilityLabel={gt("{provider} account options", { provider: name })}
       />
     </Menu>
-  ) : canSignIn && !signedIn && methodActions.length > 1 && !signInDisabled ? (
+  ) : canSignIn && !signedIn && methodActions.length > 1 && !signInDisabled && !isMajordome ? (
     <Menu
       accessible
       accessibilityRole="button"
@@ -728,6 +766,21 @@ function ProviderAccount({
           ) : null}
           {showCallback ? (
             <>
+              {isMajordome ? (
+                <>
+                  <Text className="text-foreground">
+                    {MAJORDOME_AI_SIGN_IN.pasteHelp(provider.driver)}
+                  </Text>
+                  <View className="flex-row">
+                    <ControlPill
+                      variant="primary"
+                      label={MAJORDOME_AI_SIGN_IN.paste}
+                      disabled={disabled}
+                      onPress={() => void pasteBack()}
+                    />
+                  </View>
+                </>
+              ) : null}
               {field(
                 "callback",
                 isMajordome ? MAJORDOME_AI_SIGN_IN.pasteBack : gt("Final localhost URL"),
@@ -737,17 +790,7 @@ function ProviderAccount({
                 icon="arrow.right"
                 label={gt("Continue")}
                 disabled={disabled || !values.callback?.trim()}
-                onPress={() => {
-                  if (!state?.flowId) return;
-                  void run(() =>
-                    complete({
-                      environmentId,
-                      input: { instanceId, flowId: state.flowId!, callbackUrl: values.callback! },
-                    }),
-                  ).then((sent) => {
-                    if (sent) setDraft({ id: "", values: {} });
-                  });
-                }}
+                onPress={() => completeWith(values.callback!)}
               />
             </>
           ) : null}
@@ -761,20 +804,9 @@ function ProviderAccount({
       {url ? (
         <SettingsActionRow
           icon="globe"
-          label={gt("Open sign-in page")}
+          label={isMajordome ? MAJORDOME_AI_SIGN_IN.openAgain : gt("Open sign-in page")}
           disabled={disabled}
-          onPress={() => {
-            void (async () => {
-              if (
-                interaction?.type === "browser" &&
-                interaction.requiresConsent &&
-                !(await send({ type: "browser", action: "accept" }))
-              )
-                return;
-              if (!(await tryOpenExternalUrl(url, "provider-auth")))
-                setError(gt("Could not open the sign-in page."));
-            })().catch(() => setError(gt("Could not open the sign-in page.")));
-          }}
+          onPress={openSignInPageOrSay}
         />
       ) : null}
     </View>

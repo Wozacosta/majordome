@@ -65,10 +65,19 @@ function FinishSettingUp(props: { readonly environmentId: string; readonly onDon
   const connected = useAtomValue(environmentConnectedAtom(environmentId));
 
   return (
-    <View className="gap-4">
-      <Text accessibilityRole="header" textRole="headline" className="font-t3-bold text-foreground">
-        Your server is ready
-      </Text>
+    <View className="gap-7 pt-6">
+      <View>
+        <View className="size-16 items-center justify-center rounded-[18px] border-continuous bg-primary">
+          <SymbolView name="checkmark" size={28} tintColorClassName="accent-primary-foreground" />
+        </View>
+        <Text
+          accessibilityRole="header"
+          textRole="largeTitle"
+          className="mt-5 font-t3-bold text-foreground"
+        >
+          Your server is ready
+        </Text>
+      </View>
       {connected ? (
         <FinishSetup environmentId={environmentId} onDone={props.onDone} />
       ) : (
@@ -316,7 +325,7 @@ function ConfiguredHostedSignupScreen() {
   }
 
   return (
-    <SettingsScreen title={MAJORDOME_SERVER.title}>
+    <SettingsScreen title={state.step === "finishing" ? "" : MAJORDOME_SERVER.title}>
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"

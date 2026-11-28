@@ -10,6 +10,12 @@ The section for a version is also the text of its release on GitHub.
 - **Run Majordome on ChatGPT or Gemini, not only Claude.** The welcome page on the computer and
   set-up on the phone offer Claude, ChatGPT and Gemini. Pick the plan you pay for: Majordome
   installs what it needs and takes you through the sign-in. One signed in is enough.
+- **After you get a server, the phone takes you through two steps.** "Your server is ready"
+  now asks one thing at a time: first your AI (Claude, ChatGPT or Gemini, or **Later**), then
+  your notes, then **Start chatting**. Each answer stays on the page as you go. The same two
+  steps show on home when a computer still needs setting up.
+- **Signing in to ChatGPT or Gemini from the phone opens the page for you** and says what to
+  bring back, with a **Paste** button. Cancelling a sign-in no longer reads as a failure.
 - **Gemini signs in with a link and a code,** so it works on a server with no screen, and from
   the phone. A Majordome server has it installed already.
 - **The phone names the AI you use.** Settings says "ChatGPT plan" or "Gemini plan" where it
@@ -26,6 +32,8 @@ The section for a version is also the text of its release on GitHub.
 
 - On a new computer or a new server, press **Set up** next to ChatGPT or Gemini instead of
   signing in to Claude, then ask "what is in my journal today?".
+- On the phone, with a new server, press **Later** on "Your AI", start your notes, then sign
+  in to an AI from the card on top of home.
 
 ## 0.10.95
 

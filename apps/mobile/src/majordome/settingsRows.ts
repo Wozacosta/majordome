@@ -32,6 +32,14 @@ export const MAJORDOME_AI_SIGN_IN = {
     `Chats answering with this account on ${machine} will stop. Your chats are kept.`,
   /** The field for what the AI's last page shows, in place of "Final localhost URL". */
   pasteBack: "Code or address of the last page",
+  /** What to bring back from the AI's page: ChatGPT ends on a page that cannot load. */
+  pasteHelp: (driver: string) =>
+    driver === "codex"
+      ? "Approve on ChatGPT's page. The page after it will not load: copy its address, then come back and paste it here."
+      : "Approve on the sign-in page, copy the code it shows, then come back and paste it here.",
+  paste: "Paste",
+  nothingToPaste: "There is nothing to paste yet. Copy it on the sign-in page first.",
+  openAgain: "Open the sign-in page again",
 } as const;
 
 export type SettingsRowTone = "good" | "warning";

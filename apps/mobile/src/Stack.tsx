@@ -331,6 +331,7 @@ const SETTINGS_SCREENS = {
   }),
   SettingsHostedSignup: createNativeStackScreen({
     screen: HostedSignupScreen,
+    linking: "settings/server",
     options: settingsPage(),
   }),
   SettingsUseComputer: createNativeStackScreen({
