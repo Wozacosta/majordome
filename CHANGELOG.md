@@ -19,6 +19,8 @@ The section for a version is also the text of its release on GitHub.
 - **Notifications show on an Android phone while Majordome is open.** "Send a test" pressed
   from the app showed nothing on Android, and so did anything that arrived while you were in
   the app. Nothing to update on the phone.
+- **ChatGPT's sign-in page says Majordome.** It asked to "Connect your T3 Code to ChatGPT",
+  and the page that brings you back said T3 Code too.
 
 **Try this**
 
