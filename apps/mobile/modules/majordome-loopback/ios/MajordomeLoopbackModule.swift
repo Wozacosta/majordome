@@ -29,8 +29,10 @@ public final class MajordomeLoopbackModule: Module {
       }
     }
 
+    // Keeps what was answered: this call is synchronous and can overtake a `waitForRequest`
+    // made just before it, which would otherwise find the answer already erased.
     Function("stop") {
-      self.queue.async { self.finish(nil) }
+      self.queue.async { self.close() }
     }
 
     OnDestroy {
@@ -93,10 +95,14 @@ public final class MajordomeLoopbackModule: Module {
   }
 
   private func finish(_ target: String?) {
+    answered = target
+    close()
+  }
+
+  private func close() {
     listener?.cancel()
     listener = nil
-    answered = target
-    pending?.resolve(target)
+    pending?.resolve(answered)
     pending = nil
   }
 }

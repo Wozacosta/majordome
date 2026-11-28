@@ -58,7 +58,7 @@ export async function signInCatchingReturn(
   );
   if (!listening) return undefined;
   await WebBrowser.openAuthSessionAsync(authorizationUrl, done).catch(() => null);
-  // The listener answers before the browser closes, so stopping it here loses nothing.
+  // The listener answers before the browser closes, and stopping keeps what it answered.
   const requested = Loopback.waitForRequest();
   Loopback.stop();
   const answered = await requested;
