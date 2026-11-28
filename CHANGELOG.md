@@ -20,7 +20,8 @@ The section for a version is also the text of its release on GitHub.
   from the app showed nothing on Android, and so did anything that arrived while you were in
   the app. Nothing to update on the phone.
 - **ChatGPT's sign-in page says Majordome.** It asked to "Connect your T3 Code to ChatGPT",
-  and the page that brings you back said T3 Code too.
+  and the page that brings you back said T3 Code too. So did messages about an AI account
+  that is off, not installed or out of date.
 
 **Try this**
 
