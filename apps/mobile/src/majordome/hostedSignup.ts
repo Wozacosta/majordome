@@ -54,7 +54,6 @@ import {
   type SignupState,
 } from "./hostedSignup.logic";
 import {
-  alreadyConnectedNote,
   awaitingApprovalNote,
   buyDecision,
   checkoutFailedNote,
@@ -236,10 +235,9 @@ const state = () => appAtomRegistry.get(hostedSignupAtom);
 const stop = (note: SignupNote | null) => void dispatch({ type: "stopped", note });
 
 /**
- * The paid account's server, made if it is not yet, then this phone connected to it. `already`
- * is what to say when this phone is connected to it already.
+ * The paid account's server, made if it is not yet, then this phone connected to it.
  */
-async function makeAndConnect(token: string, already: SignupNote | null): Promise<void> {
+async function makeAndConnect(token: string, asked = true): Promise<void> {
   const { step } = state();
   if (step !== "idle" && step !== "paying") return;
   dispatch({ type: "submit" });
@@ -255,7 +253,9 @@ async function makeAndConnect(token: string, already: SignupNote | null): Promis
       connections.map((connection) => connection.httpBaseUrl),
     )
   ) {
-    return stop(already);
+    // Nothing is left to do: the page leaves for the list, where the server shows. A purchase
+    // settled with nobody on the page leaves no end for a later visit to act on.
+    return asked ? void dispatch({ type: "connected" }) : stop(null);
   }
   dispatch({ type: "made", server: made.server });
   await waitUntilReady(fetch, BROKER_URL, made.server.name, wait);
@@ -283,8 +283,7 @@ function settle(purchase: StorePurchase): Promise<void> {
     const refusal = await confirmApplePurchase(fetch, BROKER_URL, token, transactionId);
     if (refusal !== null) return asked ? stop(refusal) : undefined;
     await majordomeStore?.finish(transactionId).catch(() => undefined);
-    if (asked) await makeAndConnect(token, alreadyConnectedNote);
-    else if (isFirstPurchase(purchase)) await makeAndConnect(token, null);
+    if (asked || isFirstPurchase(purchase)) await makeAndConnect(token, asked);
   })().finally(() => settling.delete(transactionId));
   settling.set(transactionId, run);
   return run;
@@ -453,7 +452,7 @@ async function buyOnWeb(token: string): Promise<void> {
   const fresh = (await accountToken()) ?? token;
   const paid = await paymentArrived(() => readBillingStatus(fetch, BROKER_URL, fresh), wait);
   if (!paid) return stop(notPaidNote);
-  await makeAndConnect(fresh, alreadyConnectedNote);
+  await makeAndConnect(fresh);
 }
 
 /**
@@ -519,7 +518,7 @@ export async function connectToServer(): Promise<void> {
   dispatch({ type: "pay", doing: "checking" });
   const token = await accountToken();
   if (token === null) return stop(signedOutNote);
-  await makeAndConnect(token, alreadyConnectedNote);
+  await makeAndConnect(token);
 }
 
 /** Tries connecting this phone again to a server already made. */

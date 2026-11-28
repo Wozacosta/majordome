@@ -199,7 +199,6 @@ export const MAJORDOME_SERVER = {
   otherAccount:
     "This Apple account already pays for a server on another Majordome account. Sign in with that one to use it.",
   alreadySubscribed: `This account already has a server and a subscription for it, so this purchase was not added. You can cancel it in ${CANCEL_PLACE}.`,
-  alreadyConnected: "This phone is already connected to your server.",
   notConfirmed:
     "Apple took the purchase, but Majordome could not confirm it yet. Nothing is lost: press Restore purchases in a few minutes.",
   storeFailed: "The purchase did not go through. Try again in a few minutes.",

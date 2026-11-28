@@ -325,7 +325,6 @@ export function deleteAccountDetail(read: BillingStatusResult): string {
     : MAJORDOME_ACCOUNT.deleteDetail;
 }
 
-export const alreadyConnectedNote = info(MAJORDOME_SERVER.alreadyConnected);
 export const nothingToRestoreNote = info(MAJORDOME_SERVER.nothingToRestore);
 export const awaitingApprovalNote = info(MAJORDOME_SERVER.awaitingApproval);
 export const storeFailedNote = error(MAJORDOME_SERVER.storeFailed);

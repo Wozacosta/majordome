@@ -353,3 +353,8 @@ it("leaves the list of steps when a step fails or the server has its setup to fi
   const fresh = signupNext(pairing, { type: "paired", environmentId: "env-1", fresh: true });
   expect(setupSteps(fresh)).toBeNull();
 });
+
+it("ends at once for a server this phone is already connected to", () => {
+  expect(signupNext({ step: "making" }, { type: "connected" })).toEqual({ step: "done" });
+  expect(signupNext(SIGNUP_IDLE, { type: "connected" })).toBe(SIGNUP_IDLE);
+});

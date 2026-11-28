@@ -40,6 +40,8 @@ export type SignupEvent =
   | { readonly type: "submit" }
   | { readonly type: "made"; readonly server: HostedServer }
   | { readonly type: "stopped"; readonly note: SignupNote | null }
+  /** The server is one this phone has already: there is nothing to make or connect. */
+  | { readonly type: "connected" }
   | { readonly type: "ready" }
   | { readonly type: "retryPairing" }
   /** `fresh` is a server made just now, which still has its setup to finish. */
@@ -69,6 +71,8 @@ export function signupNext(state: SignupState, event: SignupEvent): SignupState 
       return state.step === "paying" || state.step === "making"
         ? { step: "idle", note: event.note }
         : state;
+    case "connected":
+      return state.step === "making" ? { step: "done" } : state;
     case "ready":
       return state.step === "waiting" ? { step: "pairing", server: state.server } : state;
     case "retryPairing":

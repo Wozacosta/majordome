@@ -28,7 +28,8 @@ Not released yet.
   "isn't answering" and offer **Try again**, which could never work. Settings, the server's page,
   Today and home now say the subscription ended and until which day your notes are kept, with
   **Subscribe again**. Once you have paid, the same server starts with everything on it and the
-  phone connects to it by itself.
+  phone connects to it by itself. After paying, the page goes to your list of computers instead
+  of staying on **Subscribe** as if nothing had happened.
 
 **Try this**
 
