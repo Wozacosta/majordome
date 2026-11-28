@@ -1,3 +1,5 @@
+import { splitQuickReplies } from "@t3tools/shared/majordomeQuickReplies";
+
 export interface SpeakableTextOptions {
   readonly locale?: string;
   readonly codeLine?: string;
@@ -225,8 +227,9 @@ export function toSpeakableBlocks(
   return blocks;
 }
 
+/** A reply's closing one-tap replies are buttons on screen, never part of what is said. */
 export function toSpeakableText(markdown: string, options?: SpeakableTextOptions): string {
-  return toSpeakableBlocks(markdown, options)
+  return toSpeakableBlocks(splitQuickReplies(markdown).body, options)
     .map((block) => block.text)
     .join("\n\n");
 }

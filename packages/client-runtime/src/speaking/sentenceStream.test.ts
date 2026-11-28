@@ -155,4 +155,22 @@ describe("createSentenceStream", () => {
     expect(stream.push("A second reply begins. It")).toEqual(["A second reply begins."]);
     expect(stream.flush()).toEqual(["It."]);
   });
+
+  it("does not say the one-tap replies a reply ends with", () => {
+    const stream = createSentenceStream();
+    const said = [
+      ...stream.push("Yes, I'm here and I can hear you. What would you like to do?\n\nRepl"),
+      ...stream.push("ies: Start my day | What's on my plate | Nothing, just testing"),
+      ...stream.flush(),
+    ];
+
+    expect(said).toEqual(["Yes, I'm here and I can hear you.", "What would you like to do?"]);
+  });
+
+  it("does not say a single one-tap reply either", () => {
+    const stream = createSentenceStream();
+    const said = [...stream.push("Shall I set it?\nReplies: Yes, set it"), ...stream.flush()];
+
+    expect(said).toEqual(["Shall I set it?"]);
+  });
 });

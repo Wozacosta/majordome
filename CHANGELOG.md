@@ -15,6 +15,12 @@ Not released yet.
   **AI accounts** lists them under "New chats use". Tap one and new chats, routines and the small
   jobs move to it; chats already open keep theirs.
 
+**Fixed**
+
+- **The voice no longer reads the one-tap replies aloud.** When an answer ended with reply
+  buttons, talking with the assistant and **Read aloud** finished by saying "Replies: Start my
+  day, What's on my plate…". The buttons are now only on screen.
+
 **Try this**
 
 - On the phone, open **Settings**, then **AI accounts**, and tap ChatGPT under "New chats use".

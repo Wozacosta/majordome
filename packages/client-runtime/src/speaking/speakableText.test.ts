@@ -175,4 +175,10 @@ describe("toSpeakableText", () => {
   it("reads Windows line endings", () => {
     expect(toSpeakableText("# Title\r\n\r\nBody text.\r\n")).toBe("Title.\n\nBody text.");
   });
+
+  it("leaves out the one-tap replies a reply ends with", () => {
+    expect(toSpeakableText("Shall I set it?\n\nReplies: Yes, set it | No thanks")).toBe(
+      "Shall I set it?",
+    );
+  });
 });

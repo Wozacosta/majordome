@@ -1,3 +1,5 @@
+import { splitQuickReplies } from "@t3tools/shared/majordomeQuickReplies";
+
 import { groupSentences, splitLongSentence } from "./sentences.ts";
 import {
   fenceCloses,
@@ -181,8 +183,10 @@ export function createSentenceStream(options?: SpeakableTextOptions): SentenceSt
   let buffer = "";
   let emitted = 0;
 
-  const read = (markdown: string) => {
-    const blocks = toSpeakableBlocks(markdown, options);
+  // The closing one-tap replies are buttons on screen: held back while they may still be
+  // arriving, and dropped once the reply has ended.
+  const read = (markdown: string, streaming: boolean) => {
+    const blocks = toSpeakableBlocks(splitQuickReplies(markdown, streaming).body, options);
     return { blocks, ...groupSentences(blocks.map((block) => block.text).join("\n\n")) };
   };
 
@@ -190,7 +194,7 @@ export function createSentenceStream(options?: SpeakableTextOptions): SentenceSt
     push(chunk) {
       buffer += chunk;
       const { end, closed } = stablePrefix(buffer);
-      const { blocks, units, tail } = read(buffer.slice(0, end));
+      const { blocks, units, tail } = read(buffer.slice(0, end), true);
       const stable = closed || tail !== "" ? units.length : units.length - 1;
       const ready = units.slice(emitted, stable);
       emitted = Math.max(emitted, stable);
@@ -202,7 +206,7 @@ export function createSentenceStream(options?: SpeakableTextOptions): SentenceSt
       return ready.flatMap(splitLongSentence);
     },
     flush() {
-      const { units, tail } = read(buffer);
+      const { units, tail } = read(buffer, false);
       const rest = units.slice(emitted);
       if (tail !== "") {
         const last = rest.pop();
