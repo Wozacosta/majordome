@@ -195,6 +195,9 @@ You can talk instead of typing, on the iPhone, on Android, in the Mac app and in
 message box is empty, the round button where Send sits starts a conversation in that chat: you speak, the
 assistant answers aloud, and it listens again.
 
+On the phone the same button is on the home screen, beside "Ask anything": it opens a new chat that
+is already listening.
+
 - **Your turn ends** about two seconds after you stop talking. Send ends it yourself.
 - **To cut an answer short,** touch or click the panel. The assistant stops, on your computer too,
   and listens. Talking over it does not interrupt it: nothing listens while it speaks.

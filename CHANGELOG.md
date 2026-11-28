@@ -5,6 +5,11 @@ The section for a version is also the text of its release on GitHub.
 
 ## Next
 
+**New**
+
+- **Talk from the phone's home screen.** While "Ask anything" is empty, the button beside it
+  starts a conversation: a new chat opens, already listening.
+
 **Changed**
 
 - **Today on the phone is about what is coming.** The date, the arrows and the journal are gone
@@ -15,12 +20,17 @@ The section for a version is also the text of its release on GitHub.
   **Indent** shape the line you are on, **Done** saves. **Yesterday** at the foot goes to earlier days.
 - **A line you add to the day's note lands as you typed it,** on the phone and on the computer.
   It no longer gets the time in front.
+- **The first time you use the voice, the phone says what it is for.** The sheet that offers
+  the download now explains that the voice reads replies aloud and lets you talk hands-free,
+  with the size underneath.
 
 **Try this**
 
 - On the phone, open Today and press + beside Reminders. Pick a time and say what to come back
   with.
 - Write a line from Today, open Today's page, tap the line and turn it into a to-do.
+- On the phone, open Majordome and press the round button at the bottom right of home, then
+  say something.
 
 ## 0.10.97
 

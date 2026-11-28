@@ -858,7 +858,7 @@ const RootStackConfig = createWorkspaceStackNavigator({
     }),
     VoiceDownload: createNativeStackScreen({
       screen: VoiceDownloadSheet,
-      options: sheetRoute({ detent: 0.25, androidMaxDetent: 0.5 }),
+      options: sheetRoute({ detent: 0.45, androidFit: true }),
     }),
     ThreadAgents: createNativeStackScreen({
       screen: ThreadAgentsSheet,

@@ -237,6 +237,7 @@ describe("Read aloud on a reply", () => {
 
     await act(async () => root.render(<VoiceDownloadSheet />));
     expect(container.querySelector("h1")?.textContent).toBe("Voice");
+    expect(container.textContent).toContain("Give your assistant a voice");
     expect(container.textContent).toContain("145 MB, downloaded once.");
     await press("Download on mobile data");
 
