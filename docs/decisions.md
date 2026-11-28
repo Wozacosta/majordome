@@ -82,7 +82,7 @@ light; the wordmark can show the daemon inside the name: **majord**ome.
     said into topics was drawn and kept for a later comparison, as were designs where the
     assistant decides, line by line, whether an answer is wanted.
   - Settings on the phone leads with state, and can be talked to (2026-11-28). The computer and
-    the Claude plan are the first rows and say how they are doing; each computer's page owns its
+    the AI accounts are the first rows and say how they are doing; each computer's page owns its
     own switches. A button in the header opens one continuing "Set-up" chat, stored like the
     routines conversation and left off the list unless it waits for the owner. It uses the tools
     every chat already has; what the assistant may change was not widened.

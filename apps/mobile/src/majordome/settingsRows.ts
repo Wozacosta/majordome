@@ -28,6 +28,7 @@ export const MAJORDOME_AI_SIGN_IN = {
   signingIn: "Signing in…",
   failed: "That didn't work. Try again.",
   setUp: "Set up",
+  newChatsUse: "New chats use",
   signOutEffect: (machine: string) =>
     `Chats answering with this account on ${machine} will stop. Your chats are kept.`,
   /** The field for what the AI's last page shows, in place of "Final localhost URL". */
@@ -106,23 +107,16 @@ export function computerStanding(computer: Pick<SettingsComputer, "enabled" | "p
 }
 
 /**
- * The AI row across the connected computers. It is named after the AI they answer with, such as
- * "Claude plan", and signed in only when every one is, since a chat on the one that is not would
- * not answer. No state while no computer has said.
+ * The AI row across the connected computers. It names no AI, and is signed in only when every
+ * computer is, since a chat on the one that is not would not answer. No state while no computer
+ * has said.
  */
 export function aiAccountsRow(standings: ReadonlyArray<ComputerAiStanding>): {
   readonly label: string;
   readonly value?: string;
   readonly tone?: SettingsRowTone;
 } {
-  const names = new Set(
-    standings.flatMap((standing) => (standing.state === "ready" ? [standing.name] : [])),
-  );
-  const [name] = names;
-  const label =
-    names.size === 1 && name !== undefined
-      ? `${name} plan`
-      : MAJORDOME_SETTINGS_LABELS.SettingsProviderAccounts;
+  const label = MAJORDOME_SETTINGS_LABELS.SettingsProviderAccounts;
   const known = standings.filter((standing) => standing.state !== "checking");
   if (known.length === 0) return { label };
   if (known.every((standing) => standing.state === "ready")) {

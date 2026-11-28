@@ -7,6 +7,20 @@ The section for a version is also the text of its release on GitHub.
 
 Not released yet.
 
+**Changed**
+
+- **Settings on the phone says "AI accounts", not "Claude plan".** The second row and its page
+  no longer name one AI: Claude, ChatGPT and Gemini all live there.
+- **Choose on the phone which AI new chats use.** With more than one AI signed in, the top of
+  **AI accounts** lists them under "New chats use". Tap one and new chats, routines and the small
+  jobs move to it; chats already open keep theirs.
+
+**Try this**
+
+- On the phone, open **Settings**, then **AI accounts**, and tap ChatGPT under "New chats use".
+  Start a new chat: it answers with ChatGPT. **Set up** next to an AI you have not used yet
+  installs it and signs you in from the phone.
+
 ## 0.10.98
 
 **New**

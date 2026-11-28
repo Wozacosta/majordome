@@ -8,6 +8,7 @@ import {
   defaultLevelModel,
   levelOfModel,
   modelLevelsForProvider,
+  modelLevelsOnAccount,
   newerModelLevelTable,
   resolveModelLevels,
   unplacedModels,
@@ -246,4 +247,22 @@ it("reports a model the table places at no level, for the periodic check", () =>
       "gpt-7-nova",
     ]),
   ).toEqual(["gpt-7-nova"]);
+});
+
+it("moves every level to the AI account the owner picks for new chats", () => {
+  const onClaude = {
+    ...untouched,
+    defaultModelSelection: { instanceId: claude.instanceId, model: "claude-opus-5-5" },
+  };
+  const settings = { ...onClaude, ...modelLevelsOnAccount(codex) };
+  expect(resolveModelLevels({ providers: [claude, codex], settings })).toEqual({
+    quick: { instanceId: codex.instanceId, model: "gpt-6-luna" },
+    everyday: { instanceId: codex.instanceId, model: "gpt-6.1-sol" },
+    powerful: { instanceId: codex.instanceId, model: "gpt-6-astra" },
+  });
+  // An account that lists no model leaves the small jobs where they were.
+  expect(modelLevelsOnAccount(provider("codex", []))).toEqual({
+    defaultModelSelection: null,
+    powerfulModelSelection: null,
+  });
 });

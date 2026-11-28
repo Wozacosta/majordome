@@ -162,6 +162,7 @@ The landing page and the README show a short version of this list.
   right model of the AI account behind it (Haiku, Sonnet and Opus with Claude). The message box
   shows the level and changes it; Settings says which model each level uses. The mapping is
   refreshed hourly from Majordome's repository, so it follows new models without an app update.
+  On the phone, one tap under "New chats use" moves all three levels to another signed-in AI.
 - **A lighter start to every conversation:** the assistant is not handed Claude's publishing
   tools or the owner's personal Claude Code plugins, and a routine's cache is kept five minutes.
 

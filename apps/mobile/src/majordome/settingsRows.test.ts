@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { aiAccountsRow, computerStanding, majordomeSettingsCards } from "./settingsRows";
 
 const mac = { id: "mac", label: "Mac mini", enabled: true, phase: "connected" };
-const claude = { state: "ready", name: "Claude" } as const;
+const claude = { state: "ready" } as const;
 const base = {
   computers: [mac],
   ai: [claude],
@@ -19,11 +19,11 @@ const shown = (input: Parameters<typeof majordomeSettingsCards>[0]) =>
   );
 
 describe("majordomeSettingsCards", () => {
-  it("shows nine rows in four cards, the computer and the Claude plan first with their state", () => {
+  it("shows nine rows in four cards, the computer and the AI accounts first with their state", () => {
     expect(shown({ ...base, notifications: "On" })).toEqual([
       [
         ["Mac mini", "Connected", "good"],
-        ["Claude plan", "Signed in", "good"],
+        ["AI accounts", "Signed in", "good"],
       ],
       [
         ["Your account", "ana@example.com", null],
@@ -53,7 +53,7 @@ describe("majordomeSettingsCards", () => {
         "Can't be reached",
         { page: "SettingsEnvironmentDetail", environmentId: "server" },
       ],
-      ["Claude plan", "Signed in", { page: "SettingsProviderAccounts" }],
+      ["AI accounts", "Signed in", { page: "SettingsProviderAccounts" }],
     ]);
   });
 
@@ -91,14 +91,6 @@ describe("majordomeSettingsCards", () => {
       null,
     ]);
   });
-
-  it("names the row after the AI the computer answers with", () => {
-    expect(shown({ ...base, ai: [{ state: "ready", name: "ChatGPT" }] })[0]?.[1]).toEqual([
-      "ChatGPT plan",
-      "Signed in",
-      "good",
-    ]);
-  });
 });
 
 describe("computerStanding", () => {
@@ -125,12 +117,12 @@ describe("aiAccountsRow", () => {
     expect(aiAccountsRow([{ state: "checking" }])).toEqual({ label: "AI accounts" });
   });
 
-  it("names no AI when the computers answer with different ones", () => {
-    expect(aiAccountsRow([claude, { state: "ready", name: "Gemini" }])).toEqual({
+  it("names no AI, whichever one the computers answer with", () => {
+    expect(aiAccountsRow([claude])).toEqual({
       label: "AI accounts",
       value: "Signed in",
       tone: "good",
     });
-    expect(aiAccountsRow([claude, { state: "signIn" }]).label).toBe("Claude plan");
+    expect(aiAccountsRow([claude, { state: "signIn" }]).label).toBe("AI accounts");
   });
 });

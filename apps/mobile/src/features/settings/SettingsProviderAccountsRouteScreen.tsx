@@ -8,11 +8,13 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import {
   AuthProvidersManageScope,
+  AuthSettingsWriteScope,
   isManagedDriverAllowed,
   type ProviderAuthResponse,
   type ServerProvider,
 } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
+import { modelLevelsOnAccount } from "@t3tools/shared/majordomeModelLevels";
 import * as Clipboard from "expo-clipboard";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, TextInput, useWindowDimensions, View } from "react-native";
@@ -30,9 +32,10 @@ import { ScreenScrollView } from "../../components/ui/ScreenScrollView";
 import { environmentPresentations } from "../../state/presentation";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
-import { useEnvironmentsWithScope } from "../../state/session";
+import { useEnvironmentScope, useEnvironmentsWithScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { ListActionRow as SettingsActionRow } from "../../components/ui/ListActionRow";
+import { ListChoiceRow as SettingsChoiceRow } from "../../components/ui/ListChoiceRow";
 import { useSettingsEnvironmentMenu } from "./components/SettingsEnvironmentFilterHeader";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { SettingsSection } from "./components/SettingsSection";
@@ -45,11 +48,11 @@ import {
   aiInstallStep,
   assistantAccountName,
   assistantAis,
-  computerAiStanding,
+  newChatAiChoices,
   turnOnAiMutation,
 } from "../../majordome/assistantAi.logic";
 import { ClaudeSignInCard } from "../../majordome/ClaudeSignInCard";
-import { aiAccountsRow, MAJORDOME_AI_SIGN_IN } from "../../majordome/settingsRows";
+import { MAJORDOME_AI_SIGN_IN, MAJORDOME_SETTINGS_LABELS } from "../../majordome/settingsRows";
 
 export function SettingsProviderAccountsRouteScreen() {
   const gt = useGT();
@@ -60,18 +63,7 @@ export function SettingsProviderAccountsRouteScreen() {
   const insets = useSafeAreaInsets();
   return (
     <SettingsScreen
-      title={
-        !isMajordome
-          ? gt("Providers")
-          : aiAccountsRow(
-              selectedTargets.map((environment) =>
-                computerAiStanding(
-                  managedProviders(environment, providersByEnvironment),
-                  environment.serverConfig.settings.defaultModelSelection?.instanceId,
-                ),
-              ),
-            ).label
-      }
+      title={isMajordome ? MAJORDOME_SETTINGS_LABELS.SettingsProviderAccounts : gt("Providers")}
       // Majordome lists every connected computer: its Settings has no filter.
       menus={isMajordome ? [] : [environmentMenu]}
     >
@@ -158,6 +150,7 @@ function MajordomeComputerAccounts(props: {
           {props.title}
         </Text>
       )}
+      <NewChatAi environment={props.environment} providers={props.providers} />
       {hasClaude ? <ClaudeSignInCard environmentId={props.environment.environmentId} /> : null}
       {accounts.length === 0 ? null : (
         <SettingsSection>
@@ -172,6 +165,44 @@ function MajordomeComputerAccounts(props: {
         </SettingsSection>
       )}
     </View>
+  );
+}
+
+/** Which signed-in AI new chats run on. Chats already open keep theirs. */
+function NewChatAi(props: {
+  readonly environment: SettingsTarget;
+  readonly providers: ReadonlyArray<ServerProvider>;
+}) {
+  const { environmentId, serverConfig } = props.environment;
+  const canWrite = useEnvironmentScope(environmentId, AuthSettingsWriteScope);
+  const updateSettings = useAtomCommand(serverEnvironment.updateSettings, {
+    label: "new chat AI update",
+    reportFailure: true,
+  });
+  const choices = newChatAiChoices(
+    props.providers,
+    serverConfig.settings.defaultModelSelection?.instanceId,
+  );
+  if (choices.length === 0) return null;
+  return (
+    <SettingsSection title={MAJORDOME_AI_SIGN_IN.newChatsUse}>
+      {choices.map((choice, index) => (
+        <SettingsChoiceRow
+          key={choice.provider.instanceId}
+          label={choice.name}
+          selected={choice.selected}
+          separated={index > 0}
+          disabled={!canWrite}
+          onPress={() => {
+            if (choice.selected) return;
+            void updateSettings({
+              environmentId,
+              input: { patch: modelLevelsOnAccount(choice.provider, serverConfig.modelLevelTable) },
+            });
+          }}
+        />
+      ))}
+    </SettingsSection>
   );
 }
 

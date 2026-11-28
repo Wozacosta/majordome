@@ -209,6 +209,26 @@ export function resolveModelLevels(input: {
   return { quick: resolve("quick"), everyday: resolve("everyday"), powerful: resolve("powerful") };
 }
 
+/**
+ * The settings that move new chats to one AI account: each level becomes that account's own
+ * model, so nothing is left running on the account the owner moved away from.
+ */
+export function modelLevelsOnAccount(
+  account: ModelLevelAccount,
+  table?: ModelLevelTable,
+): Partial<ModelLevelSettings> {
+  const selection = (level: ModelLevel) => {
+    const model = defaultLevelModel(account, level, table);
+    return model === null ? null : { instanceId: account.instanceId, model };
+  };
+  const quick = selection("quick");
+  return {
+    ...(quick === null ? {} : { textGenerationModelSelection: quick }),
+    defaultModelSelection: selection("everyday"),
+    powerfulModelSelection: selection("powerful"),
+  };
+}
+
 /** The level a chat is on; null when its model is none of the three. Two levels on one model read as the everyday one first. */
 export function levelOfModel(
   levels: Record<ModelLevel, string | null>,

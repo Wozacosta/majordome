@@ -98,6 +98,35 @@ export function assistantInUse(
 }
 
 /**
+ * The accounts new chats can run on, and the one they do. Empty with fewer than two signed in,
+ * when there is nothing to choose.
+ */
+export function newChatAiChoices(
+  providers: ReadonlyArray<ServerProvider>,
+  everydayInstanceId: string | null | undefined,
+): ReadonlyArray<{
+  readonly provider: ServerProvider;
+  readonly name: string;
+  readonly selected: boolean;
+}> {
+  const ready = providers.filter((provider) => assistantAiState(provider) === "ready");
+  if (ready.length < 2) return [];
+  const inUse = assistantInUse(providers, everydayInstanceId);
+  const order = (provider: ServerProvider) => {
+    const index = ASSISTANT_AIS.findIndex((ai) => ai.driver === provider.driver);
+    return index === -1 ? ASSISTANT_AIS.length : index;
+  };
+  // Hermes, which runs the phone app, has no toSorted.
+  return [...ready]
+    .sort((left, right) => order(left) - order(right))
+    .map((provider) => ({
+      provider,
+      name: assistantAccountName(provider),
+      selected: provider === inUse,
+    }));
+}
+
+/**
  * How the phone shows an AI other than Claude: a first step that turns it on, its account with
  * install and sign-in, or its name alone when it was signed in on the computer itself.
  */
@@ -160,16 +189,16 @@ export function aiInstallStep(
 }
 
 /** What Settings' AI row says of one connected computer. */
-export type ComputerAiStanding =
-  | { readonly state: "checking" | "signIn" | "attention" }
-  | { readonly state: "ready"; readonly name: string };
+export interface ComputerAiStanding {
+  readonly state: "checking" | "signIn" | "attention" | "ready";
+}
 
 export function computerAiStanding(
   providers: ReadonlyArray<ServerProvider> | null | undefined,
   everydayInstanceId: string | null | undefined,
 ): ComputerAiStanding {
   const inUse = assistantInUse(providers ?? [], everydayInstanceId);
-  if (inUse !== undefined) return { state: "ready", name: assistantAiName(inUse) };
+  if (inUse !== undefined) return { state: "ready" };
   const standing = assistantStanding(providers);
   return {
     state: standing === "choose" ? "signIn" : standing === "checking" ? "checking" : "attention",

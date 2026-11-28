@@ -11,6 +11,7 @@ import {
   assistantStanding,
   computerAiStanding,
   listedAssistantAis,
+  newChatAiChoices,
   turnOnAiMutation,
 } from "./assistantAi.logic";
 
@@ -188,13 +189,12 @@ describe("aiInstallStep", () => {
 });
 
 describe("computerAiStanding", () => {
-  it("names the AI new chats run on", () => {
+  it("is ready once an AI is signed in, whichever one", () => {
     const providers = [provider("claudeAgent"), provider("codex")];
-    expect(computerAiStanding(providers, null)).toEqual({ state: "ready", name: "Claude" });
-    expect(computerAiStanding(providers, "codex")).toEqual({ state: "ready", name: "ChatGPT" });
+    expect(computerAiStanding(providers, null)).toEqual({ state: "ready" });
+    expect(computerAiStanding(providers, "codex")).toEqual({ state: "ready" });
     expect(computerAiStanding([claudeWaiting, provider("antigravity")], "claudeAgent")).toEqual({
       state: "ready",
-      name: "Gemini",
     });
   });
 
@@ -204,5 +204,27 @@ describe("computerAiStanding", () => {
     expect(computerAiStanding([provider("claudeAgent", { status: "error" })], null)).toEqual({
       state: "attention",
     });
+  });
+});
+
+describe("newChatAiChoices", () => {
+  const picked = (providers: ReadonlyArray<ServerProvider>, everyday: string | null) =>
+    newChatAiChoices(providers, everyday).map((choice) => [choice.name, choice.selected]);
+
+  it("offers the signed-in AIs, Claude first, and marks the one new chats use", () => {
+    const providers = [geminiOff, provider("codex"), provider("claudeAgent")];
+    expect(picked(providers, "codex")).toEqual([
+      ["Claude", false],
+      ["ChatGPT", true],
+    ]);
+    // With none chosen yet, new chats run on the first one signed in.
+    expect(picked(providers, null)).toEqual([
+      ["Claude", false],
+      ["ChatGPT", true],
+    ]);
+  });
+
+  it("offers nothing while one AI alone is signed in", () => {
+    expect(picked([geminiOff, chatGptUntouched, provider("claudeAgent")], null)).toEqual([]);
   });
 });
