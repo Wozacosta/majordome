@@ -5,7 +5,21 @@ The section for a version is also the text of its release on GitHub.
 
 ## Next
 
-Not released yet.
+**New**
+
+- **Talk from the phone's home screen.** While "Ask anything" is empty, the button beside it
+  starts a conversation: a new chat opens, already listening.
+
+**Changed**
+
+- **The first time you use the voice, the phone says what it is for.** The sheet that offers
+  the download now explains that the voice reads replies aloud and lets you talk hands-free,
+  with the size underneath.
+
+**Try this**
+
+- On the phone, open Majordome and press the round button at the bottom right of home, then
+  say something.
 
 ## 0.10.97
 

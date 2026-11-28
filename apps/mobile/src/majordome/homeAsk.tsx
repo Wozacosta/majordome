@@ -1,5 +1,6 @@
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
 import * as Haptics from "expo-haptics";
+import { useGT } from "gt-react-native";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useKeyboardState } from "react-native-keyboard-controller";
@@ -23,6 +24,8 @@ import {
 import { journalLine } from "./home.logic";
 import { noteSendOnOpen, noteWriteOnOpen } from "./sendOnOpen";
 import { majordomeEnvironment } from "./state";
+import { useVoiceModeAvailable } from "./voice-mode/VoiceModeDock";
+import { noteTalk } from "./voice-mode/newChatIntent";
 import { localDate, localTime, type TodayStore } from "./today.logic";
 import { loadTodayStore, sendWaiting, updateTodayStore } from "./todayStore";
 
@@ -92,6 +95,8 @@ export function HomeAsk(props: {
   readonly onKeep: (text: string) => void;
 }) {
   const { environmentId, projectId } = props;
+  const gt = useGT();
+  const canTalk = useVoiceModeAvailable();
   const insets = useSafeAreaInsets();
   const keyboardShown = useKeyboardState((keyboard) => keyboard.isVisible);
   const selectDetail = useSelectWorkspaceDetail();
@@ -118,6 +123,24 @@ export function HomeAsk(props: {
     setComposerDraftText(draftId, prompt);
     noteSendOnOpen();
     setText("");
+    setNotice(null);
+    selectDetail({
+      name: "Thread",
+      params: { draft: { environmentId, projectId, draftId } },
+    });
+  };
+
+  // Talking opens a new chat that listens at once, as the app icon's "Talk" does.
+  const talk = async () => {
+    void Haptics.selectionAsync();
+    try {
+      await waitForComposerDraftsLoaded();
+    } catch {
+      setNotice(gt("That couldn’t be started. Try again."));
+      return;
+    }
+    const draftId = createNewTaskDraft({ environmentId, projectId });
+    noteTalk();
     setNotice(null);
     selectDetail({
       name: "Thread",
@@ -190,13 +213,22 @@ export function HomeAsk(props: {
             }}
           />
         </View>
-        <IconButton
-          icon="arrow.up"
-          variant="primary"
-          accessibilityLabel="Send"
-          disabled={text.trim() === ""}
-          onPress={() => void send()}
-        />
+        {canTalk && props.connected && text.trim() === "" ? (
+          <IconButton
+            icon="waveform"
+            variant="primary"
+            accessibilityLabel={gt("Talk", { $context: "verb, start talking with the assistant" })}
+            onPress={() => void talk()}
+          />
+        ) : (
+          <IconButton
+            icon="arrow.up"
+            variant="primary"
+            accessibilityLabel="Send"
+            disabled={text.trim() === ""}
+            onPress={() => void send()}
+          />
+        )}
       </View>
     </View>
   );
