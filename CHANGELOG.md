@@ -3,6 +3,24 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **A photo with the wrong file type no longer breaks a chat.** A picture whose name says JPEG
+  but holds a PNG, or the other way round, made every later message in that chat fail. Majordome
+  now tells the AI what the picture really is, for every AI account.
+- **The phone notices a frozen connection within seconds.** When the link to your computer or
+  server stops answering while it still looks connected, the phone opens a new one in a few
+  seconds instead of waiting fifteen or more.
+- **Gemini chats no longer stay on "Working".** When Gemini handed part of the work to a helper
+  that stopped without reporting back, the chat never finished.
+
+**Try this**
+
+- Send a screenshot renamed from `.png` to `.jpg` in a chat, then send another message.
+- On the phone, turn on airplane mode for a few seconds during a reply, then turn it off.
+
 ## 0.10.102
 
 **Fixed**
