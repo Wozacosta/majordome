@@ -221,9 +221,11 @@ describe("AddProviderInstanceDialog environment routing", () => {
     expect(settingsHooks.mutate).not.toHaveBeenCalled();
   });
 
-  it("marks Antigravity as not recommended and warns once it is chosen", async () => {
+  it("keeps Antigravity under Show more, marked not recommended, and warns once it is chosen", async () => {
     setup();
     await using _screen = await render(dialog());
+    expect(radio("Antigravity")).toBeUndefined();
+    await click("Show more");
     const antigravity = [...document.querySelectorAll<HTMLElement>('[role="radio"]')].find(
       (element) => element.textContent?.includes("Antigravity"),
     );

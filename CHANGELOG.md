@@ -7,6 +7,8 @@ The section for a version is also the text of its release on GitHub.
 
 **Fixed**
 
+- **Add an AI account lists Mistral in its grid and keeps Antigravity under Show more,** still
+  marked "Not recommended" there, so the choices line up in pairs.
 - **An invitation works for someone without an account.** Signing in on majord.me/start with an
   email Majordome did not know said "Couldn't find your account". It now makes the account and
   carries on to the server.

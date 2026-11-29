@@ -8,7 +8,7 @@ import { GeminiRiskAlert } from "../majordome/GeminiSetup";
 
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import type { MessageResolver } from "../../i18n/messages";
 import {
@@ -101,9 +101,12 @@ function ProviderOptionGrid({
   value,
   disabled,
   onValueChange,
+  leading,
   ...labelProps
 }: {
   readonly options: ReadonlyArray<ProviderClientDefinition>;
+  /** A tile placed before the options, in the same grid. */
+  readonly leading?: ReactNode;
   readonly value: ProviderDriverKind;
   readonly disabled: boolean;
   readonly onValueChange: (value: string) => void;
@@ -118,6 +121,7 @@ function ProviderOptionGrid({
       onValueChange={onValueChange}
       className="grid grid-cols-1 sm:grid-cols-2"
     >
+      {leading}
       {options.map((option) => (
         <RadioPrimitive.Root
           key={option.driverKind}
@@ -185,12 +189,16 @@ export function AddProviderInstanceDialog({
   const [addingChatGptAccount, setAddingChatGptAccount] = useState(false);
   // Drivers the administrator's policy leaves out are not offered at all.
   const managedPolicy = useManagedPolicy(environmentId);
-  const featuredDriverOptions = FEATURED_DRIVER_OPTIONS.filter((option) =>
-    isManagedDriverAllowed(managedPolicy, option.driverKind),
+  // Majordome keeps Antigravity, which it advises against, under Show more.
+  const advisedAgainst = (option: ProviderClientDefinition) =>
+    isMajordome && option.driverKind === "antigravity";
+  const featuredDriverOptions = FEATURED_DRIVER_OPTIONS.filter(
+    (option) => isManagedDriverAllowed(managedPolicy, option.driverKind) && !advisedAgainst(option),
   );
-  const moreDriverOptions = MORE_DRIVER_OPTIONS.filter((option) =>
-    isManagedDriverAllowed(managedPolicy, option.driverKind),
-  );
+  const moreDriverOptions = [
+    ...FEATURED_DRIVER_OPTIONS.filter(advisedAgainst),
+    ...MORE_DRIVER_OPTIONS,
+  ].filter((option) => isManagedDriverAllowed(managedPolicy, option.driverKind));
   const acpRegistryAllowed = isManagedDriverAllowed(managedPolicy, ACP_REGISTRY_DRIVER_KIND);
   const [driver, setDriver] = useState<ProviderDriverKind>(
     () =>
@@ -509,30 +517,32 @@ export function AddProviderInstanceDialog({
                 <div id="add-instance-driver-label" className="text-sm font-medium text-foreground">
                   {gt("Provider", { $context: "wizard step" })}
                 </div>
-                {isMajordome && mistral ? (
-                  <button
-                    type="button"
-                    disabled={isPreparingRegistryAgent}
-                    onClick={() => {
-                      mistral.onSetUp();
-                      onOpenChange(false);
-                    }}
-                    className="relative flex cursor-pointer items-center gap-3 rounded-lg bg-card px-3 py-3 text-left outline-none ring-1 ring-black/5 hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:w-[calc(50%-0.25rem)] dark:bg-white/3 dark:ring-white/5 dark:hover:bg-white/5"
-                  >
-                    <ProviderInstanceIcon
-                      driverKind={mistral.provider.driver}
-                      acpRegistryAgentId={MISTRAL_AI.agentId}
-                      acpRegistryIconUrl={mistral.provider.iconUrl}
-                      displayName={MISTRAL_AI.name}
-                      iconClassName="size-4"
-                    />
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
-                      {MISTRAL_AI.name}
-                    </span>
-                  </button>
-                ) : null}
                 <ProviderOptionGrid
                   options={featuredDriverOptions}
+                  leading={
+                    isMajordome && mistral ? (
+                      <button
+                        type="button"
+                        disabled={isPreparingRegistryAgent}
+                        onClick={() => {
+                          mistral.onSetUp();
+                          onOpenChange(false);
+                        }}
+                        className="relative flex cursor-pointer items-center gap-3 rounded-lg bg-card px-3 py-3 text-left outline-none ring-1 ring-black/5 hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:bg-white/3 dark:ring-white/5 dark:hover:bg-white/5"
+                      >
+                        <ProviderInstanceIcon
+                          driverKind={mistral.provider.driver}
+                          acpRegistryAgentId={MISTRAL_AI.agentId}
+                          acpRegistryIconUrl={mistral.provider.iconUrl}
+                          displayName={MISTRAL_AI.name}
+                          iconClassName="size-4"
+                        />
+                        <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+                          {MISTRAL_AI.name}
+                        </span>
+                      </button>
+                    ) : null
+                  }
                   value={driver}
                   disabled={isPreparingRegistryAgent}
                   onValueChange={selectDriver}
