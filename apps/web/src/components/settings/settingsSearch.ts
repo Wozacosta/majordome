@@ -185,6 +185,8 @@ const MAJORDOME_HIDDEN_SETTING_IDS: ReadonlySet<string> = new Set([
   // AI accounts
   "provider-health-check-interval",
   "compact-idle-threads",
+  // A CLIProxyAPI hub pools subscriptions and calls the AI makers' private APIs as their apps.
+  "usage-providers",
   // Browser
   "browser-profiles",
   "browser-default-profile",
