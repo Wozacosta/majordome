@@ -21,6 +21,9 @@ Tag the commit that names the version in `CHANGELOG.md`. That commit only change
 so it does not need a CI run of its own: tag it as soon as the commit before it is green on
 `main`: CI, First run and Majordome scenarios.
 
+Wait for them with `scripts/ci-wait.sh <ref>`, never with a loop of your own: it takes a short
+commit id, stops when no run exists, and exits 1 when a run failed.
+
 The tag sets the app's version; nothing is committed back. Installed apps only move to a higher
 version, and a version with a suffix (`0.2.0-beta.1`) becomes a prerelease they never see. For a
 build on your own Mac, see [Desktop artifacts](./00_development.md#desktop-artifacts).
