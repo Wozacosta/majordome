@@ -3,10 +3,10 @@ import { isFirstMajordomeAccount, majordomeAiProviderName } from "@t3tools/share
 import {
   MODEL_LEVEL_WORDS,
   chatLevelChoices,
-  isProviderReady,
   modelOnOtherAccount,
   type ModelLevelAccount,
 } from "@t3tools/shared/majordomeModelLevels";
+import { canStartChats } from "@t3tools/shared/majordomeNewChat";
 import { useAtomValue } from "@effect/atom-react";
 import { GaugeIcon } from "lucide-react";
 
@@ -41,7 +41,7 @@ export function ModelLevelPicker(props: {
   const config = useAtomValue(environmentServerConfigsAtom).get(props.environmentId);
   const table = config?.modelLevelTable;
   const accounts = (config?.providers ?? []).filter(
-    (account) => isProviderReady(account) && account.models.length > 0 && props.canMoveTo(account),
+    (account) => canStartChats(account) && account.models.length > 0 && props.canMoveTo(account),
   );
   const own = accounts.find((account) => account.instanceId === props.account.instanceId);
   const others = accounts.filter((account) => account !== own);

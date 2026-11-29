@@ -7,9 +7,9 @@ import {
   MODEL_LEVELS,
   MODEL_LEVEL_SETTING,
   MODEL_LEVEL_WORDS,
-  resolveModelLevels,
   type ModelLevel,
 } from "@t3tools/shared/majordomeModelLevels";
+import { newChatModelLevels } from "@t3tools/shared/majordomeNewChat";
 
 import { useAtomValue } from "@effect/atom-react";
 
@@ -40,7 +40,7 @@ export function ModelLevelsSettings(props: {
   const table = useAtomValue(environmentServerConfigsAtom).get(
     props.environmentId,
   )?.modelLevelTable;
-  const levels = resolveModelLevels({ providers: props.providers, settings, table });
+  const levels = newChatModelLevels({ providers: props.providers, settings, table });
   // No AI account is ready, so there is no model to offer yet.
   if (levels.everyday === null) return null;
 

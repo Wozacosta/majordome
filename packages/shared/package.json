@@ -19,6 +19,10 @@
       "types": "./src/majordomeModelLevels.ts",
       "import": "./src/majordomeModelLevels.ts"
     },
+    "./majordomeNewChat": {
+      "types": "./src/majordomeNewChat.ts",
+      "import": "./src/majordomeNewChat.ts"
+    },
     "./majordomeAccount": {
       "types": "./src/majordomeAccount.ts",
       "import": "./src/majordomeAccount.ts"

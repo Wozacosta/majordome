@@ -2,7 +2,7 @@ import { ActiveNewTaskContext } from "../../state/active-new-task";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { msg, useMessages } from "gt-react-native";
 import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
-import { resolveModelLevels } from "@t3tools/shared/majordomeModelLevels";
+import { newChatModelLevels } from "@t3tools/shared/majordomeNewChat";
 import { isMajordome } from "../../majordome/env";
 import { useNowMinuteMs } from "../../lib/clock";
 import { m, type MessageResolver } from "../../i18n/messages";
@@ -467,14 +467,13 @@ export function NewTaskFlowProvider(
   const projectDefaultModelSelection = resolveDefaultableModelSelection(
     selectedEnvironmentServerConfig,
     // Majordome starts every new chat on its Everyday model, whatever the last chat was on.
-    projectSettings.settings.defaultModelSelection ??
-      (isMajordome && selectedEnvironmentServerConfig
-        ? resolveModelLevels({
-            providers: selectedEnvironmentServerConfig.providers,
-            settings: projectSettings.settings,
-            table: selectedEnvironmentServerConfig.modelLevelTable,
-          }).everyday
-        : null),
+    isMajordome && selectedEnvironmentServerConfig
+      ? newChatModelLevels({
+          providers: selectedEnvironmentServerConfig.providers,
+          settings: projectSettings.settings,
+          table: selectedEnvironmentServerConfig.modelLevelTable,
+        }).everyday
+      : projectSettings.settings.defaultModelSelection,
     selectedProject?.id ?? null,
   );
   const stickyModelSelection = resolveDefaultableModelSelection(

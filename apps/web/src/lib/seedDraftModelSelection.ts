@@ -1,5 +1,5 @@
 import type { ScopedProjectRef } from "@t3tools/contracts";
-import { resolveModelLevels } from "@t3tools/shared/majordomeModelLevels";
+import { newChatModelLevels } from "@t3tools/shared/majordomeNewChat";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
 
@@ -23,14 +23,13 @@ export function seedDraftModelSelection(draftId: DraftId, projectRef: ScopedProj
     ? resolveProjectSettings(settings, projectRef.projectId, project ?? undefined).settings
     : null;
   const defaultSelection = projectSettings
-    ? (projectSettings.defaultModelSelection ??
-      (isMajordome
-        ? resolveModelLevels({
-            providers,
-            settings: projectSettings,
-            table: serverConfig?.modelLevelTable,
-          }).everyday
-        : null))
+    ? isMajordome
+      ? newChatModelLevels({
+          providers,
+          settings: projectSettings,
+          table: serverConfig?.modelLevelTable,
+        }).everyday
+      : projectSettings.defaultModelSelection
     : (project?.defaultModelSelection ?? null);
   const resolution = resolveNewThreadModelSelection({
     defaultSelection:

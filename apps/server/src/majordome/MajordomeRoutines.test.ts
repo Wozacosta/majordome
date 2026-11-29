@@ -361,6 +361,7 @@ it.effect("moves a vault's routines here and digests files dropped in its inbox"
       enabled: true,
       installed: true,
       status: "ready",
+      auth: { status: "authenticated" },
       models: [{ slug: "claude-opus-5-5", isDefault: true, isCustom: false }],
     } as unknown as ServerProvider;
     const launched = yield* Queue.unbounded<string>();

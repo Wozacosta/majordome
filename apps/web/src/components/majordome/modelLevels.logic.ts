@@ -5,7 +5,8 @@ import {
   type ServerProvider,
 } from "@t3tools/contracts";
 import { majordomeAiName } from "../../onboarding/welcomePage.logic";
-import { isProviderReady, type ModelLevel } from "@t3tools/shared/majordomeModelLevels";
+import type { ModelLevel } from "@t3tools/shared/majordomeModelLevels";
+import { canStartChats } from "@t3tools/shared/majordomeNewChat";
 
 export interface LevelModelGroup {
   readonly instanceId: ProviderInstanceId;
@@ -30,7 +31,7 @@ export function levelModelGroups(input: {
   readonly level: ModelLevel;
   readonly current: ModelSelection | null;
 }): ReadonlyArray<LevelModelGroup> {
-  return input.providers.filter(isProviderReady).flatMap((provider) => {
+  return input.providers.filter(canStartChats).flatMap((provider) => {
     const isCurrent = (slug: string) =>
       input.current?.instanceId === provider.instanceId && input.current.model === slug;
     const models = provider.models.filter(

@@ -186,6 +186,9 @@ vi.mock("@t3tools/shared/projectSettings", () => ({
     projectSettings: { settings: { defaultThreadEnvMode: "local" | "worktree" } };
   }) => input.projectSettings.settings.defaultThreadEnvMode,
 }));
+vi.mock("@t3tools/shared/majordomeNewChat", () => ({
+  newChatModelLevels: () => ({ quick: null, everyday: null, powerful: null }),
+}));
 vi.mock("@tanstack/react-router", () => ({
   useParams: () => null,
   useRouter: () => testState.router,

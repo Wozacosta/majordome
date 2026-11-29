@@ -1,7 +1,7 @@
 /** The model Majordome starts a vault's threads with when nobody picks one. */
 
 import type { ModelSelection } from "@t3tools/contracts";
-import { resolveModelLevels } from "@t3tools/shared/majordomeModelLevels";
+import { newChatModelLevels } from "@t3tools/shared/majordomeNewChat";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as Effect from "effect/Effect";
 
@@ -20,7 +20,7 @@ export const chooseVaultModel = Effect.fn("majordome.chooseVaultModel")(
   function* (project: ProjectStore.ProjectRow) {
     const settings = yield* ServerSettings.ServerSettingsService;
     const providers = yield* ProviderRegistry.ProviderRegistry;
-    return resolveModelLevels({
+    return newChatModelLevels({
       providers: yield* providers.getProviders,
       settings: resolveProjectSettings(yield* settings.getSettings, project.projectId, project)
         .settings,

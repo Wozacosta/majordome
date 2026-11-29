@@ -5,6 +5,12 @@ The section for a version is also the text of its release on GitHub.
 
 ## Next
 
+**Fixed**
+
+- **Signing out of an AI moves new chats to one that is signed in.** Your choice under "New
+  chats use" is kept, and new chats go back to it once you sign in again. On the computer, the
+  phone and in chats Majordome starts itself.
+
 **Changed**
 
 - **On the phone, Gemini's warning is one line.** Gemini's card in AI accounts says "Not
@@ -13,6 +19,7 @@ The section for a version is also the text of its release on GitHub.
 **Try this**
 
 - On the phone, in **Settings**, then **AI accounts**, press **Learn more** under Gemini.
+- Sign out of the AI your new chats use, then start a chat: it goes to another signed-in AI.
 
 ## 0.10.101
 
