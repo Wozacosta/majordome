@@ -3,9 +3,7 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
-## Next
-
-Not released yet.
+## 0.10.101
 
 **New**
 
@@ -14,6 +12,11 @@ Not released yet.
   Vibe, Mistral's own program, by itself. **Sign in** then opens Mistral's page: sign in there,
   on this device or any other, and Majordome notices by itself, with nothing to paste. Quick,
   Everyday and Powerful work as they do with the others. A Majordome server already has Vibe.
+
+**Fixed**
+
+- **Settings, AI accounts, names each account after its AI:** ChatGPT and Mistral, not
+  Codex or ACP Registry.
 
 **Try this**
 
