@@ -452,6 +452,24 @@ describe("thread execution presentation", () => {
       driver: session.driver,
     });
 
+    // Mistral's Vibe runs through the ACP Registry driver; the label names the AI, not the driver.
+    const mistral = [
+      {
+        instanceId: openRun.providerInstanceId,
+        driver: ProviderDriverKind.make("acpRegistry"),
+        registryAgentId: "mistral-vibe",
+      },
+    ];
+    const mistralSession = { ...session, driver: ProviderDriverKind.make("acpRegistry") };
+    expect(
+      deriveThreadActivityRun({ ...starting, providerSessions: [mistralSession] }, mistral)
+        ?.providerStartingLabel,
+    ).toBe("Starting Mistral");
+    expect(
+      deriveThreadActivityRun({ ...starting, providerSessions: [] }, mistral)
+        ?.providerStartingLabel,
+    ).toBe("Starting Mistral");
+
     const providerTurnId = ProviderTurnId.make("provider-turn-starting");
     const turnStarted = {
       ...starting,

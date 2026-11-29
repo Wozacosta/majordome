@@ -846,6 +846,10 @@ describe("AcpRegistryAdapterV2", () => {
           onFailure: (error) => {
             if (input.failsConfiguration === true) return;
             assert.isDefined(input.rejectedModel);
+            // Refused while opening, the session is not opened again only to be refused again.
+            if (error._tag === "ProviderAdapterOpenSessionError") {
+              assert.equal(error.refused, true);
+            }
             assert.equal(
               makeProviderFailure({ cause: error }).message,
               `The agent did not accept the model "${input.rejectedModel}". Choose another model for this provider, then retry.`,
@@ -1163,6 +1167,25 @@ describe("AcpRegistryAdapterV2", () => {
               : [],
         }).pipe(Effect.provide(layerTest));
       },
+    );
+
+    // Mistral Vibe 3.1.4 on a free plan: its probe listed Medium 3.5, but the session offers only
+    // the free GLM model, and Vibe itself runs that in place of a model the plan lacks.
+    it.effect("keeps Vibe on its own model when the session does not offer the chosen one", () =>
+      openWithStoredPicks({
+        agentId: "mistral-vibe",
+        setup: {
+          configOptions: [
+            {
+              ...modelOption("model", "zai-glm-5-3-flash-vibe-free"),
+              options: [{ value: "zai-glm-5-3-flash-vibe-free", name: "GLM 5.3 Flash" }],
+            },
+          ],
+        },
+        storedModel: "mistral-medium-3.5",
+        turnModels: ["mistral-medium-3.5"],
+        pickFrames: prompt(),
+      }).pipe(Effect.provide(layerTest)),
     );
 
     // regression: #19519 models come from session model state, not a hardcoded list

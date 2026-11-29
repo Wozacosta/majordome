@@ -3393,6 +3393,25 @@ effectIt.effect("fails the run without a retry when the provider needs sign-in",
   }),
 );
 
+// Each retry relaunches the agent, so a refused model read as "Starting" for half a minute.
+effectIt.effect("fails the run without a retry when the provider refuses the selection", () =>
+  Effect.gen(function* () {
+    const harness = makeLocalCommandHarness({
+      text: "Continue",
+      openFailure: new ProviderAdapter.ProviderAdapterOpenSessionError({
+        driver: ProviderDriverKind.make("acpRegistry"),
+        providerSessionId: ProviderSessionId.make("new-provider-session"),
+        refused: true,
+      }),
+    });
+
+    yield* harness.startWithRetry;
+
+    expect(harness.open).toHaveBeenCalledOnce();
+    expect(harness.projection().runs.at(-1)?.status).toBe("failed");
+  }),
+);
+
 effectIt.effect("does not terminalize a provider-session open interruption", () =>
   Effect.gen(function* () {
     const harness = makeLocalCommandHarness({ text: "Continue", interruptOpen: true });

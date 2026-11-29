@@ -169,6 +169,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { AsyncResult } from "effect/reactivity";
 import { isElectron, isMajordome } from "../env";
+import { newChatModelLevels } from "@t3tools/shared/majordomeNewChat";
 import { useActiveThreadRef } from "../hooks/useActiveThreadRef";
 import { composerRequiresModifier } from "../composer-logic";
 import {
@@ -843,13 +844,23 @@ export default function ChatView(props: ChatViewProps) {
     }
   }
   const nowMinute = useNowMinute();
-  const draftDefaultModelSelection = draftThread
+  const draftProjectSettings = draftThread
     ? resolveProjectSettings(
         settings,
         fallbackDraftProject?.id ?? null,
         fallbackDraftProject ?? undefined,
-      ).settings.defaultModelSelection
+      ).settings
     : null;
+  const draftDefaultModelSelection =
+    draftThread === null || draftProjectSettings === null
+      ? null
+      : isMajordome
+        ? newChatModelLevels({
+            providers: providersByEnvironment.get(draftThread.environmentId) ?? [],
+            settings: draftProjectSettings,
+            table: environmentById.get(draftThread.environmentId)?.serverConfig?.modelLevelTable,
+          }).everyday
+        : draftProjectSettings.defaultModelSelection;
   const draftModelResolution = draftThread
     ? resolveNewThreadModelSelection({
         defaultSelection:
@@ -1619,6 +1630,7 @@ export default function ChatView(props: ChatViewProps) {
         ? presentProviderStarting({
             instanceId: selectedProviderEntry.instanceId,
             driver: selectedProviderEntry.driverKind,
+            registryAgentId: selectedProviderEntry.acpRegistryAgentId,
           })
         : null;
   const activeRunPreparing = activeActivityRun?.status === "preparing";

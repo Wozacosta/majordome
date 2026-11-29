@@ -1096,11 +1096,11 @@ export const layer: Layer.Layer<
       );
       if (sessionResult._tag === "Failure") {
         const failure = sessionResult.failure;
-        const requiresSignIn =
+        const failsAgain =
           "cause" in failure &&
           isProviderAdapterOpenSessionError(failure.cause) &&
-          failure.cause.requiresSignIn === true;
-        if (input.willRetry === true && !requiresSignIn) return yield* failure;
+          (failure.cause.requiresSignIn === true || failure.cause.refused === true);
+        if (input.willRetry === true && !failsAgain) return yield* failure;
         yield* settleStartFailure({
           signal: "provider-session-open-failure",
           title: "Provider session failed to open",

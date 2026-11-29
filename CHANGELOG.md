@@ -10,6 +10,10 @@ The section for a version is also the text of its release on GitHub.
 - **Signing out of an AI moves new chats to one that is signed in.** Your choice under "New
   chats use" is kept, and new chats go back to it once you sign in again. On the computer, the
   phone and in chats Majordome starts itself.
+- **Mistral answers on a free plan.** A Mistral plan that does not include the model Majordome
+  asked for no longer fails with "The agent did not accept the model": Mistral answers with the
+  model your plan has. While it starts, the chat says "Starting Mistral", not "Starting ACP
+  Registry", and a refusal shows at once instead of after half a minute of retries.
 
 **Changed**
 
@@ -20,6 +24,7 @@ The section for a version is also the text of its release on GitHub.
 
 - On the phone, in **Settings**, then **AI accounts**, press **Learn more** under Gemini.
 - Sign out of the AI your new chats use, then start a chat: it goes to another signed-in AI.
+- Send a message to Mistral on its free plan.
 
 ## 0.10.101
 

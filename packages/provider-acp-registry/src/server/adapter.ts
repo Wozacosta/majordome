@@ -300,7 +300,13 @@ export const makeAcpRegistryAdapterV2 = Effect.fn("makeAcpRegistryAdapterV2")(fu
                 ),
             ),
         }),
-    ...(isVibe ? { registerExtensions: registerMistralVibeAcpExtensions } : {}),
+    // Vibe lists only what the signed-in Mistral plan allows, which its probe can miss.
+    ...(isVibe
+      ? {
+          registerExtensions: registerMistralVibeAcpExtensions,
+          unofferedModelKeepsAgentModel: true as const,
+        }
+      : {}),
     ...(isClaude
       ? {
           followAgentWorkState: true,

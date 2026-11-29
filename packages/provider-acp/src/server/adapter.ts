@@ -511,6 +511,11 @@ export interface AcpAdapterV2Flavor {
     ChildProcessSpawner.ChildProcessSpawner | SecureRandom.SecureRandom | Scope.Scope
   >;
   readonly customModels?: ReadonlyArray<string>;
+  /**
+   * The agent's models follow the signed-in plan and can differ from what its probe listed, so a
+   * model the session does not offer leaves the agent on its own model instead of failing.
+   */
+  readonly unofferedModelKeepsAgentModel?: true;
   /** The agent may run another model than session/new reports, so the model is always written. */
   readonly alwaysSetModel?: boolean;
   /** Values the client shows for options a new session's selection leaves unset. */
@@ -8369,6 +8374,13 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             option?.type === "select"
               ? flattenSelectChoices(option.options).some((choice) => choice.value === model)
               : models?.availableModels.some((choice) => choice.modelId === model);
+          if (available === false && flavor.unofferedModelKeepsAgentModel === true) {
+            yield* Effect.logWarning("ACP session does not offer the selected model", {
+              driver,
+              model,
+            });
+            return;
+          }
           if (available === false) {
             return yield* new AcpModelSelectionError({
               model: modelSelection.model,
@@ -11332,6 +11344,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                 driver,
                 providerSessionId: input.providerSessionId,
                 ...(flavor.requiresSignIn?.(cause) === true ? { requiresSignIn: true } : {}),
+                ...(isAcpModelSelectionError(cause) ? { refused: true } : {}),
                 cause,
               }),
           ),
