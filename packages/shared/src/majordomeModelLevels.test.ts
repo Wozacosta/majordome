@@ -90,7 +90,10 @@ it("gives Mistral its own three models, and its default where none is known", ()
 });
 
 const untouched: ModelLevelSettings = {
-  textGenerationModelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "x" },
+  textGenerationModelSelection: {
+    instanceId: ProviderInstanceId.make("codex"),
+    model: "gpt-6-luna",
+  },
   defaultModelSelection: null,
   powerfulModelSelection: null,
 };
@@ -195,6 +198,32 @@ it("uses the owner's choice for a level, on the account it names", () => {
   };
   expect(modelLevelsForProvider(claude, settings).powerful).toBe("claude-fable-5-2");
   expect(modelLevelsForProvider(codex, settings).powerful).toBe("gpt-6-astra");
+});
+
+// regression: Mistral's Everyday was saved as Medium 3.5 before sign-in; a free plan offers GLM only.
+it("moves a level whose model its account no longer offers to that account's own", () => {
+  const before = mistral(["mistral-medium-3.5", "mistral-large-4", "mistral-small-4"]);
+  const free = mistral(["zai-glm-5-3-flash-vibe-free"]);
+  const settings: ModelLevelSettings = {
+    ...untouched,
+    defaultModelSelection: { instanceId: free.instanceId, model: "mistral-medium-3.5" },
+  };
+  expect(modelLevelsForProvider(before, settings).everyday).toBe("mistral-medium-3.5");
+  expect(modelLevelsForProvider(free, settings).everyday).toBe("zai-glm-5-3-flash-vibe-free");
+  expect(resolveModelLevels({ providers: [free], settings }).everyday).toEqual({
+    instanceId: free.instanceId,
+    model: "zai-glm-5-3-flash-vibe-free",
+  });
+  const chat = chatLevelChoices({
+    account: free,
+    settings,
+    model: "zai-glm-5-3-flash-vibe-free",
+  });
+  expect(chat.current).toBe("everyday");
+  // An account whose models are not read yet keeps the choice.
+  expect(modelLevelsForProvider(mistral(["default"]), settings).everyday).toBe(
+    "mistral-medium-3.5",
+  );
 });
 
 it("resolves the server's levels on the account Everyday uses, else the first ready one", () => {

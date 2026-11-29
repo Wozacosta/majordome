@@ -2317,6 +2317,51 @@ layer("ProviderEventIngestorV2", (it) => {
     }),
   );
 
+  // regression: Vibe on a free Mistral plan answers with GLM while the chat said Medium 3.5.
+  it.effect("moves a chat to the model its agent runs in place of the chosen one", () =>
+    Effect.gen(function* () {
+      const now = yield* DateTime.now;
+      const eventSink = yield* EventSink.EventSinkV2;
+      const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
+      const ingestor = yield* ProviderEventIngestor.ProviderEventIngestorV2;
+      const idAllocator = yield* IdAllocator.IdAllocatorV2;
+      const rootEvent = yield* threadCreatedEvent(now);
+      if (rootEvent.type !== "thread.created") throw new Error("Expected thread fixture");
+      const asked = { instanceId: modelSelection.instanceId, model: "mistral-medium-3.5" };
+      yield* eventSink.write({
+        events: [{ ...rootEvent, payload: { ...rootEvent.payload, modelSelection: asked } }],
+      });
+      const providerSessionId = yield* idAllocator.allocate.providerSession({
+        providerInstanceId: modelSelection.instanceId,
+        threadId: rootEvent.threadId,
+      });
+      const ingest = (from: string) =>
+        ingestor.ingestNormalized({
+          providerSessionId,
+          providerInstanceId: modelSelection.instanceId,
+          threadId: rootEvent.threadId,
+          event: {
+            type: "thread_model_selection.updated",
+            driver: CODEX_DRIVER,
+            threadId: rootEvent.threadId,
+            instanceId: modelSelection.instanceId,
+            changes: [],
+            model: { from, to: "zai-glm-5-3-flash-vibe-free" },
+          },
+        });
+      assert.deepEqual(
+        (yield* ingest("mistral-medium-3.5")).map((stored) => stored.event.type),
+        ["thread.model-selection-updated"],
+      );
+      assert.deepEqual((yield* projectionStore.getThread(rootEvent.threadId)).modelSelection, {
+        ...asked,
+        model: "zai-glm-5-3-flash-vibe-free",
+      });
+      // A model the owner picked since then stays.
+      assert.deepEqual(yield* ingest("mistral-medium-3.5"), []);
+    }),
+  );
+
   it.effect(
     "recovers a missing Claude child once and preserves saved metadata on later recovery",
     () =>

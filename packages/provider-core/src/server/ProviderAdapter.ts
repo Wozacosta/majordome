@@ -130,6 +130,8 @@ export const ProviderAdapterV2Event = Schema.Union([
     changes: Schema.Array(
       Schema.Struct({ id: Schema.String, from: Schema.String, to: Schema.String }),
     ),
+    /** The session runs another model than the one asked for, such as one the plan includes. */
+    model: Schema.optional(Schema.Struct({ from: Schema.String, to: Schema.String })),
   }),
   Schema.Struct({
     type: Schema.Literal("provider_turn.updated"),

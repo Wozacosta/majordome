@@ -104,4 +104,28 @@ describe("modelSwitchSince", () => {
       modelSwitchSince({ runs: [run("first", 1, "a")], turnItems: shown("first") }, selection("a")),
     ).toEqual({});
   });
+  // regression: the chat moved to the model Vibe ran in place of the chosen one; nothing switched.
+  it("shows no switch to the model the previous run already ran", () => {
+    const ran = {
+      ...run("first", 1, "mistral-medium-3.5"),
+      activeAttemptId: "attempt-first",
+    } as OrchestrationV2ThreadProjection["runs"][number];
+    const providerTurns = [
+      { runAttemptId: "attempt-first", ordinal: 1, model: "glm-free" },
+    ] as unknown as OrchestrationV2ThreadProjection["providerTurns"];
+    expect(
+      modelSwitchSince(
+        { runs: [ran], turnItems: shown("first"), providerTurns },
+        selection("glm-free"),
+      ),
+    ).toEqual({});
+    expect(
+      modelSwitchSince(
+        { runs: [ran], turnItems: shown("first"), providerTurns },
+        selection("mistral-large-4"),
+      ),
+    ).toEqual({
+      modelSwitch: { from: selection("mistral-medium-3.5"), to: selection("mistral-large-4") },
+    });
+  });
 });

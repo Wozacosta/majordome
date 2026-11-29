@@ -1,5 +1,6 @@
 import {
   isCompactionCommandMessage,
+  latestProviderTurnForAttempt,
   type ModelSelection,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2TurnItem,
@@ -35,7 +36,8 @@ export const anchorsModelSwitch = (run: ModelSwitchRun, shownMessageIds: Readonl
  * the handoff item already shows those.
  */
 export function modelSwitchSince(
-  projection: Pick<OrchestrationV2ThreadProjection, "runs" | "turnItems">,
+  projection: Pick<OrchestrationV2ThreadProjection, "runs" | "turnItems"> &
+    Partial<Pick<OrchestrationV2ThreadProjection, "providerTurns">>,
   to: ModelSelection,
   baseline?: ModelSelection,
 ): Pick<Extract<OrchestrationV2TurnItem, { type: "user_message" }>, "modelSwitch"> {
@@ -50,6 +52,16 @@ export function modelSwitchSince(
     if (!anchorsModelSwitch(run, shown)) continue;
     if (previous === undefined || runRanAfter(run, previous)) previous = run;
   }
-  const from = previous?.modelSelection ?? baseline;
+  const asked = previous?.modelSelection ?? baseline;
+  // A run its provider answered with `to.model`, such as the model a plan includes, did not switch.
+  const ran =
+    previous === undefined
+      ? undefined
+      : latestProviderTurnForAttempt(projection.providerTurns ?? [], previous.activeAttemptId)
+          ?.model;
+  const from =
+    asked !== undefined && ran === to.model && asked.instanceId === to.instanceId
+      ? { ...asked, model: ran }
+      : asked;
   return from === undefined || modelSelectionsEqual(from, to) ? {} : { modelSwitch: { from, to } };
 }

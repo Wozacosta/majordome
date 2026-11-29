@@ -793,6 +793,7 @@ describe("AcpRegistryAdapterV2", () => {
         ...(input.storedOptions === undefined ? {} : { options: input.storedOptions }),
       };
       const configurations: Array<AcpRegistryLiveConfiguration | undefined> = [];
+      const turnEvents: Array<ProviderAdapter.ProviderAdapterV2Event> = [];
       yield* Effect.gen(function* () {
         const runtime = yield* adapter.openSession({
           threadId,
@@ -832,6 +833,7 @@ describe("AcpRegistryAdapterV2", () => {
             Stream.takeUntil((event) => event.type === "turn.terminal"),
             Stream.runForEach((event) =>
               Effect.sync(() => {
+                turnEvents.push(event);
                 if (event.type === "turn.terminal") {
                   assert.equal(event.status, "completed", event.failure?.message);
                 }
@@ -864,7 +866,7 @@ describe("AcpRegistryAdapterV2", () => {
       );
       yield* Effect.all(agentExits, { discard: true });
       yield* makeAcpReplayCompletenessAssertion(fileSystem, statusPath, transcript);
-      return { configurations };
+      return { configurations, turnEvents };
     });
 
     it.effect("switches an agent that only advertises modes with session/set_mode", () =>
@@ -1206,25 +1208,40 @@ describe("AcpRegistryAdapterV2", () => {
         offered: [glmFree],
         runs: glmFree.value,
       },
-    ])("runs Vibe on $title", ({ offered, runs }) => {
+    ])("runs Vibe on $title, and says so", ({ offered, runs }) => {
       const vibeModel = (currentValue: string) => ({
         ...modelOption("model", currentValue),
         options: offered,
       });
-      return openWithStoredPicks({
-        agentId: "mistral-vibe",
-        setup: { configOptions: [vibeModel("mistral-large-4-0")] },
-        storedModel: "mistral-medium-3.5",
-        turnModels: ["mistral-medium-3.5"],
-        pickFrames: [
-          outbound("session/set_config_option", {
-            sessionId: "agent-session",
-            configId: "model",
-            value: runs,
-          }),
-          answer("session/set_config_option", { configOptions: [vibeModel(runs)] }),
-          ...prompt(),
-        ],
+      return Effect.gen(function* () {
+        const { turnEvents } = yield* openWithStoredPicks({
+          agentId: "mistral-vibe",
+          setup: { configOptions: [vibeModel("mistral-large-4-0")] },
+          storedModel: "mistral-medium-3.5",
+          turnModels: ["mistral-medium-3.5"],
+          pickFrames: [
+            outbound("session/set_config_option", {
+              sessionId: "agent-session",
+              configId: "model",
+              value: runs,
+            }),
+            answer("session/set_config_option", { configOptions: [vibeModel(runs)] }),
+            ...prompt(),
+          ],
+        });
+        // The chat then shows the model that answers, not the one Vibe could not run.
+        assert.deepInclude(
+          turnEvents.map((event) =>
+            event.type === "thread_model_selection.updated" ? event.model : undefined,
+          ),
+          { from: "mistral-medium-3.5", to: runs },
+        );
+        assert.include(
+          turnEvents.map((event) =>
+            event.type === "provider_turn.updated" ? event.providerTurn.model : undefined,
+          ),
+          runs,
+        );
       }).pipe(Effect.provide(layerTest));
     });
 

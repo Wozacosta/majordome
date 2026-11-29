@@ -498,18 +498,22 @@ export const layer: Layer.Layer<
               ];
             }
             case "thread_model_selection.updated": {
-              const { instanceId, changes } = input.event;
+              const { instanceId, changes, model: modelChange } = input.event;
               const thread = yield* projections.getThread(input.event.threadId).pipe(
                 Effect.catchTags({
                   ProjectionStoreThreadNotFoundError: () => Effect.succeed(null),
                 }),
               );
               const current = thread?.modelSelection;
-              if (thread === null || current?.instanceId !== instanceId || !current.options) {
+              if (thread === null || current?.instanceId !== instanceId) {
                 return [];
               }
-              let changed = false;
-              const options = current.options.map((option) => {
+              const model =
+                modelChange !== undefined && modelChange.from === current.model
+                  ? modelChange.to
+                  : current.model;
+              let changed = model !== current.model;
+              const options = current.options?.map((option) => {
                 const change = changes.find(
                   (candidate) => candidate.id === option.id && candidate.from === option.value,
                 );
@@ -523,7 +527,15 @@ export const layer: Layer.Layer<
                 yield* makeDomainEvent(input, {
                   type: "thread.model-selection-updated",
                   threadId: thread.id,
-                  payload: { ...thread, modelSelection: { ...current, options }, updatedAt: now },
+                  payload: {
+                    ...thread,
+                    modelSelection: {
+                      ...current,
+                      model,
+                      ...(options === undefined ? {} : { options }),
+                    },
+                    updatedAt: now,
+                  },
                   occurredAt: now,
                 }),
               ];

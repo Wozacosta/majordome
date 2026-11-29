@@ -1731,6 +1731,8 @@ interface ActiveAcpTurn {
   readonly appContextCommittedSequence: Map<string, number>;
   appContextSequence: number;
   consumedPromptMessageId?: string;
+  /** The offered model the session runs in place of the selected one. */
+  readonly offeredModel?: { readonly from: string; readonly to: string } | undefined;
   readonly user: ActiveTextStream;
   readonly assistant: ActiveTextStream;
   readonly reasoning: ActiveTextStream;
@@ -2426,6 +2428,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           yield* resetPublishedCatalogKey;
         });
         const activeSelection = yield* Ref.make<ModelSelection | null>(null);
+        const offeredModelInPlace = yield* Ref.make<{ from: string; to: string } | null>(null);
         const activeInteractionMode = yield* Ref.make<ProviderInteractionMode | null>(null);
         // Mode values configureSession left the agent in; a later difference is the agent's own change.
         const configuredModes = yield* Ref.make<ReadonlyMap<string, string>>(new Map());
@@ -8396,6 +8399,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           unsetOptionDefaults: NonNullable<ModelSelection["options"]> = [],
         ) {
           yield* Ref.set(activeSelection, null);
+          yield* Ref.set(offeredModelInPlace, null);
           yield* validateModelSelection(modelSelection);
           const requestedModel = flavor.resolveModelId?.(modelSelection) ?? modelSelection.model;
           // Invalid params is the agent refusing the value, and the runtime
@@ -8449,6 +8453,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                   offeredModel: model,
                 },
               );
+              yield* Ref.set(offeredModelInPlace, { from: modelSelection.model, to: model });
             }
             if (modelOption?.type === "select") {
               if (isCustomModel || offeredModels?.some((choice) => choice.value === model)) {
@@ -8779,6 +8784,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           status,
           startedAt: context.startedAt,
           completedAt,
+          ...(context.offeredModel === undefined ? {} : { model: context.offeredModel.to }),
           ...(status === "running" || status === "pending"
             ? {}
             : {
@@ -9943,6 +9949,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                   : undefined,
               appContextCommittedSequence: new Map(),
               appContextSequence: 0,
+              offeredModel: (yield* Ref.get(offeredModelInPlace)) ?? undefined,
               user: { current: null, nextSegment: 0, closedNamedSegments: new Map() },
               assistant: { current: null, nextSegment: 0, closedNamedSegments: new Map() },
               reasoning: { current: null, nextSegment: 0, closedNamedSegments: new Map() },
@@ -10009,6 +10016,17 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
               threadId: turnInput.threadId,
               providerTurn: runningTurn,
             });
+            // The chat then shows, and next asks for, the model that answers.
+            if (context.offeredModel !== undefined) {
+              yield* emitProviderEvent({
+                type: "thread_model_selection.updated",
+                driver,
+                threadId: turnInput.threadId,
+                instanceId: turnInput.modelSelection.instanceId,
+                changes: [],
+                model: context.offeredModel,
+              });
+            }
             const activeProviderThread: OrchestrationV2ProviderThread = {
               ...turnInput.providerThread,
               providerSessionId: input.providerSessionId,

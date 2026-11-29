@@ -187,6 +187,17 @@ export function defaultLevelModel(
   );
 }
 
+/**
+ * Whether the account offers this model, as far as is known: an account whose list is not read
+ * yet offers anything, and one that lists models offers those, which can shrink at sign-in.
+ */
+function offersModel(account: Pick<ModelLevelAccount, "models">, model: string): boolean {
+  const known = account.models.some(
+    (candidate) => candidate.isCustom || candidate.slug !== "default",
+  );
+  return !known || account.models.some((candidate) => candidate.slug === model);
+}
+
 /** The three models a chat on this AI account chooses between. */
 export function modelLevelsForProvider(
   provider: ModelLevelAccount,
@@ -195,7 +206,7 @@ export function modelLevelsForProvider(
 ): Record<ModelLevel, string | null> {
   const model = (level: ModelLevel) => {
     const chosen = settings[MODEL_LEVEL_SETTING[level]];
-    return chosen?.instanceId === provider.instanceId
+    return chosen?.instanceId === provider.instanceId && offersModel(provider, chosen.model)
       ? chosen.model
       : defaultLevelModel(provider, level, table);
   };
@@ -220,8 +231,13 @@ export function resolveModelLevels(input: {
   const home = readyInstance(input.settings.defaultModelSelection) ?? ready[0];
   const resolve = (level: ModelLevel): ModelSelection | null => {
     const chosen = input.settings[MODEL_LEVEL_SETTING[level]];
+    const chosenAccount = readyInstance(chosen);
     // With no account ready there is nothing better to offer, and at startup none is ready yet.
-    if (chosen !== null && (readyInstance(chosen) !== undefined || home === undefined)) {
+    if (
+      chosen !== null &&
+      ((chosenAccount !== undefined && offersModel(chosenAccount, chosen.model)) ||
+        home === undefined)
+    ) {
       return chosen;
     }
     const model = home === undefined ? null : defaultLevelModel(home, level, input.table);

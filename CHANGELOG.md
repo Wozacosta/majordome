@@ -22,6 +22,10 @@ The section for a version is also the text of its release on GitHub.
   signed-out AI and failed with "The AI ran into a problem". It now goes to the AI new chats use,
   at the same level (Quick, Everyday or Powerful), and the chat stays there. If no other AI is
   signed in, the chat says which AI isn't signed in and how to fix it.
+- **A Mistral chat shows the model that answers.** On a free Mistral plan, a chat started on
+  Mistral Medium could keep saying so while GLM 5.3 Flash, the model the plan includes, answered.
+  From its first answer the chat now says what answers it, and Everyday on Mistral means a model
+  your plan has.
 - **A used code says so on the phone.** On Add a computer, a code that was already used or ran out
   now says "This code was already used, or it expired", not that your computer no longer
   recognises the phone.
@@ -30,6 +34,8 @@ The section for a version is also the text of its release on GitHub.
 
 - Sign out of Mistral in AI accounts, then press Sign in on its card.
 - Sign out of the AI a chat uses, then send a message in that chat: another AI answers.
+- On a free Mistral plan, send a message in a Mistral chat, then open its model menu: it shows
+  the model that answered.
 - On the phone, scan a code you already used, then press Connect.
 
 **Try this**
