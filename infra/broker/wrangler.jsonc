@@ -63,6 +63,12 @@
     "APPLE_BUNDLE_ID": "io.github.wozacosta.majordome.ios",
     "APPLE_PRODUCT_ID": "io.github.wozacosta.majordome.server.monthly",
     "APPLE_ALLOW_SANDBOX": "0",
+    // The Android app sells from Google Play once the GOOGLE_PLAY_SERVICE_ACCOUNT secret is set.
+    "GOOGLE_PLAY_PACKAGE": "io.github.wozacosta.majordome",
+    "GOOGLE_PLAY_PRODUCT_ID": "io.github.wozacosta.majordome.server.monthly",
+    "GOOGLE_PLAY_ALLOW_TEST": "0",
+    // PLACEHOLDER: the service account the Pub/Sub push subscription signs its notices as.
+    "GOOGLE_PLAY_PUSH_ACCOUNT": "REPLACE_WITH_PUSH_SERVICE_ACCOUNT_EMAIL",
     // Notifications for the phone apps (README, "Phone notifications"). iPhones get them once
     // the APNS_KEY secret is set, Android phones once FCM_SERVICE_ACCOUNT is.
     // PLACEHOLDER: the push key's id, from Certificates, Identifiers & Profiles > Keys.
@@ -74,7 +80,8 @@
   },
   // CLOUDFLARE_API_TOKEN is a secret: `wrangler secret put CLOUDFLARE_API_TOKEN`.
   // FLY_API_TOKEN is a secret too, from `fly tokens create org` for the organization above.
-  // STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and APPLE_IAP_KEY are secrets (README, "Paid servers").
+  // STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, APPLE_IAP_KEY and GOOGLE_PLAY_SERVICE_ACCOUNT are
+  // secrets (README, "Paid servers").
   // APNS_KEY and FCM_SERVICE_ACCOUNT are secrets (README, "Phone notifications").
   "observability": { "enabled": true },
 }

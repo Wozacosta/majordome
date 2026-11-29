@@ -597,11 +597,13 @@
         $("manage-note").textContent =
           status.source === "apple" && live
             ? "You pay through Apple. To change or cancel, open Settings on your iPhone, then your name, then Subscriptions."
-            : !live
-              ? "To keep your notes, switch the server on, open it, and use Settings > Back up my brain."
-              : status.withdrawUntil
-                ? `You can change your mind until ${day(status.withdrawUntil)} and get back anything you paid.`
-                : "";
+            : status.source === "google" && live
+              ? "You pay through Google Play. To change or cancel, open the Play Store app, then your profile, then Payments & subscriptions."
+              : !live
+                ? "To keep your notes, switch the server on, open it, and use Settings > Back up my brain."
+                : status.withdrawUntil
+                  ? `You can change your mind until ${day(status.withdrawUntil)} and get back anything you paid.`
+                  : "";
       }
 
       let shown;

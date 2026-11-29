@@ -1,6 +1,8 @@
 import { type AccountKey, accountEmail, makeAccountVerifier } from "./account.ts";
 import { adminAccounts, makeInviteAdmin } from "./admin.ts";
 import { makeAppleClient, noticeTransaction } from "./apple.ts";
+import { makeGooglePlayClient, makePushVerifier, noticeToken } from "./google.ts";
+import { readServiceAccount } from "./googleAuth.ts";
 import { type Billing, makeBilling } from "./billing.ts";
 import {
   type AddressRequest,
@@ -23,14 +25,7 @@ import {
   serverProgress,
   updateServers,
 } from "./hosting.ts";
-import {
-  makeApnsClient,
-  makeFcmClient,
-  makePush,
-  type Push,
-  type PushProvider,
-  readServiceAccount,
-} from "./push.ts";
+import { makeApnsClient, makeFcmClient, makePush, type Push, type PushProvider } from "./push.ts";
 import { START_PAGE } from "./startPage.ts";
 import {
   makeD1AccountStore,
@@ -86,6 +81,13 @@ interface Env {
   readonly APPLE_BUNDLE_ID?: string;
   readonly APPLE_PRODUCT_ID?: string;
   readonly APPLE_ALLOW_SANDBOX?: string;
+  /** Paying in the Android app from Google Play is offered only when this secret is set. */
+  readonly GOOGLE_PLAY_SERVICE_ACCOUNT?: string;
+  readonly GOOGLE_PLAY_PACKAGE?: string;
+  readonly GOOGLE_PLAY_PRODUCT_ID?: string;
+  readonly GOOGLE_PLAY_ALLOW_TEST?: string;
+  /** The service account Pub/Sub signs Google Play's notices as. Unset: every notice is refused. */
+  readonly GOOGLE_PLAY_PUSH_ACCOUNT?: string;
   /** Notifications reach iPhones only when this secret, the text of the push key's `.p8`, is set. */
   readonly APNS_KEY?: string;
   readonly APNS_KEY_ID?: string;
@@ -232,7 +234,19 @@ const imageFor = (env: Env) => async () => {
   return image;
 };
 
-/** Paid servers, by either way of paying; null while the account service is not named. */
+// Kept for the isolate's life, so Google's signing keys are fetched once an hour, not per notice.
+let pushVerifier: {
+  readonly email: string;
+  readonly verify: ReturnType<typeof makePushVerifier>;
+} | null = null;
+const pushVerifierFor = (email: string) => {
+  if (pushVerifier?.email !== email) {
+    pushVerifier = { email, verify: makePushVerifier({ email, now: () => Date.now() }) };
+  }
+  return pushVerifier.verify;
+};
+
+/** Paid servers, by any way of paying; null while the account service is not named. */
 function billingFor(env: Env, host: HostClient): Billing | null {
   const pageOrigin = env.ACCOUNT_PAGE_ORIGIN;
   if (env.ACCOUNT_ISSUER === undefined || pageOrigin === undefined) return null;
@@ -262,12 +276,24 @@ function billingFor(env: Env, host: HostClient): Billing | null {
           allowSandbox: env.APPLE_ALLOW_SANDBOX === "1",
           now: () => Date.now(),
         });
-  if (stripe === null && apple === null) return null;
+  const playAccount = readServiceAccount(env.GOOGLE_PLAY_SERVICE_ACCOUNT);
+  const google =
+    playAccount === null || env.GOOGLE_PLAY_PACKAGE === undefined || !env.GOOGLE_PLAY_PRODUCT_ID
+      ? null
+      : makeGooglePlayClient({
+          serviceAccount: playAccount,
+          packageName: env.GOOGLE_PLAY_PACKAGE,
+          productId: env.GOOGLE_PLAY_PRODUCT_ID,
+          allowTest: env.GOOGLE_PLAY_ALLOW_TEST === "1",
+          now: () => Date.now(),
+        });
+  if (stripe === null && apple === null && google === null) return null;
   return makeBilling({
     accounts: makeD1AccountStore(env.DB),
     host,
     stripe,
     apple,
+    google,
     stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET ?? null,
     image: imageFor(env),
     otherServers: makeD1InviteStore(env.DB).live,
@@ -674,6 +700,33 @@ async function handleBilling(
     if (accountId !== undefined) later(billing.settle(accountId));
     return new Response(null, { status: 204 });
   }
+  if (route.startsWith("google") && !billing.takesGoogle) return null;
+  if (route === "google/notice") {
+    const url = new URL(request.url);
+    const sender =
+      env.GOOGLE_PLAY_PUSH_ACCOUNT === undefined || env.GOOGLE_PLAY_PACKAGE === undefined
+        ? null
+        : pushVerifierFor(env.GOOGLE_PLAY_PUSH_ACCOUNT);
+    if (
+      sender === null ||
+      !(await sender(request.headers.get("authorization"), `${url.origin}${url.pathname}`))
+    ) {
+      throw new BrokerError("invalid_proof", "That notice is not from Google Play.");
+    }
+    let purchaseToken: string | null = null;
+    try {
+      purchaseToken = noticeToken(
+        JSON.parse(await readNotice(request)),
+        env.GOOGLE_PLAY_PACKAGE ?? "",
+      );
+    } catch {
+      // Not a notice: answered as one that names nothing, so Pub/Sub does not send it again.
+    }
+    const accountId =
+      purchaseToken === null ? undefined : await billing.googleNotice(purchaseToken);
+    if (accountId !== undefined) later(billing.settle(accountId));
+    return new Response(null, { status: 204 });
+  }
   const fields = await readFields(request);
   const accountId = await accountOf(env, fields);
   switch (route) {
@@ -693,6 +746,9 @@ async function handleBilling(
       return Response.json(await billing.portal(accountId));
     case "apple":
       await billing.applePurchase({ accountId, transactionId: fields.transactionId ?? "" });
+      return new Response(null, { status: 204 });
+    case "google":
+      await billing.googlePurchase({ accountId, purchaseToken: fields.purchaseToken ?? "" });
       return new Response(null, { status: 204 });
     case "withdraw":
       await billing.withdraw(accountId);

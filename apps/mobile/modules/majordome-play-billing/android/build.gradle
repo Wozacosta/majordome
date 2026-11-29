@@ -1,0 +1,22 @@
+apply plugin: 'com.android.library'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+group = 'me.majord.playbilling'
+version = '0.0.0'
+
+android {
+  namespace 'expo.modules.majordomeplaybilling'
+  compileSdk rootProject.ext.compileSdkVersion
+
+  defaultConfig {
+    minSdkVersion rootProject.ext.minSdkVersion
+    targetSdkVersion rootProject.ext.targetSdkVersion
+  }
+}
+
+dependencies {
+  implementation project(':expo-modules-core')
+  // Google's own client for Play Billing. Play refuses new builds on a library more than two
+  // major versions old, so keep it current.
+  implementation 'com.android.billingclient:billing:9.1.0'
+}

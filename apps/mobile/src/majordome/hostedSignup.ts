@@ -33,6 +33,7 @@ import {
   accountConnectErrorForOwner,
   connectErrorForOwner,
   MAJORDOME_SERVER,
+  serverWording,
 } from "./connectWording";
 import { isMajordome } from "./env";
 import { endedComputerIds, failedComputers, serverBack } from "./serverEnded.logic";
@@ -58,7 +59,7 @@ import {
   awaitingApprovalNote,
   buyDecision,
   checkoutFailedNote,
-  confirmApplePurchase,
+  confirmStorePurchase,
   isFirstPurchase,
   nothingToRestoreNote,
   notPaidNote,
@@ -73,6 +74,7 @@ import {
   serverProductId,
   signedOutNote,
   storeFailedNote,
+  type Store,
   type StorePurchase,
   webPayingOffered,
   webServerOffer,
@@ -81,15 +83,22 @@ import {
 // Spelled out in full: Expo only inlines `process.env.EXPO_PUBLIC_*` written this way.
 export const BROKER_URL = brokerUrl(process.env.EXPO_PUBLIC_MAJORDOME_BROKER_URL);
 const PRODUCT_ID = serverProductId(process.env.EXPO_PUBLIC_MAJORDOME_SERVER_PRODUCT_ID);
-/** Servers are sold through Apple only, to a Majordome account. */
-const SOLD_HERE =
-  isMajordome && Platform.OS === "ios" && majordomeStore !== null && hasAccountPublicConfig();
 /**
  * The Google Play build, told apart by the update channel written into it, which no update can
- * change. Play lets it sell a server only through Play Billing, which it does not have yet, and
- * forbids pointing to another way to pay: it sells nothing, and an account's server still connects.
+ * change. Play lets it sell a server only through Play Billing and forbids pointing to another
+ * way to pay.
  */
 const PLAY_BUILD = Platform.OS === "android" && Updates.channel === "play";
+/** Who takes the payment for a server bought in the app: Apple, or Google Play in its build. */
+const STORE: Store = PLAY_BUILD ? "google" : "apple";
+/** What the purchase screens say, in the words of the store that takes the payment. */
+export const SERVER_WORDS = serverWording(STORE);
+/** Servers are sold in the app through Apple and Google Play only, to a Majordome account. */
+const SOLD_HERE =
+  isMajordome &&
+  (Platform.OS === "ios" || PLAY_BUILD) &&
+  majordomeStore !== null &&
+  hasAccountPublicConfig();
 /**
  * The Android app installed from GitHub pays for the server on Majordome's own page, opened from
  * the app: Google's billing only runs in an app installed from its store.
@@ -288,7 +297,7 @@ function settle(purchase: StorePurchase): Promise<void> {
     if (token === null) return state().step === "paying" ? stop(signedOutNote) : undefined;
     const asked = state().step === "paying";
     if (asked) dispatch({ type: "pay", doing: "confirming" });
-    const refusal = await confirmApplePurchase(fetch, BROKER_URL, token, transactionId);
+    const refusal = await confirmStorePurchase(fetch, BROKER_URL, token, transactionId, STORE);
     if (refusal !== null) return asked ? stop(refusal) : undefined;
     await majordomeStore?.finish(transactionId).catch(() => undefined);
     if (asked || isFirstPurchase(purchase)) await makeAndConnect(token, asked);
@@ -308,25 +317,15 @@ async function settleUnfinished(): Promise<void> {
  */
 export function installServerPurchases(): () => void {
   if (SOLD_ON_WEB) return installWebOffer();
-  if (PLAY_BUILD && isMajordome && hasAccountPublicConfig()) return watchAccount(readAccountStatus);
   const store = majordomeStore;
   if (!SOLD_HERE || store === null) return () => undefined;
-  let signedInAs: string | null = null;
-  const stopWatchingAccount = account()?.addListener(({ session }) => {
-    const id = session?.id ?? null;
-    if (id === signedInAs) return;
-    signedInAs = id;
-    if (id === null) return forgetAccountStatus();
-    void settleUnfinished();
-    void readAccountStatus();
-  });
-  const stopWatchingStatus = watchAccountStatus();
+  const stopWatching = watchAccount(() => Promise.all([settleUnfinished(), readAccountStatus()]));
   const listening = store.addListener("purchase", (purchase) => void settle(purchase));
   void settleUnfinished();
   void (async () => {
     try {
       const [offered, product] = await Promise.all([
-        payingOffered(fetch, BROKER_URL),
+        payingOffered(fetch, BROKER_URL, STORE),
         store.product(PRODUCT_ID),
       ]);
       if (!offered || product === null) return;
@@ -336,8 +335,7 @@ export function installServerPurchases(): () => void {
     }
   })();
   return () => {
-    stopWatchingAccount?.();
-    stopWatchingStatus();
+    stopWatching();
     listening.remove();
   };
 }
@@ -359,8 +357,7 @@ async function readAccountStatus(): Promise<BillingStatusResult | null> {
   const { live, hasServer, endedServer } = read.status;
   const back = serverBack(appAtomRegistry.get(endedServerAtom), read.status);
   appAtomRegistry.set(accountHasServerAtom, live || (hasServer && endedServer === null));
-  // An ended server is offered again for money, which the Play build cannot ask for.
-  appAtomRegistry.set(endedServerAtom, PLAY_BUILD ? null : endedServer);
+  appAtomRegistry.set(endedServerAtom, endedServer);
   if (back !== null) void reconnectTo(back);
   return read;
 }
@@ -473,7 +470,8 @@ async function buyOnWeb(token: string): Promise<void> {
 
 /**
  * Sells the signed-in account a server, unless it has one or none can be made: through Apple's
- * sheet on the iPhone, on Majordome's own page on Android.
+ * sheet on the iPhone and Google Play's in its build, on Majordome's own page in the Android app
+ * from GitHub.
  */
 export async function buyServer(): Promise<void> {
   // Only the first of two presses gets past here: the state changes before anything is awaited.
@@ -484,7 +482,7 @@ export async function buyServer(): Promise<void> {
   const decision = buyDecision(await readBillingStatus(fetch, BROKER_URL, token));
   if (!decision.buy) return stop(decision.note);
   if (SOLD_ON_WEB) return buyOnWeb(token);
-  // An Apple account pays for one server at most. Apple's sheet would only say "already
+  // A store account pays for one server at most. The store's sheet would only say "already
   // subscribed" and hand the same purchase back, so the service is asked whose it is instead.
   const owned = (await majordomeStore?.owned(false).catch(() => [])) ?? [];
   let bought = owned.find((candidate) => paidTransaction(candidate, PRODUCT_ID) !== null);
@@ -504,7 +502,7 @@ export async function buyServer(): Promise<void> {
   if (state().step === "paying") stop(storeFailedNote);
 }
 
-/** Finds a server subscription this Apple account already pays for and connects to its server. */
+/** Finds a server subscription this store account already pays for and connects to its server. */
 export async function restoreServer(): Promise<void> {
   if (state().step !== "idle") return;
   dispatch({ type: "pay", doing: "restoring" });
@@ -515,11 +513,11 @@ export async function restoreServer(): Promise<void> {
     return stop(purchaseFailure(cause));
   }
   const purchase = owned.find((candidate) => paidTransaction(candidate, PRODUCT_ID) !== null);
-  if (purchase === undefined) return stop(nothingToRestoreNote);
+  if (purchase === undefined) return stop(nothingToRestoreNote(STORE));
   await settle(purchase);
 }
 
-/** Where the subscription is cancelled: Apple's own sheet, or majord.me for one paid on the web. */
+/** Where the subscription is cancelled: the store's own page, or majord.me for one paid on the web. */
 export function manageSubscription(): void {
   if (SOLD_ON_WEB) {
     void tryOpenExternalUrl("https://majord.me/server");

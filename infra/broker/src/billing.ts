@@ -8,7 +8,7 @@ import { verifyStripeSignature } from "./stripe.ts";
  * is believed, so notices can arrive twice, late or out of order.
  */
 
-export type Source = "web" | "apple";
+export type Source = "web" | "apple" | "google";
 export type PaidState = "none" | "active" | "past_due" | "ended";
 
 export interface AccountRow {
@@ -37,14 +37,19 @@ export interface SubscriptionFacts {
   readonly source: Source;
   /** The account a web subscription was bought for. */
   readonly accountId?: string | undefined;
-  /** The token an Apple purchase carried. */
+  /** The token an Apple or Google Play purchase carried. */
   readonly appToken?: string | undefined;
   readonly customerId: string | null;
   readonly subscriptionId: string;
   readonly state: PaidState;
   readonly periodEnd: number | null;
   readonly cancels: boolean;
+  /** The subscription this one took over from, so the two are one line of payments. */
+  readonly replaces?: string | undefined;
 }
+
+/** A Google Play subscription, with whether its purchase has been acknowledged. */
+export type GoogleFacts = SubscriptionFacts & { readonly acknowledged: boolean };
 
 export interface AccountStore {
   readonly get: (accountId: string) => Promise<AccountRow | null>;
@@ -128,6 +133,17 @@ export interface AppleClient {
   readonly subscription: (transactionId: string) => Promise<SubscriptionFacts | null>;
 }
 
+/** Google Play, asked about a purchase by its token, which is also the subscription's id. */
+export interface GoogleClient {
+  readonly subscription: (purchaseToken: string) => Promise<GoogleFacts | null>;
+  /** Without it within three days, Google refunds the purchase and ends it. */
+  readonly acknowledge: (purchaseToken: string) => Promise<void>;
+  /** Stops the payments for good: it runs to the end of what was paid. */
+  readonly cancel: (purchaseToken: string) => Promise<void>;
+  /** Gives back the latest payment and ends the subscription now. */
+  readonly refund: (purchaseToken: string) => Promise<void>;
+}
+
 export interface PaidStatus {
   readonly state: PaidState;
   readonly source: Source | null;
@@ -135,7 +151,7 @@ export interface PaidStatus {
   readonly cancels: boolean;
   /** Until when the account can withdraw and be refunded in full; null when it cannot. */
   readonly withdrawUntil: number | null;
-  /** Given to Apple with a purchase made in the phone app. */
+  /** Given to Apple or Google Play with a purchase made in the phone app. */
   readonly appToken: string;
   /** False while a subscription is live, or while no new server can be made. */
   readonly canBuy: boolean;
@@ -179,6 +195,7 @@ export function makeBilling(deps: {
   /** Null while that way of paying is not set up. */
   readonly stripe: StripeClient | null;
   readonly apple: AppleClient | null;
+  readonly google: GoogleClient | null;
   readonly stripeWebhookSecret: string | null;
   readonly image: () => Promise<string>;
   /** Servers made from invites: they count toward the cap too. */
@@ -211,7 +228,7 @@ export function makeBilling(deps: {
    * subscription has none here, or subscribing again would be free for ever.
    */
   const withdrawUntil = async (row: AccountRow) => {
-    if (row.source !== "web" || row.subscriptionId === null || !isLive(row.state)) return null;
+    if (row.source === "apple" || row.subscriptionId === null || !isLive(row.state)) return null;
     const first = await accounts.firstPurchase(row.accountId);
     if (first === null || first.subscriptionId !== row.subscriptionId) return null;
     const until = first.at + WITHDRAW_MS;
@@ -323,7 +340,9 @@ export function makeBilling(deps: {
           ? await accounts.byToken(facts.appToken)
           : null;
     if (row === null) return null;
-    const same = row.subscriptionId === facts.subscriptionId;
+    const same =
+      row.subscriptionId === facts.subscriptionId ||
+      (facts.replaces !== undefined && row.subscriptionId === facts.replaces);
     if (!same && isLive(row.state)) return isLive(facts.state) ? "duplicate" : null;
     // An old subscription ending says nothing about the account once it has had a newer one.
     if (!same && !isLive(facts.state)) return null;
@@ -368,24 +387,60 @@ export function makeBilling(deps: {
     return recorded === "duplicate" ? null : recorded;
   };
 
+  const google = () => {
+    if (deps.google === null) throw new BrokerError("invalid_request", "Nothing is served here.");
+    return deps.google;
+  };
+
+  const acknowledge = async (facts: GoogleFacts) => {
+    if (!facts.acknowledged && isLive(facts.state)) {
+      await google().acknowledge(facts.subscriptionId);
+    }
+  };
+
+  /**
+   * Asks Google Play how that purchase stands and writes it down, then acknowledges a purchase an
+   * account was found for. One nobody claims is left for Google to refund.
+   */
+  const refreshGoogle = async (purchaseToken: string) => {
+    const facts = await deps.google?.subscription(purchaseToken);
+    if (facts === null || facts === undefined) return null;
+    const recorded = await record(facts, "phone");
+    if (recorded === null || recorded === "duplicate") return null;
+    await acknowledge(facts);
+    return recorded;
+  };
+
   const refresh = (row: AccountRow) =>
     row.subscriptionId === null
       ? null
       : row.source === "apple"
         ? refreshApple(row.subscriptionId)
-        : refreshWeb(row.subscriptionId);
+        : row.source === "google"
+          ? refreshGoogle(row.subscriptionId)
+          : refreshWeb(row.subscriptionId);
 
-  /** Ends a web subscription now: a dispute, a full refund, or the account being deleted. */
+  /**
+   * Ends a subscription the service can end: a web one now (a dispute, a full refund, or the
+   * account being deleted), a Google Play one at the end of what was paid.
+   */
   const endNow = async (row: AccountRow) => {
-    if (row.source !== "web" || row.subscriptionId === null || !isLive(row.state)) return;
-    await stripe().cancel(row.subscriptionId);
-    await refreshWeb(row.subscriptionId);
+    if (row.subscriptionId === null || !isLive(row.state)) return;
+    if (row.source === "web") {
+      await stripe().cancel(row.subscriptionId);
+      await refreshWeb(row.subscriptionId);
+    } else if (row.source === "google") {
+      await google().cancel(row.subscriptionId);
+      await refreshGoogle(row.subscriptionId);
+    }
   };
 
   return {
     settle,
-    /** Whether purchases made in the phone app are taken. */
+    /** Whether purchases made in the iPhone app are taken. */
     takesApple: deps.apple !== null,
+    /** Whether purchases made in the Android app from Google Play are taken. */
+    takesGoogle: deps.google !== null,
 
     status: async (accountId: string): Promise<PaidStatus> => {
       const row = await rowFor(accountId);
@@ -493,6 +548,37 @@ export function makeBilling(deps: {
       }
     },
 
+    /** A purchase made in the Android app. Google Play is asked; the phone is not believed. */
+    googlePurchase: async (input: {
+      readonly accountId: string;
+      readonly purchaseToken: string;
+    }) => {
+      const row = await rowFor(input.accountId);
+      const facts = await deps.google?.subscription(input.purchaseToken);
+      const refused = () =>
+        new BrokerError("not_paid", "Google Play does not list that purchase for this account.");
+      if (facts === null || facts === undefined || facts.appToken === undefined) throw refused();
+      if (facts.appToken !== row.appToken) {
+        // As with Apple: a purchase made for an account since deleted goes to whoever shows it.
+        if (isLive(row.state) || (await accounts.byToken(facts.appToken)) !== null) {
+          throw refused();
+        }
+        await accounts.patch(input.accountId, { appToken: facts.appToken });
+      }
+      const recorded = await record(facts, "phone");
+      // Left unacknowledged, Google gives the money back by itself after three days.
+      if (recorded === "duplicate") {
+        throw new BrokerError(
+          "already_subscribed",
+          "This account already pays for its server another way.",
+        );
+      }
+      if (recorded !== null) await acknowledge(facts);
+    },
+
+    /** Google Play's notice about a purchase. Only the token it names is used. */
+    googleNotice: async (purchaseToken: string) => (await refreshGoogle(purchaseToken))?.accountId,
+
     /** Apple's notice about a subscription. Only the transaction it names is used. */
     appleNotice: async (transactionId: string) => (await refreshApple(transactionId))?.accountId,
 
@@ -565,6 +651,12 @@ export function makeBilling(deps: {
           "The 14 days to change your mind are over. You can still cancel.",
         );
       }
+      if (row.source === "google") {
+        await google().refund(row.subscriptionId);
+        await refreshGoogle(row.subscriptionId);
+        await settle(accountId);
+        return;
+      }
       // The refund first: if ending fails after it, Stripe's notice of the refund ends it.
       if (row.customerId !== null) {
         await stripe().refundSince({
@@ -591,14 +683,15 @@ export function makeBilling(deps: {
     },
 
     /**
-     * The account is being deleted: a web subscription ends now and the server goes with its
-     * notes. An Apple subscription can only be cancelled by its owner, on their iPhone.
+     * The account is being deleted: a web subscription ends now, a Google Play one is never
+     * charged again, and the server goes with its notes. An Apple subscription can only be
+     * cancelled by its owner, on their iPhone.
      */
     deleteAccount: async (accountId: string) => {
       const row = await accounts.get(accountId);
       if (row === null) return;
       await endNow(row);
-      // A new token, so a later notice from Apple about the old purchase finds no account.
+      // A new token, so a later notice from Apple or Google about the old purchase finds no account.
       await accounts.patch(accountId, {
         state: "ended",
         deleteAt: deps.now(),

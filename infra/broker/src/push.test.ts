@@ -7,8 +7,8 @@ import {
   type PushMessage,
   type PushProvider,
   PushProviderError,
-  readServiceAccount,
 } from "./push.ts";
+import { readServiceAccount } from "./googleAuth.ts";
 import { PROOF_AUDIENCE } from "./proof.ts";
 import { makeIdentity, START, type TestIdentity } from "./testing.ts";
 

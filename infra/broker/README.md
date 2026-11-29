@@ -176,14 +176,15 @@ To start the chats over too, restore a daily volume copy as in "Hosted servers".
 
 ## Paid servers
 
-The same Worker sells a server to a signed-in account, on the website through Stripe and in the
-iPhone app through Apple. Either way of paying fills one row per account in `hosted_accounts`:
+The same Worker sells a server to a signed-in account: on the website through Stripe, in the
+iPhone app through Apple, and in the Android app from the Play Store through Google Play. Each
+way of paying fills one row per account in `hosted_accounts`:
 where it was bought, the provider's ids, how the subscription stands, and the one server made for
 it. A provider's notice is never believed for what it says: it names a subscription, and the
 Worker asks the provider how that subscription stands now. Notices can so arrive twice, late or
 out of order, and a forged one changes nothing.
 
-Every route takes `{ "accountToken": "..." }`, the signed-in account's token, except the two
+Every route takes `{ "accountToken": "..." }`, the signed-in account's token, except the three
 notices:
 
 - `POST /v1/billing/status`: how the account stands, its server, and what the website sells it.
@@ -195,13 +196,19 @@ notices:
 - `POST /v1/billing/apple` with `transactionId`: a purchase made in the iPhone app. Apple is
   asked about it; it must carry the token `status` gave this account. Answers 404 until
   Apple is set up, which is how the app knows not to sell.
-- `POST /v1/billing/withdraw`: in the 14 days after the account's first web subscription, gives
-  back every payment since, ends the subscription now and stops the server. Refused after that,
-  for a later subscription, and for one bought from Apple.
+- `POST /v1/billing/google` with `purchaseToken`: a purchase made in the Android app from Google
+  Play. Google is asked about it; it must carry the token `status` gave this account. The Worker
+  acknowledges it, which Google needs within three days or it refunds the purchase. Answers 404
+  until Google Play is set up, which is how the app knows not to sell.
+- `POST /v1/billing/withdraw`: in the 14 days after the account's first subscription, gives back
+  every payment since, ends the subscription now and stops the server. Refused after that, for a
+  later subscription, and for one bought from Apple, which only Apple refunds.
 - `POST /v1/billing/wake`: switches a stopped server on for a day, three times at most, so its
   owner can get their notes out (**Settings > Back up my brain** on the server).
-- `POST /v1/billing/delete-account`: ends a Stripe subscription now and deletes the server.
-- `POST /v1/billing/stripe` and `POST /v1/billing/apple/notice`: the providers' notices.
+- `POST /v1/billing/delete-account`: ends a Stripe subscription now, stops a Google Play one from
+  renewing, and deletes the server.
+- `POST /v1/billing/stripe`, `POST /v1/billing/apple/notice` and
+  `POST /v1/billing/google/notice`: the providers' notices.
 
 What happens to a server:
 
@@ -212,7 +219,7 @@ What happens to a server:
 | Cancelled                                          | Runs to the end of the paid period, then stops |
 | The provider gave up on the payment, or it expired | Stopped                                        |
 | Disputed or refunded in full (Stripe)              | Subscription ended at once, server stopped     |
-| Refunded or revoked (Apple)                        | Stopped when Apple says so                     |
+| Refunded or revoked (Apple, Google Play)           | Stopped when the store says so                 |
 | Paid again before the server is deleted            | The same server is switched back on            |
 | Stopped for `RETENTION_DAYS` (30)                  | Fly app, volume and address deleted            |
 
@@ -231,7 +238,7 @@ the server is deleted. The hourly cron finishes whatever a notice started and co
 and asks the provider again about a subscription whose paid period ran out two days ago with no
 notice. How long a failed payment is retried is the provider's setting, not the Worker's.
 
-`purchases` has one row per subscription bought: `source` (`web` or `apple`) and `started_on`
+`purchases` has one row per subscription bought: `source` (`web`, `apple` or `google`) and `started_on`
 (`phone` or `computer`):
 
 ```sh
@@ -299,6 +306,69 @@ Review buy that way, for free, and each gets a real server. Leave it at `"0"` ot
 
 Deleting an account cannot end an Apple subscription: only its owner can, on their iPhone. The
 server is deleted and later notices about that purchase are ignored.
+
+### Google Play, once
+
+Paying in the Android app from the Play Store is offered once the secret
+`GOOGLE_PLAY_SERVICE_ACCOUNT` and the vars beside it are set. The app sells it only in the Play
+build (`vp run mobile:aab`); the APK from GitHub keeps paying on the website. Play Console lets
+you create a subscription only once a build that includes Play Billing (any Play build from
+this change on) is uploaded to some track, so upload one first.
+
+In Google Cloud, in the project linked to Play Console (the Firebase project works):
+
+1. APIs & Services: enable the **Google Play Android Developer API**.
+2. IAM > Service accounts: create `play-billing`, with no role. Keys > Add key > JSON: that file
+   is the secret `GOOGLE_PLAY_SERVICE_ACCOUNT`.
+3. Create a second service account, `play-notices`, with no role and no key. Pub/Sub signs the
+   notices it pushes as this one; its address is the var `GOOGLE_PLAY_PUSH_ACCOUNT`.
+4. Pub/Sub > Topics: create `play-notices`. In its permissions, give
+   `google-play-developer-notifications@system.gserviceaccount.com` the role **Pub/Sub
+   Publisher**.
+5. On that topic, a subscription `play-notices-push`: delivery type **Push**, endpoint
+   `https://broker.majord.link/v1/billing/google/notice`, **Enable authentication** with the
+   `play-notices` service account, audience the same endpoint address. Retry with exponential
+   backoff.
+
+In Play Console, for the app `io.github.wozacosta.majordome`:
+
+1. Users and permissions: invite the `play-billing` address. Under App permissions, add the app
+   with **View financial data, orders and cancellation survey responses** and **Manage orders
+   and subscriptions**. Google can take up to a day to let a new service account in: until
+   then it answers 401 and the Worker logs it.
+2. Monetize with Play > Products > Subscriptions: a subscription with the product id
+   `io.github.wozacosta.majordome.server.monthly` (the same as Apple's, the app asks both for
+   it), named "Majordome server".
+   - One base plan, id `monthly`: auto-renewing, every month, 14.00 EUR with the other countries'
+     prices converted from it. Grace period 14 days; account hold as short as Play allows (a
+     server is stopped on hold and deleted after `RETENTION_DAYS`). Resubscribe allowed.
+     Activate it.
+   - One offer on it, id `free-week`: eligibility **New customer acquisition**, never had this
+     subscription; one phase, **Free trial**, 1 week, the same as `TRIAL_DAYS` and Apple's offer.
+     Activate it.
+3. Monetization setup > Real-time developer notifications: topic name
+   `projects/<project id>/topics/play-notices`, notifications for subscriptions and voided
+   purchases. **Send test notification**: the Worker answers it and does nothing.
+4. Setup > License testing: the Google accounts that buy for free, the owner's and the
+   reviewers'. Their monthly subscription renews every five minutes and ends after six renewals.
+
+```sh
+pnpm dlx wrangler secret put GOOGLE_PLAY_SERVICE_ACCOUNT --config wrangler.deploy.jsonc < play-billing.json
+```
+
+and in `wrangler.deploy.jsonc`'s vars, the four beside it: `GOOGLE_PLAY_PACKAGE`,
+`GOOGLE_PLAY_PRODUCT_ID`, `GOOGLE_PLAY_ALLOW_TEST` and `GOOGLE_PLAY_PUSH_ACCOUNT`.
+
+`GOOGLE_PLAY_ALLOW_TEST` set to `"1"` makes license testers' purchases count, the way
+`APPLE_ALLOW_SANDBOX` does: the closed test and Google's review buy that way, for free, and each
+gets a real server. Leave it at `"0"` otherwise.
+
+The purchase carries the account's `appToken` as its obfuscated account id, which is how the
+Worker finds the account again in Google's answers. A notice whose sender is not Google's token
+for `GOOGLE_PLAY_PUSH_ACCOUNT` is refused, and Pub/Sub keeps resending it; one that is Google's
+only makes the Worker ask Google again. Deleting an account stops the Google Play subscription
+from renewing (the person keeps nothing: the server is deleted). Withdrawing in the first 14 days
+refunds the latest payment through Google and ends the subscription.
 
 ## Phone notifications
 

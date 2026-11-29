@@ -165,7 +165,7 @@ export const MAJORDOME_USE_COMPUTER = {
   scan: "Scan the code",
 } as const;
 
-/** Getting a Majordome server from the iPhone app. Shown only where Apple sells it. */
+/** Getting a Majordome server from the iPhone app. Shown only where Apple or Google Play sells it. */
 export const MAJORDOME_SERVER = {
   getLabel: "Get a Majordome server",
   getDescription:
@@ -212,6 +212,27 @@ export const MAJORDOME_SERVER = {
   signedOut: "Your sign-in ended. Sign in again, then try once more.",
   signInToConnect: "Sign in to your Majordome account, then try again.",
 } as const;
+
+const PLAY_CANCEL_PLACE = "the Play Store app, under your profile, then Payments & subscriptions";
+
+/** What the Android app from Google Play says where Google Play takes the payment. */
+export const MAJORDOME_SERVER_ON_PLAY = {
+  ...MAJORDOME_SERVER,
+  renews: `A Majordome server renews by itself until you cancel, in ${PLAY_CANCEL_PLACE}.`,
+  buying: "Waiting for Google Play…",
+  nothingToRestore: "This Google account has no Majordome server subscription to restore.",
+  otherAccount:
+    "This Google account already pays for a server on another Majordome account. Sign in with that one to use it.",
+  alreadySubscribed:
+    "This account already has a server and a subscription for it, so this purchase was not added. Google Play gives the money back within three days.",
+  notConfirmed:
+    "Google Play took the purchase, but Majordome could not confirm it yet. Nothing is lost: press Restore purchases in a few minutes.",
+} as const;
+
+/** The purchase's words for the store that takes the payment. */
+export function serverWording(store: "apple" | "google") {
+  return store === "google" ? MAJORDOME_SERVER_ON_PLAY : MAJORDOME_SERVER;
+}
 
 /** The page shown while the server is set up: its steps, in the order they happen. */
 export const MAJORDOME_SERVER_SETUP = {

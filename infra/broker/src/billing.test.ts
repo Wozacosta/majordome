@@ -4,6 +4,7 @@ import { appleFacts, makeAppleClient, noticeTransaction } from "./apple.ts";
 import {
   type AccountRow,
   type AccountStore,
+  type GoogleFacts,
   makeBilling,
   type PaidState,
   type SubscriptionFacts,
@@ -144,6 +145,12 @@ function setup(options: { readonly maxServers?: number; readonly invited?: numbe
   const cancelled: Array<string> = [];
   const refunds: Array<{ customerId: string; since: number }> = [];
   const appleSubscriptions = new Map<string, SubscriptionFacts>();
+  const googleSubscriptions = new Map<string, GoogleFacts>();
+  const google = {
+    acknowledged: [] as Array<string>,
+    cancelled: [] as Array<string>,
+    refunded: [] as Array<string>,
+  };
   let seed = 0;
   let uuid = 0;
   const billing = makeBilling({
@@ -180,6 +187,24 @@ function setup(options: { readonly maxServers?: number; readonly invited?: numbe
       },
     },
     apple: { subscription: async (id) => appleSubscriptions.get(id) ?? null },
+    google: {
+      subscription: async (token) => googleSubscriptions.get(token) ?? null,
+      acknowledge: async (token) => {
+        google.acknowledged.push(token);
+        const facts = googleSubscriptions.get(token);
+        if (facts !== undefined) googleSubscriptions.set(token, { ...facts, acknowledged: true });
+      },
+      cancel: async (token) => {
+        google.cancelled.push(token);
+        const facts = googleSubscriptions.get(token);
+        if (facts !== undefined) googleSubscriptions.set(token, { ...facts, cancels: true });
+      },
+      refund: async (token) => {
+        google.refunded.push(token);
+        const facts = googleSubscriptions.get(token);
+        if (facts !== undefined) googleSubscriptions.set(token, { ...facts, state: "ended" });
+      },
+    },
     stripeWebhookSecret: SECRET,
     image: async () => "ghcr.io/wozacosta/majordome@sha256:ab",
     otherServers: async () => options.invited ?? 0,
@@ -227,6 +252,8 @@ function setup(options: { readonly maxServers?: number; readonly invited?: numbe
     refunds,
     subscriptions,
     appleSubscriptions,
+    googleSubscriptions,
+    google,
     purchases: accounts.purchases,
     subscribe,
     notify,
@@ -738,6 +765,154 @@ describe("paying in the iPhone app", () => {
     expect(noticeTransaction({ signedPayload: "nonsense" })).toBeNull();
     expect(noticeTransaction({ signedPayload: signed({ data: {} }) })).toBeNull();
     expect(noticeTransaction(null)).toBeNull();
+  });
+});
+
+describe("paying in the Android app", () => {
+  const TOKEN = "play-token-1";
+  const google = (
+    token: string,
+    change: Partial<GoogleFacts> = {},
+    purchaseToken = TOKEN,
+  ): GoogleFacts => ({
+    source: "google",
+    appToken: token,
+    customerId: null,
+    subscriptionId: purchaseToken,
+    state: "active",
+    periodEnd: START + 7 * DAY,
+    cancels: false,
+    acknowledged: false,
+    ...change,
+  });
+  const bought = async () => {
+    const t = setup();
+    const { appToken } = await t.billing.status(ACCOUNT);
+    t.googleSubscriptions.set(TOKEN, google(appToken));
+    const buy = async (purchaseToken = TOKEN) => {
+      await t.billing.googlePurchase({ accountId: ACCOUNT, purchaseToken });
+      return t.billing.server({ accountId: ACCOUNT });
+    };
+    const notice = async (change: Partial<GoogleFacts>, purchaseToken = TOKEN) => {
+      const before = t.googleSubscriptions.get(purchaseToken) ?? google(appToken);
+      t.googleSubscriptions.set(purchaseToken, { ...before, ...change });
+      const accountId = await t.billing.googleNotice(purchaseToken);
+      if (accountId !== undefined) await t.billing.settle(accountId);
+    };
+    return { ...t, appToken, buy, notice };
+  };
+
+  it("makes one server for a purchase Google lists, acknowledges it once, and none again on Restore", async () => {
+    const t = await bought();
+    const server = await t.buy();
+    expect(await t.buy()).toMatchObject({ name: server.name });
+    expect(t.made).toHaveLength(1);
+    expect(t.google.acknowledged).toEqual([TOKEN]);
+    expect(t.row()).toMatchObject({ source: "google", subscriptionId: TOKEN, state: "active" });
+    expect(t.purchases).toEqual([
+      expect.objectContaining({ source: "google", startedOn: "phone" }),
+    ]);
+    await expect(
+      t.billing.checkout({ accountId: ACCOUNT, email: null, startedOn: "computer" }),
+    ).rejects.toMatchObject({ code: "already_subscribed" });
+  });
+
+  it("refuses a purchase Google does not know, and another account's purchase", async () => {
+    const t = await bought();
+    await expect(t.buy("play-token-unknown")).rejects.toMatchObject({ code: "not_paid" });
+    await expect(
+      t.billing.googlePurchase({ accountId: "user_eve", purchaseToken: TOKEN }),
+    ).rejects.toMatchObject({ code: "not_paid" });
+    expect(t.made).toEqual([]);
+    // Left unacknowledged, Google refunds it by itself after three days.
+    expect(t.google.acknowledged).toEqual([]);
+  });
+
+  it("a purchase whose notice comes before the phone is taken and acknowledged by the notice", async () => {
+    const t = await bought();
+    await t.notice({});
+    expect(t.google.acknowledged).toEqual([TOKEN]);
+    expect(t.made).toHaveLength(1);
+    await t.buy();
+    expect(t.made).toHaveLength(1);
+    expect(t.google.acknowledged).toEqual([TOKEN]);
+  });
+
+  it("ignores a notice about a purchase no account made, and leaves it unacknowledged", async () => {
+    const t = setup();
+    t.googleSubscriptions.set(TOKEN, google("11111111-1111-4111-8111-111111111111"));
+    expect(await t.billing.googleNotice(TOKEN)).toBeUndefined();
+    expect(await t.billing.googleNotice("play-token-unknown")).toBeUndefined();
+    expect(t.google.acknowledged).toEqual([]);
+  });
+
+  it("renewal, grace period, hold, expiry and recovery each end as on the website", async () => {
+    const t = await bought();
+    const { name } = await t.buy();
+    await t.notice({ state: "past_due" });
+    expect(t.machines.get(name)).toBe("started");
+    await t.notice({ state: "ended" });
+    expect(t.machines.get(name)).toBe("stopped");
+    expect(t.deleted).toEqual([]);
+    await t.notice({ state: "active", periodEnd: START + 37 * DAY });
+    expect(t.machines.get(name)).toBe("started");
+    expect(t.made).toHaveLength(1);
+  });
+
+  it("a new purchase that replaces the live one carries the same server on", async () => {
+    const t = await bought();
+    const { name } = await t.buy();
+    await t.notice({ cancels: true });
+    // Subscribing again before the paid month ends: Google issues a new token linked to the old.
+    t.googleSubscriptions.set("play-token-2", {
+      ...google(t.appToken, {}, "play-token-2"),
+      replaces: TOKEN,
+    });
+    await t.buy("play-token-2");
+    expect(t.row()).toMatchObject({ subscriptionId: "play-token-2", cancels: false });
+    expect(t.google.acknowledged).toEqual([TOKEN, "play-token-2"]);
+    // The old token running out says nothing about the new one.
+    await t.notice({ state: "ended" });
+    expect(t.machines.get(name)).toBe("started");
+    expect(t.made).toHaveLength(1);
+  });
+
+  it("refuses a second subscription while the website one is live, unacknowledged", async () => {
+    const t = await bought();
+    t.subscribe();
+    await t.subscriptionNotice("evt_1", "created");
+    await expect(t.buy()).rejects.toMatchObject({ code: "already_subscribed" });
+    expect(t.google.acknowledged).toEqual([]);
+  });
+
+  it("changing one's mind in the first 14 days: refunded by Google, ended and stopped", async () => {
+    const t = await bought();
+    const { name } = await t.buy();
+    expect((await t.billing.status(ACCOUNT)).withdrawUntil).toBe(START + 14 * DAY);
+    await t.billing.withdraw(ACCOUNT);
+    expect(t.google.refunded).toEqual([TOKEN]);
+    expect(t.refunds).toEqual([]);
+    expect(t.machines.get(name)).toBe("stopped");
+  });
+
+  it("deleting the account stops Google's payments, deletes the server, and ignores later notices", async () => {
+    const t = await bought();
+    const { name } = await t.buy();
+    await t.billing.deleteAccount(ACCOUNT);
+    expect(t.google.cancelled).toEqual([TOKEN]);
+    expect(t.deleted).toEqual([name]);
+    await t.notice({ state: "active" });
+    expect(t.row()).toMatchObject({ state: "ended", appName: null });
+    expect(t.made).toHaveLength(1);
+  });
+
+  it("asks Google again about a subscription two days past its period", async () => {
+    const t = await bought();
+    const { name } = await t.buy();
+    t.googleSubscriptions.set(TOKEN, google(t.appToken, { state: "ended", acknowledged: true }));
+    t.clock.now += 10 * DAY;
+    await t.billing.sweep();
+    expect(t.machines.get(name)).toBe("stopped");
   });
 });
 

@@ -25,10 +25,17 @@ The bundle differs from the APK in one setting: its update channel is `play`, no
 `production`. The app reads it from the binary (`PLAY_BUILD` in
 `apps/mobile/src/majordome/hostedSignup.ts`), and since the channel is native, an over-the-air
 update cannot change it. Play's Payments policy wants a subscription used in the app paid through
-Play Billing and forbids pointing to another way to pay, so the Play build sells nothing: no
-server offer, no price, no Manage subscription, no Subscribe again on a server whose subscription
-ended. An account that has a server still signs in and connects to it. Play Billing, once built,
-takes `PLAY_BUILD`'s place.
+Play Billing and forbids pointing to another way to pay, so the Play build sells the server with
+Play Billing only, the way the iPhone app sells it with Apple: the same screen, Restore purchases,
+and Manage subscription opening Google Play's subscriptions page. The broker takes these
+purchases once its Google Play secret is set (`infra/broker/README.md`, "Google Play, once");
+until then the Play build shows no offer, and an account that has a server still connects to it.
+
+Play Billing is Google's own library in a small module,
+`apps/mobile/modules/majordome-play-billing`, which answers to the same calls as the iPhone's
+StoreKit module. It is in every Android build, the APK too, but only the Play build uses it.
+Google refuses builds on a library more than about two years old: bump its version in that
+module's `build.gradle` when Play Console warns.
 
 `vp run mobile:ship` sends an over-the-air update to the `play` channel as well, while the Play
 build's native side still matches the checkout. When it does not, it says to build and upload a
@@ -77,7 +84,8 @@ the server on Majordome's own page: it asks the broker for the account's Stripe 
 (`/v1/billing/checkout`, `startedOn: "phone"`), opens it in a browser tab, and when the person
 comes back asks the broker whether the payment is in before making the server
 (`buyOnWeb` in `apps/mobile/src/majordome/hostedSignup.ts`). Google Pay shows on that page when
-it is on in the Stripe account and the phone has a card. The Play build does not (above).
+it is on in the Stripe account and the phone has a card. The Play build uses Play Billing instead
+(above).
 
 ## Looking at a change
 

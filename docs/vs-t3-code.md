@@ -223,8 +223,8 @@ Coding stays in T3 Code. The code is still there, hidden, so that upstream chang
   no tab bar but one list of topics and chats with what needs you on top, Today as a page of
   reminders, to-dos and routines with the day's note one tap away to read and write in, nine plain rows of Settings with a chat about your set-up, notifications of its own,
   plain words in a conversation, offline capture, and a
-  Majordome server bought through Apple from the phone. It has its own links, and a
-  server's phone code can open it.
+  Majordome server bought from the phone: through Apple on the iPhone, through Google Play in
+  the Android app from the Play Store. It has its own links, and a server's phone code can open it.
 
 ## What comes from T3 Code
 

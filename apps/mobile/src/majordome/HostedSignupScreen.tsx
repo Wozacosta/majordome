@@ -36,6 +36,7 @@ import {
   resetHostedSignup,
   restoreServer,
   retryPairing,
+  SERVER_WORDS,
   SOLD_ON_WEB,
 } from "./hostedSignup";
 import { setupSteps, type SetupStepStatus, type SignupNote } from "./hostedSignup.logic";
@@ -321,7 +322,7 @@ function Offer(props: { readonly note: SignupNote | null; readonly onSignIn: () 
       </ServerCard>
       {offer === null ? null : (
         <Text textRole="label" className="text-center text-foreground-muted">
-          {SOLD_ON_WEB ? MAJORDOME_SERVER_ON_WEB.renews : MAJORDOME_SERVER.renews}
+          {SOLD_ON_WEB ? MAJORDOME_SERVER_ON_WEB.renews : SERVER_WORDS.renews}
         </Text>
       )}
       <View className="flex-row flex-wrap justify-center">
@@ -423,7 +424,7 @@ function ConfiguredHostedSignupScreen() {
             text={
               SOLD_ON_WEB && state.doing === "buying"
                 ? MAJORDOME_SERVER_ON_WEB.buying
-                : MAJORDOME_SERVER[state.doing]
+                : SERVER_WORDS[state.doing]
             }
           />
         ) : steps !== null ? (

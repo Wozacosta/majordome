@@ -1,4 +1,9 @@
-import { MAJORDOME_ACCOUNT, MAJORDOME_SERVER, MAJORDOME_SERVER_ON_WEB } from "./connectWording";
+import {
+  MAJORDOME_ACCOUNT,
+  MAJORDOME_SERVER,
+  MAJORDOME_SERVER_ON_WEB,
+  serverWording,
+} from "./connectWording";
 import {
   askBroker,
   NO_ANSWER_ERROR,
@@ -10,7 +15,10 @@ import { readEndedServer, type EndedServer } from "./serverEnded.logic";
 
 const DEFAULT_PRODUCT_ID = "io.github.wozacosta.majordome.server.monthly";
 
-/** The one subscription the App Store sells for a server. */
+/** Who takes the payment for a purchase made in the app. */
+export type Store = "apple" | "google";
+
+/** The one subscription the App Store and Google Play sell for a server, under the same id. */
 export function serverProductId(override: string | undefined): string {
   const trimmed = (override ?? "").trim();
   return trimmed === "" ? DEFAULT_PRODUCT_ID : trimmed;
@@ -28,6 +36,44 @@ export interface StoreProduct {
   /** The whole length of the introductory offer, counted in the unit below. */
   readonly introductoryPriceNumberOfPeriodsIOS?: string | null;
   readonly introductoryPriceSubscriptionPeriodIOS?: string | null;
+}
+
+/** What the Android module reads of Google Play's product: periods as ISO 8601, such as P1M. */
+export interface PlayProduct {
+  readonly displayPrice: string;
+  readonly billingPeriod: string;
+  /** Only on a free trial Google Play still offers this Google account. */
+  readonly freeTrialPeriod?: string | null;
+  readonly freeTrialCycles?: number | null;
+}
+
+const ISO_UNITS: Readonly<Record<string, PeriodUnit>> = {
+  D: "day",
+  W: "week",
+  M: "month",
+  Y: "year",
+};
+
+function isoPeriod(text: string | null | undefined) {
+  const match = /^P(\d+)([DWMY])$/u.exec(text ?? "");
+  const unit = ISO_UNITS[match?.[2] ?? ""];
+  return match === null || unit === undefined ? null : { count: Number(match[1]), unit };
+}
+
+/** Google Play's product in the App Store's terms, so one screen says both. */
+export function playProduct(product: PlayProduct): StoreProduct & { readonly trialOpen: boolean } {
+  const every = isoPeriod(product.billingPeriod);
+  const trial = isoPeriod(product.freeTrialPeriod);
+  const cycles = product.freeTrialCycles ?? 1;
+  return {
+    displayPrice: product.displayPrice,
+    subscriptionPeriodUnitIOS: every?.unit ?? null,
+    subscriptionPeriodNumberIOS: every === null ? null : String(every.count),
+    introductoryPricePaymentModeIOS: trial === null ? "empty" : "free-trial",
+    introductoryPriceNumberOfPeriodsIOS: trial === null ? null : String(trial.count * cycles),
+    introductoryPriceSubscriptionPeriodIOS: trial?.unit ?? null,
+    trialOpen: trial !== null,
+  };
 }
 
 function period(count: string | null | undefined, unit: string | null | undefined) {
@@ -202,12 +248,16 @@ export async function readBillingStatus(
 }
 
 /**
- * Whether the service takes purchases made through Apple, asked without an account: it then
- * refuses the account, or is not there. Asked before anything is sold, so nobody pays Apple for
+ * Whether the service takes purchases made through that store, asked without an account: it then
+ * refuses the account, or is not there. Asked before anything is sold, so nobody pays a store for
  * a server the service would not make.
  */
-export async function payingOffered(fetch: Fetch, broker: string): Promise<boolean> {
-  const answer = await askBroker(fetch, broker, "/v1/billing/apple", {});
+export async function payingOffered(
+  fetch: Fetch,
+  broker: string,
+  store: Store = "apple",
+): Promise<boolean> {
+  const answer = await askBroker(fetch, broker, `/v1/billing/${store}`, {});
   return answer !== null && answer.status !== 404;
 }
 
@@ -280,26 +330,29 @@ export function buyDecision(read: BillingStatusResult): BuyDecision {
 }
 
 /**
- * Shows the service a purchase, which asks Apple whether it is this account's. Null once it is
- * confirmed; only then may the purchase be marked as delivered.
+ * Shows the service a purchase, which asks the store whether it is this account's. Null once it
+ * is confirmed; only then may the purchase be marked as delivered. Google Play's purchase is
+ * named by its token, Apple's by its transaction.
  */
-export async function confirmApplePurchase(
+export async function confirmStorePurchase(
   fetch: Fetch,
   broker: string,
   accountToken: string,
-  transactionId: string,
+  id: string,
+  store: Store,
 ): Promise<SignupNote | null> {
-  const answer = await askBroker(fetch, broker, "/v1/billing/apple", {
-    accountToken,
-    transactionId,
-  });
-  if (answer === null) return error(MAJORDOME_SERVER.notConfirmed);
+  const words = serverWording(store);
+  const answer = await askBroker(
+    fetch,
+    broker,
+    `/v1/billing/${store}`,
+    store === "google" ? { accountToken, purchaseToken: id } : { accountToken, transactionId: id },
+  );
+  if (answer === null) return error(words.notConfirmed);
   if (answer.status < 400) return null;
-  if (answer.status === 402) return error(MAJORDOME_SERVER.otherAccount);
-  if (answer.status === 409) {
-    return { kind: "hasServer", message: MAJORDOME_SERVER.alreadySubscribed };
-  }
-  return error(answer.status === 401 ? MAJORDOME_SERVER.signedOut : MAJORDOME_SERVER.notConfirmed);
+  if (answer.status === 402) return error(words.otherAccount);
+  if (answer.status === 409) return { kind: "hasServer", message: words.alreadySubscribed };
+  return error(answer.status === 401 ? words.signedOut : words.notConfirmed);
 }
 
 /**
@@ -325,7 +378,7 @@ export function deleteAccountDetail(read: BillingStatusResult): string {
     : MAJORDOME_ACCOUNT.deleteDetail;
 }
 
-export const nothingToRestoreNote = info(MAJORDOME_SERVER.nothingToRestore);
+export const nothingToRestoreNote = (store: Store) => info(serverWording(store).nothingToRestore);
 export const awaitingApprovalNote = info(MAJORDOME_SERVER.awaitingApproval);
 export const storeFailedNote = error(MAJORDOME_SERVER.storeFailed);
 export const signedOutNote = error(MAJORDOME_SERVER.signedOut);

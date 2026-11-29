@@ -9,6 +9,16 @@ The section for a version is also the text of its release on GitHub.
 
 - **majord.me/delete-account says how to delete your account** from the app, the web or by email,
   and what is deleted and what is kept.
+- **Get a Majordome server from the Android app on Google Play.** The app installed from the Play
+  Store sells the server through Google Play, the way the iPhone app sells it through Apple: the
+  same price and free week, Restore purchases, and Manage subscription opening Google Play's
+  subscriptions page. Cancel there, in the Play Store app under your profile, then Payments &
+  subscriptions. The Android app from GitHub still pays on majord.me. Deleting your account stops
+  a Google Play subscription from renewing.
+
+**Try this**
+
+- In the Android app from Google Play, open Get a Majordome server and press Subscribe.
 
 ## 0.10.106
 
