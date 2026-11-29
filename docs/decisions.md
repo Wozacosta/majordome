@@ -195,7 +195,10 @@ light; the wordmark can show the daemon inside the name: **majord**ome.
   computer and the phone, any one signed in is enough, and the image carries all three programs
   (Gemini's is 280 MB and would not fit comfortably on the 3 GB volume). Majordome names an AI
   by the plan its owner pays for, "ChatGPT" and "Gemini", not Codex and Antigravity
-  (`MAJORDOME_AIS` in `packages/shared/src/majordome.ts`).
+  (`MAJORDOME_AIS` in `packages/shared/src/majordome.ts`). Since 2026-11-29 Mistral is the
+  fourth, run through Vibe, Mistral's own program from the ACP Registry. The image carries Vibe
+  too, and an account is Mistral by its registry agent id, since every registry agent shares one
+  driver.
 - **No forge.** The server's vault already is the git repo. For people who edit in Obsidian on a
   laptop, the server can expose it as a git remote (advanced).
 - **History is a local git repo, created silently.** No remote and no account by default. "Undo

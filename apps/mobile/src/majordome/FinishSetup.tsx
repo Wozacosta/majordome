@@ -35,7 +35,7 @@ import { openSetupPage, SETUP_FAILED, SETUP_NOT_ALLOWED } from "./hostedSignup";
 import { majordomeEnvironment, vaultTopicsAtom } from "./state";
 
 /**
- * The AI the assistant answers with, signed in on the phone: Claude, ChatGPT or Gemini while none
+ * The AI the assistant answers with, signed in on the phone: Claude, ChatGPT, Gemini or Mistral while none
  * is, then only the ones that are. With `onlyWhenNeeded` nothing shows unless a sign-in here is
  * what the assistant is waiting for.
  */

@@ -53,6 +53,42 @@ const claude = provider("claudeAgent", [
 ]);
 const codex = provider("codex", ["gpt-6-astra", "gpt-6.1-sol", "gpt-6-luna"]);
 
+const mistral = (slugs: ReadonlyArray<string>) =>
+  provider("acpRegistry", slugs, {
+    instanceId: ProviderInstanceId.make("mistral"),
+    registryAgentId: "mistral-vibe",
+  });
+
+it("gives Mistral its own three models, and its default where none is known", () => {
+  expect(
+    levels(
+      mistral(["mistral-medium-3.5", "devstral-small-2", "mistral-small-4", "mistral-large-4"]),
+    ),
+  ).toEqual({
+    quick: "mistral-small-4",
+    everyday: "mistral-medium-3.5",
+    powerful: "mistral-large-4",
+  });
+  expect(levels(mistral(["mistral-medium-3.5", "mistral-large-2512"]))).toEqual({
+    quick: "mistral-medium-3.5",
+    everyday: "mistral-medium-3.5",
+    powerful: "mistral-large-2512",
+  });
+  expect(levels(mistral(["vibe-unknown-2", "vibe-unknown-1"]))).toEqual({
+    quick: "vibe-unknown-2",
+    everyday: "vibe-unknown-2",
+    powerful: "vibe-unknown-2",
+  });
+  // Another ACP Registry agent keeps the families every account shares.
+  expect(
+    levels(
+      provider("acpRegistry", ["mistral-large-4", "mistral-medium-3.5"], {
+        registryAgentId: "other-agent",
+      }),
+    ),
+  ).toEqual({ quick: "mistral-large-4", everyday: "mistral-large-4", powerful: "mistral-large-4" });
+});
+
 const untouched: ModelLevelSettings = {
   textGenerationModelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "x" },
   defaultModelSelection: null,

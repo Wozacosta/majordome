@@ -4,7 +4,12 @@ import type {
   ServerProvider,
 } from "@t3tools/contracts";
 import { getOnboardingProviderState } from "@t3tools/shared/claudeSignIn";
-import { MAJORDOME_AIS } from "@t3tools/shared/majordome";
+import {
+  MAJORDOME_AIS,
+  MISTRAL_AI,
+  isFirstMajordomeAccount,
+  majordomeAiOf,
+} from "@t3tools/shared/majordome";
 
 /** The AIs the assistant can run on, as Majordome names and orders them. */
 export const ASSISTANT_AIS = MAJORDOME_AIS;
@@ -17,21 +22,18 @@ export interface AssistantAi {
   readonly state: AssistantAiState;
 }
 
-export function assistantAiName(provider: Pick<ServerProvider, "driver" | "displayName">): string {
-  return (
-    ASSISTANT_AIS.find((ai) => ai.driver === provider.driver)?.name ??
-    provider.displayName ??
-    provider.driver
-  );
+export function assistantAiName(
+  provider: Pick<ServerProvider, "driver" | "registryAgentId" | "displayName">,
+): string {
+  return majordomeAiOf(provider)?.name ?? provider.displayName ?? provider.driver;
 }
 
 /** An account's name in a list: its AI's for the first of its kind, its own for another. */
 export function assistantAccountName(
-  provider: Pick<ServerProvider, "driver" | "instanceId" | "displayName">,
+  provider: Pick<ServerProvider, "driver" | "registryAgentId" | "instanceId" | "displayName">,
 ): string {
-  const ai = ASSISTANT_AIS.find((entry) => entry.driver === provider.driver);
-  return ai !== undefined && provider.instanceId === ai.driver
-    ? ai.name
+  return isFirstMajordomeAccount(provider)
+    ? assistantAiName(provider)
     : (provider.displayName ?? assistantAiName(provider));
 }
 
@@ -52,13 +54,15 @@ export function assistantAiState(provider: ServerProvider): AssistantAiState {
 export function assistantAis(
   providers: ReadonlyArray<ServerProvider> | null | undefined,
 ): ReadonlyArray<AssistantAi> {
-  return ASSISTANT_AIS.flatMap(({ driver, name }) => {
-    const accounts = (providers ?? []).filter((provider) => provider.driver === driver);
+  return ASSISTANT_AIS.flatMap((ai) => {
+    const accounts = (providers ?? []).filter((provider) => majordomeAiOf(provider) === ai);
     const provider =
       accounts.find((account) => assistantAiState(account) === "ready") ??
-      accounts.find((account) => account.instanceId === driver) ??
+      accounts.find((account) => account.instanceId === ai.instanceId) ??
       accounts[0];
-    return provider === undefined ? [] : [{ name, provider, state: assistantAiState(provider) }];
+    return provider === undefined
+      ? []
+      : [{ name: ai.name, provider, state: assistantAiState(provider) }];
   });
 }
 
@@ -113,8 +117,8 @@ export function newChatAiChoices(
   if (ready.length < 2) return [];
   const inUse = assistantInUse(providers, everydayInstanceId);
   const order = (provider: ServerProvider) => {
-    const index = ASSISTANT_AIS.findIndex((ai) => ai.driver === provider.driver);
-    return index === -1 ? ASSISTANT_AIS.length : index;
+    const ai = majordomeAiOf(provider);
+    return ai === undefined ? ASSISTANT_AIS.length : ASSISTANT_AIS.indexOf(ai);
   };
   // Hermes, which runs the phone app, has no toSorted.
   return [...ready]
@@ -128,10 +132,16 @@ export function newChatAiChoices(
 
 /**
  * How the phone shows an AI other than Claude: a first step that turns it on, its account with
- * install and sign-in, or its name alone when it was signed in on the computer itself.
+ * install and sign-in, or its name alone when it was signed in on the computer itself. Mistral
+ * downloads by itself once on, so until it is there it shows how that goes.
  */
-export function aiAccountKind(provider: ServerProvider): "setUp" | "account" | "signedInElsewhere" {
+export function aiAccountKind(
+  provider: ServerProvider,
+): "setUp" | "installing" | "installFailed" | "account" | "signedInElsewhere" {
   if (!provider.enabled) return "setUp";
+  if (majordomeAiOf(provider) === MISTRAL_AI && !provider.installed) {
+    return provider.status === "error" ? "installFailed" : "installing";
+  }
   if (provider.setup?.canAuthenticate === true) return "account";
   if (provider.driver === "codex" && assistantAiState(provider) !== "ready") return "setUp";
   return provider.driver === "acpRegistry" && provider.installed ? "account" : "signedInElsewhere";

@@ -136,6 +136,48 @@ describe("aiAccountKind", () => {
   });
 });
 
+describe("Mistral", () => {
+  const mistral = (overrides: Partial<ServerProvider> = {}) =>
+    provider("acpRegistry", {
+      instanceId: ProviderInstanceId.make("mistral"),
+      registryAgentId: "mistral-vibe",
+      displayName: "Mistral",
+      ...overrides,
+    });
+  const mistralOff = mistral({
+    enabled: false,
+    installed: false,
+    status: "disabled",
+    auth: { status: "unknown" },
+  });
+  const otherAgent = provider("acpRegistry", {
+    instanceId: ProviderInstanceId.make("devin"),
+    registryAgentId: "devin",
+    displayName: "Devin",
+  });
+
+  it("is offered after Gemini, and the registry's other agents are not", () => {
+    const ais = assistantAis([...fresh, mistralOff, otherAgent]);
+    expect(ais.map((ai) => ai.name)).toEqual(["Claude", "ChatGPT", "Gemini", "Mistral"]);
+    expect(assistantAccountName(mistralOff)).toBe("Mistral");
+    expect(assistantAccountName(otherAgent)).toBe("Devin");
+    expect(newChatAiChoices([otherAgent, mistral(), provider("codex")], "mistral")).toEqual([
+      expect.objectContaining({ name: "ChatGPT", selected: false }),
+      expect.objectContaining({ name: "Mistral", selected: true }),
+      expect.objectContaining({ name: "Devin", selected: false }),
+    ]);
+  });
+
+  it("is set up, then shows its download, then its account", () => {
+    expect(aiAccountKind(mistralOff)).toBe("setUp");
+    expect(
+      aiAccountKind(mistral({ installed: false, status: "warning", auth: { status: "unknown" } })),
+    ).toBe("installing");
+    expect(aiAccountKind(mistral({ installed: false, status: "error" }))).toBe("installFailed");
+    expect(aiAccountKind(mistral({ ...signedOut, setup: phoneSetup }))).toBe("account");
+  });
+});
+
 describe("turnOnAiMutation", () => {
   it("turns Gemini on and keeps what was saved for it", () => {
     const saved = {

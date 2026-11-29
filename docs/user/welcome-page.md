@@ -5,8 +5,8 @@
 Majordome opens on a short conversation the first time. It asks one thing at a time:
 
 1. **Your name.** Type what Majordome should call you, or press **Skip**.
-2. **The AI it thinks with.** Claude, ChatGPT or Gemini: press **Install**, **Sign in** or
-   **Set up** next to the one you pay for and follow what it shows. One is enough.
+2. **The AI it thinks with.** Claude, ChatGPT, Gemini or Mistral: press **Install**, **Sign in**
+   or **Set up** next to the one you pay for and follow what it shows. One is enough.
    **Continue without the assistant** leaves it for later; the answer then reads **Later**, and
    pressing it brings the choices back.
 3. **Your notes.** Press **Start new notes** for a new folder called Majordome in your home

@@ -7,7 +7,7 @@
 
 <p align="center">
   <b>A second brain that keeps working while you are away.</b><br>
-  Your markdown notes, plus the Claude, ChatGPT or Gemini plan you already pay for.
+  Your markdown notes, plus the Claude, ChatGPT, Gemini or Mistral plan you already pay for.
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@ sensitive. What it learns goes into a note you can open, edit or delete.
 No lock-in.
 
 - **Changed AI plan?** Sign in to another. Claude, ChatGPT, Gemini (through Google's Antigravity),
-  Cursor, Grok, Copilot and more: the notes are the same.
+  Mistral (through its Vibe), Cursor, Grok, Copilot and more: the notes are the same.
 - **Don't want our server?** Bring your notes back to your computer, or
   [rent your own](docs/user/always-on-server.md) for about €5 a month.
 - **Done with the app?** The notes are plain markdown: open the folder in Obsidian or any editor.
@@ -162,7 +162,7 @@ Majordome runs on a Mac.
 
 1. **[Download](https://majord.me/download)** the app, for Macs with Apple silicon.
 2. **Drag** Majordome to Applications and open it.
-3. **Sign in to Claude, ChatGPT or Gemini** on the welcome screen. It installs what it needs.
+3. **Sign in to Claude, ChatGPT, Gemini or Mistral** on the welcome screen. It installs what it needs.
    Each AI runs on your own account and under its maker's terms. We advise against Gemini: Google
    has closed accounts used through apps like this one. See [Your AI accounts](https://majord.me/terms#ai-accounts).
 4. **Choose your notes:** start new ones, or point it at a folder you already have. Majordome adds

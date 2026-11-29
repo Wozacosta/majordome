@@ -29,6 +29,7 @@ export const MAJORDOME_AI_SIGN_IN = {
   signingIn: "Signing in…",
   failed: "That didn't work. Try again.",
   setUp: "Set up",
+  tryAgain: "Try again",
   newChatsUse: "New chats use",
   signOutEffect: (machine: string) =>
     `Chats answering with this account on ${machine} will stop. Your chats are kept.`,

@@ -30,7 +30,7 @@ import { Spinner } from "../ui/spinner";
 const COMMANDS = { reportFailure: false, reportDefect: false };
 
 /** Runs one command at a time and keeps what went wrong, in the computer's own words. */
-function useSetupCommand() {
+export function useSetupCommand() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const run = async (command: () => Promise<AtomCommandResult<unknown, unknown>>) => {

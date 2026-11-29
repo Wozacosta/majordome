@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-11-29",
   "drivers": {
     "claudeAgent": {
       "quick": ["haiku"],
@@ -30,6 +30,11 @@
       "quick": ["fast"],
       "everyday": [],
       "powerful": []
+    },
+    "acpRegistry:mistral-vibe": {
+      "quick": ["mistral-small", "ministral", "small"],
+      "everyday": ["mistral-medium", "medium"],
+      "powerful": ["mistral-large", "large"]
     }
   },
   "anyDriver": {

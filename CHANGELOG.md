@@ -7,6 +7,19 @@ The section for a version is also the text of its release on GitHub.
 
 Not released yet.
 
+**New**
+
+- **Mistral, beside Claude, ChatGPT and Gemini.** If your plan is Mistral's, choose it on the
+  welcome page, or in Settings, AI accounts, on the computer or the phone. **Set up** downloads
+  Vibe, Mistral's own program, by itself. **Sign in** then opens Mistral's page: sign in there,
+  on this device or any other, and Majordome notices by itself, with nothing to paste. Quick,
+  Everyday and Powerful work as they do with the others. A Majordome server already has Vibe.
+
+**Try this**
+
+- On the welcome page, or on the phone in **Settings**, then **AI accounts**, press **Set up**
+  next to Mistral, then **Sign in**. Once it is signed in, ask a hard question on **Powerful**.
+
 ## 0.10.100
 
 **Changed**

@@ -10,8 +10,10 @@ import * as Cause from "effect/Cause";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
+import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Path from "effect/Path";
 import * as Queue from "effect/Queue";
 import * as Scope from "effect/Scope";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
@@ -19,6 +21,7 @@ import * as Schema from "effect/Schema";
 import type * as AcpSchema from "effect-acp/compat";
 import * as EffectAcpErrors from "effect-acp/errors";
 
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as PtyAdapter from "@t3tools/shared/PtyAdapter";
 import * as ProviderAuthFlow from "@t3tools/provider-core/server/providerAuthFlow";
 import { normalizeAcpRegistryAuthMethods, normalizeAcpRegistryWebUrl } from "./probe.ts";
@@ -62,6 +65,26 @@ const lastPrintedLines = (output: string): string => {
     : lines;
 };
 
+/**
+ * Agents whose sign-in opens a page with Python's `webbrowser`, which runs `$BROWSER` with the
+ * address. A browser opened there reaches no one on a server, so the address goes to the app.
+ */
+const BROWSER_LINK_AGENTS: ReadonlySet<string> = new Set(["mistral-vibe"]);
+const BROWSER_LINK_MARKER = "t3-browser-link ";
+// The agent's stdout is the ACP stream: the stand-in browser must write anywhere else.
+const BROWSER_STAND_IN = `#!/bin/sh\nprintf '${BROWSER_LINK_MARKER}%s\\n' "$1" >&2\n`;
+
+/** The address the stand-in browser was asked to open, from what the agent wrote to stderr. */
+export function browserLinkFromStderr(output: string): string | undefined {
+  for (const line of output.split("\n")) {
+    const at = line.indexOf(BROWSER_LINK_MARKER);
+    if (at === -1) continue;
+    const url = normalizeAcpRegistryWebUrl(line.slice(at + BROWSER_LINK_MARKER.length).trim());
+    if (url) return url;
+  }
+  return undefined;
+}
+
 type Runtime = Pick<
   AcpSessionRuntime.AcpSessionRuntime["Service"],
   "initialize" | "authenticate" | "start" | "handleElicitation" | "logout"
@@ -75,12 +98,19 @@ export const makeAcpRegistryAuth = Effect.fn("makeAcpRegistryAuth")(function* (o
   readonly onChanged: (authenticated: boolean) => Effect.Effect<void>;
   readonly makeRuntime?: (
     spawn: AcpSessionRuntime.AcpSpawnInput,
+    onStderr?: (text: string) => Effect.Effect<void>,
   ) => Effect.Effect<Runtime, ProviderSetupError, Scope.Scope>;
 }) {
   const catalog = yield* AcpRegistrySupport.AcpRegistryCatalog;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const random = yield* SecureRandom.SecureRandom;
   const pty = yield* Effect.serviceOption(PtyAdapter.PtyAdapter);
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const capturesBrowserLink =
+    options.settings.source !== "local" &&
+    BROWSER_LINK_AGENTS.has(options.settings.agentId) &&
+    (yield* HostProcess.Platform) !== "win32";
   const coordinator = yield* Effect.serviceOption(
     AcpRegistryRuntimeCoordinator.AcpRegistryRuntimeCoordinator,
   );
@@ -102,12 +132,13 @@ export const makeAcpRegistryAuth = Effect.fn("makeAcpRegistryAuth")(function* (o
     );
   const makeRuntime =
     options.makeRuntime ??
-    ((spawn) =>
+    ((spawn, onStderr) =>
       Effect.gen(function* () {
         const context = yield* Layer.build(
           AcpSessionRuntime.layer({
             spawn,
             cwd: options.cwd,
+            ...(onStderr ? { onStderr } : {}),
             authenticateOnAuthRequired: false,
             clientCapabilities: {
               auth: { terminal: Option.isSome(pty) },
@@ -280,6 +311,18 @@ export const makeAcpRegistryAuth = Effect.fn("makeAcpRegistryAuth")(function* (o
       });
   });
 
+  // Lives as long as the sign-in that uses it.
+  const standInBrowser = Effect.fn("AcpRegistryAuth.standInBrowser")(
+    function* (spawn: AcpSessionRuntime.AcpSpawnInput) {
+      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-browser-" });
+      const browser = path.join(directory, "browser");
+      yield* fileSystem.writeFileString(browser, BROWSER_STAND_IN);
+      yield* fileSystem.chmod(browser, 0o755);
+      return { ...spawn, env: { ...spawn.env, BROWSER: browser } };
+    },
+    Effect.mapError((cause) => failure("start", "Could not prepare the sign-in.", cause)),
+  );
+
   const authenticate = Effect.fn("AcpRegistryAuth.authenticate")(function* (
     methodId: string,
     context: ProviderAuthFlow.ProviderAuthFlowContext,
@@ -291,9 +334,26 @@ export const makeAcpRegistryAuth = Effect.fn("makeAcpRegistryAuth")(function* (o
         const resolved = yield* resolve;
         const runtimeScope = yield* Scope.make();
         yield* Effect.addFinalizer(() => Scope.close(runtimeScope, Exit.void));
-        const runtime = yield* makeRuntime(resolved.spawn).pipe(
-          Effect.provideService(Scope.Scope, runtimeScope),
-        );
+        const browserLink = capturesBrowserLink ? yield* standInBrowser(resolved.spawn) : null;
+        let stderr = "";
+        let linkShown = false;
+        const showLink = Effect.fn("AcpRegistryAuth.showLink")(function* (text: string) {
+          if (linkShown) return;
+          stderr = (stderr + text).slice(-16_384);
+          const url = browserLinkFromStderr(stderr);
+          if (url === undefined) return;
+          linkShown = true;
+          yield* context.setInteraction({
+            type: "browser",
+            id: "browser-link",
+            url,
+            requiresConsent: false,
+          });
+        });
+        const runtime = yield* makeRuntime(
+          browserLink ?? resolved.spawn,
+          browserLink ? showLink : undefined,
+        ).pipe(Effect.provideService(Scope.Scope, runtimeScope));
         yield* runtime.handleElicitation((request) =>
           Effect.gen(function* () {
             if (

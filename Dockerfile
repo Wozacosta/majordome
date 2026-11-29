@@ -92,6 +92,31 @@ RUN case "$TARGETARCH" in \
   && mv /out/antigravity /out/agy \
   && chmod 755 /out/agy
 
+# Vibe, Mistral's own program, which runs Mistral. Carried for Antigravity's reasons: a hosted
+# server signs in to Mistral with no download, and the program stays off its small volume. The
+# server finds it through MAJORDOME_VIBE_ACP. Checked against the sums in the ACP Registry's
+# `mistral-vibe` entry: https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json.
+# Bump the version and both sums together.
+FROM debian:trixie-slim AS vibe
+ARG TARGETARCH
+ARG VIBE_VERSION=3.1.4
+ARG VIBE_SHA256_AMD64=934a79356755821a31e6ce1aee7f7f1eacb6b1e6c78901acf1eb7fc4650aece7
+ARG VIBE_SHA256_ARM64=3db34e9f64920ddc819687e848ac3ebb730112538a56b0b64633bce6beccaf74
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates curl \
+  && rm -rf /var/lib/apt/lists/*
+RUN case "$TARGETARCH" in \
+    amd64) target=linux-x86_64; sum="$VIBE_SHA256_AMD64" ;; \
+    arm64) target=linux-aarch64; sum="$VIBE_SHA256_ARM64" ;; \
+    *) echo "No Vibe build for $TARGETARCH." >&2; exit 1 ;; \
+  esac \
+  && curl -fsSL -o /tmp/vibe.tar.gz \
+    "https://github.com/mistralai/mistral-vibe/releases/download/v${VIBE_VERSION}/vibe-acp-${target}-${VIBE_VERSION}.tar.gz" \
+  && echo "${sum}  /tmp/vibe.tar.gz" | sha256sum -c - \
+  && mkdir /out \
+  && tar -xzf /tmp/vibe.tar.gz -C /out \
+  && test -x /out/vibe-acp
+
 FROM node:${NODE_VERSION}-trixie-slim
 # Provider CLIs the server starts for agent turns. Bump deliberately.
 ARG CLAUDE_CODE_VERSION=2.1.325
@@ -112,6 +137,7 @@ RUN npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/c
 COPY --from=secret-scan /usr/bin/gitleaks /usr/local/bin/gitleaks
 COPY --from=bws /out/bws /usr/local/bin/bws
 COPY --from=antigravity /out/agy /usr/local/bin/agy
+COPY --from=vibe /out /opt/vibe
 COPY --from=build /out /opt/majordome
 RUN printf '#!/bin/sh\nexec node /opt/majordome/dist/bin.mjs "$@"\n' > /usr/local/bin/majord \
   && chmod 755 /usr/local/bin/majord \
@@ -126,6 +152,7 @@ ENV HOME=/data \
   T3CODE_HOST=0.0.0.0 \
   T3CODE_PORT=3773 \
   DISABLE_AUTOUPDATER=1 \
+  MAJORDOME_VIBE_ACP=/opt/vibe/vibe-acp \
   NODE_ENV=production
 USER node
 WORKDIR /data

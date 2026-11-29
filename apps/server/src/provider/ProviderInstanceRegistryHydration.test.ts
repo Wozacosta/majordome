@@ -104,6 +104,55 @@ describe("deriveProviderInstanceConfigMap", () => {
 
     expect(merged[instanceId]).toBe(settings.providerInstances[instanceId]);
   });
+
+  const mistralId = ProviderInstanceId.make("mistral");
+  const acpRegistry = ProviderDriverKind.make("acpRegistry");
+
+  it("lists Mistral, off, before the owner sets it up", () => {
+    const merged = deriveProviderInstanceConfigMap(settingsWith({}), {});
+
+    expect(merged[mistralId]).toEqual({
+      displayName: "Mistral",
+      driver: acpRegistry,
+      enabled: false,
+      config: { agentId: "mistral-vibe", authMethodId: "browser-auth", prepareWhenEnabled: true },
+    });
+  });
+
+  it("keeps Mistral's agent when a client turns it on with the driver alone", () => {
+    const settings = settingsWith({
+      providerInstances: {
+        [mistralId]: { driver: acpRegistry, enabled: true, config: { enabled: true } },
+      },
+    });
+
+    const merged = deriveProviderInstanceConfigMap(settings, {
+      MAJORDOME_VIBE_ACP: "/usr/local/bin/vibe-acp",
+    });
+
+    expect(merged[mistralId]).toEqual({
+      displayName: "Mistral",
+      driver: acpRegistry,
+      enabled: true,
+      config: {
+        enabled: true,
+        agentId: "mistral-vibe",
+        authMethodId: "browser-auth",
+        prepareWhenEnabled: true,
+        commandPath: "/usr/local/bin/vibe-acp",
+      },
+    });
+  });
+
+  it("leaves an account the owner named mistral on another driver alone", () => {
+    const own = { driver: ProviderDriverKind.make("opencode"), enabled: true };
+    const merged = deriveProviderInstanceConfigMap(
+      settingsWith({ providerInstances: { [mistralId]: own } }),
+      {},
+    );
+
+    expect(merged[mistralId]).toBe(own);
+  });
 });
 
 describe("seedDevReplayInstance", () => {

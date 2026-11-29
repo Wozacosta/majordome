@@ -26,12 +26,38 @@ export function t3CodeHomeRefusal(baseDir: string): string {
  */
 export const hidesCodingTools: boolean = true;
 
-/** The AIs Majordome offers, named by the plan the owner pays for, in the order it offers them. */
+/**
+ * The AIs Majordome offers, named by the plan the owner pays for, in the order it offers them.
+ * Mistral runs through its own agent, Vibe, from the ACP Registry: `agentId` tells it from the
+ * registry's other agents. `instanceId` is the account each AI gets before the owner adds another.
+ */
+export const MISTRAL_AI = {
+  driver: "acpRegistry",
+  agentId: "mistral-vibe",
+  instanceId: "mistral",
+  name: "Mistral",
+} as const;
+
 export const MAJORDOME_AIS = [
-  { driver: "claudeAgent", name: "Claude" },
-  { driver: "codex", name: "ChatGPT" },
-  { driver: "antigravity", name: "Gemini" },
+  { driver: "claudeAgent", instanceId: "claudeAgent", name: "Claude" },
+  { driver: "codex", instanceId: "codex", name: "ChatGPT" },
+  { driver: "antigravity", instanceId: "antigravity", name: "Gemini" },
+  MISTRAL_AI,
 ] as const;
+
+export type MajordomeAi = (typeof MAJORDOME_AIS)[number];
+
+/** The AI an account runs, as Majordome knows it; undefined for one it does not offer. */
+export function majordomeAiOf(provider: {
+  readonly driver: string;
+  readonly registryAgentId?: string | undefined;
+}): MajordomeAi | undefined {
+  return MAJORDOME_AIS.find(
+    (ai) =>
+      ai.driver === provider.driver &&
+      (!("agentId" in ai) || ai.agentId === provider.registryAgentId),
+  );
+}
 
 /** Where Majordome's terms are, linked from each place an AI account is set up. */
 export const MAJORDOME_TERMS_URL = "https://majord.me/terms#ai-accounts";
@@ -50,9 +76,21 @@ export const GEMINI_RISK = {
   body: "Google has cut off Gemini, with no warning, for people using it through apps like Majordome, and an account can be closed entirely. Use a Google account you could lose, not the one with your email and photos, or choose Claude or ChatGPT. Majordome cannot prevent this and is not responsible for it.",
 } as const;
 
-/** Majordome's name for an AI, or `fallback` for one it has no name for. */
-export function majordomeAiDriverName(driver: string, fallback: string): string {
-  return MAJORDOME_AIS.find((ai) => ai.driver === driver)?.name ?? fallback;
+/** Majordome's name for an account's AI, or `fallback` for one it has no name for. */
+export function majordomeAiProviderName(
+  provider: Parameters<typeof majordomeAiOf>[0],
+  fallback: string,
+): string {
+  return majordomeAiOf(provider)?.name ?? fallback;
+}
+
+/** True for the account each AI starts with, which lists show under the AI's own name. */
+export function isFirstMajordomeAccount(provider: {
+  readonly driver: string;
+  readonly registryAgentId?: string | undefined;
+  readonly instanceId: string;
+}): boolean {
+  return majordomeAiOf(provider)?.instanceId === provider.instanceId;
 }
 
 /** What a server the owner runs calls itself, set in the image. */

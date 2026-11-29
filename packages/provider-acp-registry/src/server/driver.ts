@@ -288,12 +288,15 @@ function baseSnapshot(
       ? null
       : (resolveOfficialAcpRegistryIconUrl(input.probe?.probe.icon) ??
         officialAcpRegistryIconUrlForAgentId(input.settings.agentId));
+  const registryAgentId =
+    input.settings.source === "local" ? "" : input.settings.agentId.trim().slice(0, 128);
   return {
     instanceId: input.instanceId,
     driver: DRIVER_KIND,
     ...(input.displayName ? { displayName: input.displayName } : {}),
     ...(input.accentColor ? { accentColor: input.accentColor } : {}),
     ...(iconUrl ? { iconUrl } : {}),
+    ...(registryAgentId ? { registryAgentId } : {}),
     continuation: { groupKey: input.continuationKey },
     enabled: input.settings.enabled,
     installed: input.installed,
@@ -503,6 +506,22 @@ export function buildCheckedAcpRegistrySnapshot(
   });
 }
 
+/** An instance set to prepare itself downloads its agent once it is on: turning it on asked for it. */
+const inspectPreparing = (
+  catalog: AcpRegistrySupport.AcpRegistryCatalog["Service"],
+  settings: AcpRegistrySettings,
+  environment: NodeJS.ProcessEnv,
+) =>
+  catalog.inspect(settings, environment).pipe(
+    Effect.filterOrElse(
+      (inspection) => inspection.status !== "unprepared" || !settings.prepareWhenEnabled,
+      () =>
+        catalog
+          .prepare({ agentId: settings.agentId })
+          .pipe(Effect.andThen(() => catalog.inspect(settings, environment))),
+    ),
+  );
+
 export const checkAcpRegistryProviderStatus = Effect.fn("AcpRegistryDriver.checkProviderStatus")(
   function* <Requirements>(
     input: SnapshotIdentity & {
@@ -520,7 +539,9 @@ export const checkAcpRegistryProviderStatus = Effect.fn("AcpRegistryDriver.check
       return yield* buildInitialAcpRegistrySnapshot(input);
     }
     const catalog = yield* AcpRegistrySupport.AcpRegistryCatalog;
-    const inspected = yield* Effect.result(catalog.inspect(input.settings, input.environment));
+    const inspected = yield* Effect.result(
+      inspectPreparing(catalog, input.settings, input.environment),
+    );
     if (Result.isFailure(inspected)) {
       return buildCheckedAcpRegistrySnapshot({
         ...input,
@@ -588,7 +609,9 @@ export const checkAcpRegistryProviderReadiness = Effect.fn(
     return yield* buildInitialAcpRegistrySnapshot(input);
   }
   const catalog = yield* AcpRegistrySupport.AcpRegistryCatalog;
-  const inspected = yield* Effect.result(catalog.inspect(input.settings, input.environment));
+  const inspected = yield* Effect.result(
+    inspectPreparing(catalog, input.settings, input.environment),
+  );
   const snapshot = buildCheckedAcpRegistrySnapshot({
     ...input,
     checkedAt,
@@ -1214,6 +1237,8 @@ export const AcpRegistryDriver: ProviderDriver<AcpRegistrySettings, AcpRegistryD
       Effect.provideService(AcpRegistrySupport.AcpRegistryCatalog, catalog),
       Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
       Effect.provideService(SecureRandom.SecureRandom, random),
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(Path.Path, path),
     );
     const auth = {
       ...controller,

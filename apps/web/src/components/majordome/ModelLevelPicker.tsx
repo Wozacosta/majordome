@@ -1,5 +1,5 @@
 import type { EnvironmentId, ProviderInstanceId, ServerProvider } from "@t3tools/contracts";
-import { majordomeAiDriverName } from "@t3tools/shared/majordome";
+import { isFirstMajordomeAccount, majordomeAiProviderName } from "@t3tools/shared/majordome";
 import {
   MODEL_LEVEL_WORDS,
   chatLevelChoices,
@@ -22,9 +22,7 @@ const AI_PREFIX = "ai:";
 /** An account's name in the list: its AI's for the first of its kind, its own for another. */
 const accountName = (account: ServerProvider) => {
   const own = account.displayName ?? account.driver;
-  return String(account.instanceId) === String(account.driver)
-    ? majordomeAiDriverName(account.driver, own)
-    : own;
+  return isFirstMajordomeAccount(account) ? majordomeAiProviderName(account, own) : own;
 };
 
 /** Majordome's model choice in the message box: a level, with the model it means on this AI account. */

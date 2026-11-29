@@ -333,6 +333,9 @@ Majordome:
   Claude account's connectors (Gmail, Calendar, Drive), so routines can use them.
 - **ChatGPT (Codex):** in **Settings > AI accounts > Codex**, choose **Continue with ChatGPT**. After
   you sign in, the page fails to load: copy its address and paste it in the field Majordome shows.
+- **Mistral:** in **Settings > AI accounts**, choose **Set up** next to Mistral, then **Sign in**.
+  Sign in on the page it opens; Majordome notices by itself, with nothing to paste back. The link
+  works from any device, so you can also copy it to another one.
 
 Two other ways to sign in to Claude:
 

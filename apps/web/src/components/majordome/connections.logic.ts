@@ -55,7 +55,9 @@ export function connectorState(status: ProviderConnector["status"]): ConnectionS
   }
 }
 
-function aiName(provider: Pick<ServerProvider, "instanceId" | "driver" | "displayName">): string {
+function aiName(
+  provider: Pick<ServerProvider, "instanceId" | "driver" | "displayName" | "registryAgentId">,
+): string {
   return majordomeAiName(provider, resolveProviderInstanceDisplayName(provider));
 }
 

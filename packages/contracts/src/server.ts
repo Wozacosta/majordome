@@ -237,6 +237,8 @@ export const ServerProvider = Schema.Struct({
   // Validate driver-supplied remote icons against the driver's trusted origin.
   iconUrl: Schema.optional(TrimmedNonEmptyString.check(Schema.isMaxLength(2_048))),
   badgeLabel: Schema.optional(TrimmedNonEmptyString),
+  /** The ACP Registry agent an `acpRegistry` instance runs, which tells one agent from another. */
+  registryAgentId: Schema.optional(TrimmedNonEmptyString.check(Schema.isMaxLength(128))),
   continuation: Schema.optional(ServerProviderContinuation),
   showInteractionModeToggle: Schema.optional(Schema.Boolean),
   reportsContextWindow: Schema.optional(Schema.Boolean),

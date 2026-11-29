@@ -46,7 +46,21 @@ export const MODEL_LEVEL_SETTING = {
 export type ModelLevelSettings = Pick<ServerSettings, (typeof MODEL_LEVEL_SETTING)[ModelLevel]>;
 
 /** What a level is worked out from: one AI account and the models it lists. */
-export type ModelLevelAccount = Pick<ServerProvider, "driver" | "instanceId" | "models">;
+export type ModelLevelAccount = Pick<
+  ServerProvider,
+  "driver" | "instanceId" | "models" | "registryAgentId"
+>;
+
+/** A row's key: the driver, or for an ACP Registry agent with a row of its own, both. */
+function modelLevelRowKey(account: Pick<ModelLevelAccount, "driver" | "registryAgentId">) {
+  return account.registryAgentId === undefined
+    ? account.driver
+    : `${account.driver}:${account.registryAgentId}`;
+}
+
+function levelRow(table: ModelLevelTable, account: ModelLevelAccount) {
+  return table.drivers[modelLevelRowKey(account)] ?? table.drivers[account.driver];
+}
 
 /**
  * The table this build ships with, kept word for word in `majordome-model-levels.json`, the copy
@@ -55,7 +69,7 @@ export type ModelLevelAccount = Pick<ServerProvider, "driver" | "instanceId" | "
  * docs/decisions.md, "Choosing the model again").
  */
 export const BUNDLED_MODEL_LEVEL_TABLE: ModelLevelTable = {
-  updatedAt: "2026-11-25",
+  updatedAt: "2026-11-29",
   drivers: {
     claudeAgent: { quick: ["haiku"], everyday: ["sonnet"], powerful: ["opus"] },
     // OpenAI: Sol "for everyday coding, writing", Astra "for demanding work", Luna "most efficient".
@@ -74,6 +88,13 @@ export const BUNDLED_MODEL_LEVEL_TABLE: ModelLevelTable = {
     kiro: { quick: ["haiku"], everyday: ["auto"], powerful: ["opus"] },
     // Grok Build's own default is right for everyday and hard work; only a fast variant is lighter.
     grok: { quick: ["fast"], everyday: [], powerful: [] },
+    // Mistral, through Vibe: Medium is Vibe's own default, Large the flagship, Small and Ministral
+    // the light models. Devstral, the coding family, comes after Mistral's own of each size.
+    "acpRegistry:mistral-vibe": {
+      quick: ["mistral-small", "ministral", "small"],
+      everyday: ["mistral-medium", "medium"],
+      powerful: ["mistral-large", "large"],
+    },
   },
   // Accounts that resell other makers' models (OpenCode, Pi, fx, Cursor, Kiro) list these. One
   // with none of them, such as Muse with its one model, uses its own default throughout.
@@ -152,7 +173,7 @@ export function defaultLevelModel(
     level === "quick"
       ? provider.models.filter((model) => model.supportsTextGeneration !== false)
       : provider.models;
-  const families = [...(table.drivers[provider.driver]?.[level] ?? []), ...table.anyDriver[level]];
+  const families = [...(levelRow(table, provider)?.[level] ?? []), ...table.anyDriver[level]];
   for (const family of families) {
     const model = familyModel(models, family);
     if (model !== undefined) return model.slug;

@@ -121,8 +121,8 @@ export function SettingsProviderAccountsRouteScreen() {
 
 /**
  * One computer's AI accounts as Majordome shows them: Claude first, signed in from the phone
- * through its own page, then ChatGPT and Gemini, then any other account the computer offers a
- * sign-in for. A second Claude account is set up on the computer, where its folder is.
+ * through its own page, then ChatGPT, Gemini and Mistral, then any other account the computer
+ * offers a sign-in for. A second Claude account is set up on the computer, where its folder is.
  */
 function MajordomeComputerAccounts(props: {
   readonly environment: SettingsTarget;
@@ -238,6 +238,10 @@ function MajordomeAiAccountRow(props: {
     reportFailure: false,
     reportDefect: false,
   });
+  const refresh = useAtomCommand(serverEnvironment.refreshProviders, {
+    reportFailure: false,
+    reportDefect: false,
+  });
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const name = assistantAccountName(provider);
@@ -269,6 +273,24 @@ function MajordomeAiAccountRow(props: {
     setPending(false);
     setFailed(result._tag !== "Success" && !isAtomCommandInterrupted(result));
   };
+  // The computer downloads Mistral again when it next checks it.
+  const retryInstall = async () => {
+    setPending(true);
+    await refresh({
+      environmentId: environment.environmentId,
+      input: { instanceId: provider.instanceId },
+    });
+    setPending(false);
+  };
+  const status = failed
+    ? MAJORDOME_AI_SIGN_IN.failed
+    : kind === "setUp"
+      ? null
+      : kind === "installing"
+        ? gt("Installing…")
+        : kind === "installFailed"
+          ? MAJORDOME_AI_SIGN_IN.failed
+          : gt("Signed in");
   return (
     <View className={props.divider ? "border-t border-border-subtle" : undefined}>
       <View
@@ -281,15 +303,15 @@ function MajordomeAiAccountRow(props: {
         <ProviderIcon provider={provider.driver} iconUrl={provider.iconUrl} size={22} />
         <ProviderAccountSummary
           name={name}
-          status={failed ? MAJORDOME_AI_SIGN_IN.failed : kind === "setUp" ? null : gt("Signed in")}
+          status={status}
           email={undefined}
           prominent={props.prominent}
         />
-        {kind !== "setUp" ? null : pending ? (
+        {kind === "installing" || (pending && (kind === "setUp" || kind === "installFailed")) ? (
           <View className="h-11 w-11 items-center justify-center">
             <AppActivityIndicator colorClassName="accent-icon" />
           </View>
-        ) : (
+        ) : kind === "setUp" ? (
           <ControlPill
             variant="primary"
             label={MAJORDOME_AI_SIGN_IN.setUp}
@@ -297,7 +319,14 @@ function MajordomeAiAccountRow(props: {
             disabled={settings === null}
             onPress={() => void setUp()}
           />
-        )}
+        ) : kind === "installFailed" ? (
+          <ControlPill
+            variant="primary"
+            label={MAJORDOME_AI_SIGN_IN.tryAgain}
+            accessibilityLabel={`${MAJORDOME_AI_SIGN_IN.tryAgain} ${name}`}
+            onPress={() => void retryInstall()}
+          />
+        ) : null}
       </View>
     </View>
   );

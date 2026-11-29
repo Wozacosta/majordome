@@ -1,5 +1,10 @@
 import { isLocalLoopbackHost } from "@t3tools/shared/hostClassification";
-import { MAJORDOME_AIS, majordomeAiDriverName } from "@t3tools/shared/majordome";
+import {
+  MAJORDOME_AIS,
+  MISTRAL_AI,
+  majordomeAiOf,
+  majordomeAiProviderName,
+} from "@t3tools/shared/majordome";
 import {
   isProviderAvailable,
   managedCapabilityDenial,
@@ -229,19 +234,20 @@ export function claudeSignsInByLink(input: {
   );
 }
 
-const MAJORDOME_AI_DRIVERS: ReadonlyArray<string> = MAJORDOME_AIS.map((ai) => ai.driver);
-
 /** An account the owner named keeps its name. */
-export function majordomeAiName(provider: Pick<ServerProvider, "driver">, name: string) {
+export function majordomeAiName(
+  provider: Pick<ServerProvider, "driver" | "registryAgentId">,
+  name: string,
+) {
   return name === PROVIDER_DISPLAY_NAMES[provider.driver]
-    ? majordomeAiDriverName(provider.driver, name)
+    ? majordomeAiProviderName(provider, name)
     : name;
 }
 
 /**
- * Majordome's assistant list. Claude, ChatGPT and Gemini come first and in that order, each
- * shown before it is set up; an AI with an account already on the computer shows those accounts.
- * A server Majordome hosts lists nothing else.
+ * Majordome's assistant list. Claude, ChatGPT, Gemini and Mistral come first and in that order,
+ * each shown before it is set up; an AI with an account already on the computer shows those
+ * accounts. A server Majordome hosts lists nothing else.
  */
 export function majordomeWelcomeAgents(
   agents: {
@@ -250,11 +256,11 @@ export function majordomeWelcomeAgents(
   },
   options: { readonly hosted: boolean },
 ) {
-  const offered = MAJORDOME_AI_DRIVERS.flatMap((driver) => {
-    const found = agents.found.filter((provider) => provider.driver === driver);
+  const offered = MAJORDOME_AIS.flatMap((ai) => {
+    const runs = (provider: ServerProvider) => majordomeAiOf(provider) === ai;
+    const found = agents.found.filter(runs);
     if (found.length > 0) return found;
-    const candidates = agents.available.filter((provider) => provider.driver === driver);
-    return candidates.slice(0, 1);
+    return agents.available.filter(runs).slice(0, 1);
   });
   const others = (providers: ReadonlyArray<ServerProvider>) =>
     providers.filter((provider) => !offered.includes(provider));
@@ -286,6 +292,39 @@ export function geminiNeedsSetup(
     state === "signIn" ||
     (state === "attention" && isProviderAvailable(provider))
   );
+}
+
+/**
+ * Whether Mistral's row opens its setup card, which turns it on, waits for its download and signs
+ * in. Like Gemini, Mistral is off until asked for.
+ */
+export function mistralNeedsSetup(
+  provider: ServerProvider,
+  settings: ComputerSettings | null | undefined,
+) {
+  if (
+    majordomeAiOf(provider) !== MISTRAL_AI ||
+    provider.auth.status === "authenticated" ||
+    isBrokenVersion(provider)
+  ) {
+    return false;
+  }
+  return welcomeAgentState(provider, settings) !== "ready";
+}
+
+/**
+ * What Mistral's setup card shows. Once on, the computer downloads Vibe, Mistral's own program,
+ * by itself; it reports a failed download as an error and one under way as not installed yet.
+ */
+export function mistralSetupStep(input: {
+  readonly provider: ServerProvider;
+  readonly settings: ComputerSettings | null | undefined;
+}) {
+  const state = welcomeAgentState(input.provider, input.settings);
+  if (state === "disabled") return "checking";
+  if (state === "ready" || input.provider.auth.status === "authenticated") return "done";
+  if (input.provider.installed) return "signIn";
+  return input.provider.status === "error" ? "installFailed" : "installing";
 }
 
 const RUNNING_INSTALL_PHASES: ReadonlySet<string> = new Set([
@@ -326,6 +365,11 @@ export function codexCardProvider(input: SetupCardInput) {
 /** Gemini's setup card, kept through a rebuild the way Codex's is. */
 export function geminiCardProvider(input: SetupCardInput) {
   return setupCardProvider(input, geminiNeedsSetup);
+}
+
+/** Mistral's setup card, kept through a rebuild the same way. */
+export function mistralCardProvider(input: SetupCardInput) {
+  return setupCardProvider(input, mistralNeedsSetup);
 }
 
 interface SetupCardInput {

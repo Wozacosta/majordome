@@ -171,9 +171,13 @@ The landing page and the README show a short version of this list.
 
 ### First run and wording
 
-- **A welcome that is a short conversation:** Majordome asks your name, which of Claude, ChatGPT
-  or Gemini to think with, where to keep your notes, and what you want help with first. On a server, signing in is a link to open and a code to paste, with no terminal. The
-  phone offers the same three, so a server can be set up from the phone alone.
+- **A welcome that is a short conversation:** Majordome asks your name, which of Claude, ChatGPT,
+  Gemini or Mistral to think with, where to keep your notes, and what you want help with first. On a server, signing in is a link to open and a code to paste, with no terminal. The
+  phone offers the same four, so a server can be set up from the phone alone.
+- **Mistral ready to choose.** T3 Code can add Mistral's agent, Vibe, by hand from the ACP
+  Registry. Majordome lists it as Mistral beside the others, downloads Vibe once it is chosen
+  (a Majordome server carries it), signs in with a link that opens on any device, and gives it
+  Quick, Everyday and Powerful.
 - **A warning before Gemini.** Google has suspended Gemini on accounts used through T3 Code and
   apps like it, so Gemini's setup says so and advises a spare Google account or another AI, and
   each list of AIs says the account is yours and under its maker's terms. T3 Code shows neither.

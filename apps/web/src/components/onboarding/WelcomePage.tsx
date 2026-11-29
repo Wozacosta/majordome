@@ -79,6 +79,8 @@ import {
   isOwnComputer,
   majordomeAiName,
   majordomeWelcomeAgents,
+  mistralCardProvider,
+  mistralNeedsSetup,
   turnedOnInstance,
   welcomeAgentState,
   welcomeOffersPhone,
@@ -111,6 +113,7 @@ import { CodexSetupSection } from "../settings/CodexSetupSection";
 import { readCodexSetupMode } from "../settings/CodexSetupSection.logic";
 import { ClaudeLinkSignIn } from "../majordome/ClaudeLinkSignIn";
 import { GeminiSetup } from "../majordome/GeminiSetup";
+import { MistralSetup } from "../majordome/MistralSetup";
 import { useClaudeSignIn } from "../settings/ClaudeSignInSection.flow";
 import { TerminalViewport } from "../ThreadTerminalDrawer";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
@@ -475,7 +478,7 @@ export function AgentsSection({
   readonly environmentId: EnvironmentId;
   readonly label: string;
   readonly isPrimary: boolean;
-  /** A server Majordome hosts offers Claude, ChatGPT and Gemini and nothing else. */
+  /** A server Majordome hosts offers Claude, ChatGPT, Gemini and Mistral and nothing else. */
   readonly hosted?: boolean;
   /** The rows alone, for a page that says what they are in its own words. */
   readonly bare?: boolean;
@@ -499,6 +502,7 @@ export function AgentsSection({
   const [addingProvider, setAddingProvider] = useState(false);
   const [codexSetupId, setCodexSetupId] = useState<ProviderInstanceId | null>(null);
   const [geminiSetupId, setGeminiSetupId] = useState<ProviderInstanceId | null>(null);
+  const [mistralSetupId, setMistralSetupId] = useState<ProviderInstanceId | null>(null);
   const [cliTerminalFor, setCliTerminalFor] = useState<ProviderInstanceId | null>(null);
   const [linkSignInFor, setLinkSignInFor] = useState<ProviderInstanceId | null>(null);
   const linkSignIn = useClaudeSignIn({
@@ -557,6 +561,19 @@ export function AgentsSection({
     settings: serverConfig?.settings,
   });
   if (listedGemini !== undefined && geminiSetupProvider === null) setGeminiSetupId(null);
+  const [lastMistral, setLastMistral] = useState<ServerProvider | null>(null);
+  const listedMistral =
+    mistralSetupId === null
+      ? undefined
+      : providers?.find((provider) => provider.instanceId === mistralSetupId);
+  if (listedMistral !== undefined && listedMistral !== lastMistral) setLastMistral(listedMistral);
+  const mistralSetupProvider = mistralCardProvider({
+    providers,
+    instanceId: mistralSetupId,
+    last: lastMistral,
+    settings: serverConfig?.settings,
+  });
+  if (listedMistral !== undefined && mistralSetupProvider === null) setMistralSetupId(null);
 
   const openTerminal = (provider: ServerProvider) => {
     if (
@@ -654,6 +671,25 @@ export function AgentsSection({
             // Gemini is off until asked for, and nothing about it can be checked while it is.
             if (!open && state === "disabled") void turnOn(provider);
             setGeminiSetupId(open ? null : provider.instanceId);
+          }}
+        >
+          <T>Set up</T>
+        </Button>
+      );
+    }
+    if (isMajordome && mistralNeedsSetup(provider, serverConfig?.settings)) {
+      const open = mistralSetupId === provider.instanceId;
+      return (
+        <Button
+          size="xs"
+          variant="outline"
+          aria-label={gt("Set up: {agent}", { agent: name })}
+          aria-expanded={open}
+          disabled={!canManageProviders || serverConfig === null}
+          onClick={() => {
+            // Turning Mistral on is what downloads it, so the card has no separate install.
+            if (!open && state === "disabled") void turnOn(provider);
+            setMistralSetupId(open ? null : provider.instanceId);
           }}
         >
           <T>Set up</T>
@@ -808,6 +844,16 @@ export function AgentsSection({
           onClose={() => setGeminiSetupId(null)}
         />
       ) : null}
+      {mistralSetupProvider !== null && serverConfig !== null ? (
+        <MistralSetup
+          key={mistralSetupProvider.instanceId}
+          environmentId={environmentId}
+          name={agentName(mistralSetupProvider)}
+          provider={mistralSetupProvider}
+          settings={serverConfig.settings}
+          onClose={() => setMistralSetupId(null)}
+        />
+      ) : null}
     </>
   );
 
@@ -823,7 +869,8 @@ export function AgentsSection({
           plain={
             isMajordome &&
             (codexNeedsSetup(provider, serverConfig?.settings) ||
-              geminiNeedsSetup(provider, serverConfig?.settings))
+              geminiNeedsSetup(provider, serverConfig?.settings) ||
+              mistralNeedsSetup(provider, serverConfig?.settings))
           }
         />
       ))}

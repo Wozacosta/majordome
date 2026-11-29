@@ -1,3 +1,5 @@
+// @effect-diagnostics nodeBuiltinImport:off - runs the stand-in browser the way Python would.
+import * as NodeChildProcess from "node:child_process";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Layer from "effect/Layer";
@@ -14,7 +16,7 @@ import type * as AcpSchema from "effect-acp/compat";
 import { AcpRequestError } from "effect-acp/errors";
 
 import * as PtyAdapter from "@t3tools/shared/PtyAdapter";
-import { formatFailureDetail, makeAcpRegistryAuth } from "./auth.ts";
+import { browserLinkFromStderr, formatFailureDetail, makeAcpRegistryAuth } from "./auth.ts";
 import * as AcpRegistrySupport from "./AcpRegistrySupport.ts";
 import type * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRuntime";
 
@@ -504,4 +506,75 @@ it("formatFailureDetail handles all cause types and formatting edge cases cleanl
   });
   const expectedLong = `The ACP agent could not complete sign-in. ${"A".repeat(500)}…`;
   assert.strictEqual(formatFailureDetail(baseWithPeriod, longError), expectedLong);
+});
+
+it.effect("sends the page Mistral Vibe opens to the app, never into the ACP stream", () =>
+  Effect.gen(function* () {
+    const page =
+      "https://console.mistral.ai/codestral/cli/authenticate?process_id=1&complete_token=2";
+    const finished = yield* Deferred.make<void>();
+    let browserStdout: string | undefined;
+    const controller = yield* makeAcpRegistryAuth({
+      instanceId,
+      settings: decodeSettings({ agentId: "mistral-vibe" }),
+      cwd: "/workspace",
+      environment: { PATH: "/tools" },
+      onChanged: () => Effect.void,
+      makeRuntime: (spawn, onStderr) =>
+        Effect.succeed({
+          initialize: () =>
+            Effect.succeed({
+              protocolVersion: 2,
+              agentCapabilities: {},
+              authMethods: [{ id: "browser-auth", name: "Sign in through Mistral AI Studio" }],
+            }),
+          handleElicitation: () => Effect.void,
+          authenticate: () =>
+            Effect.gen(function* () {
+              // What Python's webbrowser does with $BROWSER: run it with the page's address.
+              const opened = NodeChildProcess.spawnSync(spawn.env?.BROWSER ?? "", [page], {
+                encoding: "utf8",
+              });
+              browserStdout = opened.stdout;
+              if (onStderr) yield* onStderr(opened.stderr);
+              yield* Deferred.await(finished);
+              return {};
+            }),
+          start: () =>
+            Effect.succeed({
+              sessionId: "verified",
+              initializeResult: { protocolVersion: 2, agentCapabilities: {} },
+              sessionSetupResult: { sessionId: "verified" },
+              modelConfigId: undefined,
+            }),
+          logout: Effect.succeed({}),
+        }),
+    }).pipe(Effect.provideService(AcpRegistrySupport.AcpRegistryCatalog, catalog));
+    const state = (predicate: (state: ProviderAuthState) => boolean) =>
+      controller
+        .subscribe("owner")
+        .pipe(Stream.filter(predicate), Stream.runHead, Effect.map(Option.getOrThrow));
+    yield* state((value) => (value.methods?.length ?? 0) > 0);
+    yield* controller.start("owner", Effect.void, "browser-auth");
+    const waiting = yield* state((value) => value.phase === "waiting");
+    assert.deepEqual(waiting.interaction, {
+      type: "browser",
+      id: "browser-link",
+      url: page,
+      requiresConsent: false,
+    });
+    assert.strictEqual(waiting.authorizationUrl, page);
+    assert.strictEqual(browserStdout, "");
+    yield* Deferred.succeed(finished, undefined);
+    yield* state((value) => value.phase === "succeeded");
+  }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+);
+
+it("reads the stand-in browser's address from the agent's stderr", () => {
+  assert.strictEqual(
+    browserLinkFromStderr("Starting…\nt3-browser-link https://console.mistral.ai/a?b=1\n"),
+    "https://console.mistral.ai/a?b=1",
+  );
+  assert.strictEqual(browserLinkFromStderr("t3-browser-link javascript:alert(1)\n"), undefined);
+  assert.strictEqual(browserLinkFromStderr("https://console.mistral.ai/a\n"), undefined);
 });

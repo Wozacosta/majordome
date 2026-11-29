@@ -725,6 +725,62 @@ describe("acpRegistrySnapshotReadiness", () => {
     }),
   );
 
+  it.effect("downloads an agent set to prepare itself once it is on, and names it", () =>
+    Effect.gen(function* () {
+      const prepared: Array<string> = [];
+      let installed = false;
+      const catalog: AcpRegistrySupport.AcpRegistryCatalog["Service"] = {
+        ...catalogWithInspection({
+          status: "unprepared",
+          agentId: "mistral-vibe",
+          version: "3.1.4",
+          distribution: "binary",
+        }),
+        inspect: () =>
+          Effect.succeed(
+            installed
+              ? {
+                  status: "ready" as const,
+                  agentId: "mistral-vibe",
+                  version: "3.1.4",
+                  distribution: "binary" as const,
+                }
+              : {
+                  status: "unprepared" as const,
+                  agentId: "mistral-vibe",
+                  version: "3.1.4",
+                  distribution: "binary" as const,
+                },
+          ),
+        prepare: (input) =>
+          Effect.sync(() => {
+            prepared.push(input.agentId);
+            installed = true;
+            return {
+              agentId: input.agentId,
+              version: "3.1.4",
+              distribution: "binary" as const,
+              prepared: true as const,
+            };
+          }),
+      };
+      const check = (settings: AcpRegistrySettings) =>
+        checkAcpRegistryProviderReadiness({ ...identity, settings, environment: {} }).pipe(
+          Effect.provideService(AcpRegistrySupport.AcpRegistryCatalog, catalog),
+        );
+
+      const asked = yield* check(decodeSettings({ agentId: "mistral-vibe" }));
+      expect(asked).toMatchObject({ installed: false, registryAgentId: "mistral-vibe" });
+      expect(prepared).toEqual([]);
+
+      const ready = yield* check(
+        decodeSettings({ agentId: "mistral-vibe", prepareWhenEnabled: true }),
+      );
+      expect(ready).toMatchObject({ installed: true, status: "ready" });
+      expect(prepared).toEqual(["mistral-vibe"]);
+    }),
+  );
+
   it("keeps a richer probed catalog when a live session reports one provisional model", () => {
     const provider = providerWithModels(
       [

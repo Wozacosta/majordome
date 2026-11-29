@@ -11,6 +11,7 @@ import {
 import * as NodeUtil from "node:util";
 
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { MISTRAL_AI } from "@t3tools/shared/majordome";
 import type * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -52,8 +53,41 @@ type ProviderInstanceRegistryHydrationEnv =
   // Adapter ids read which subagent threads predate short ids.
   | SqlClient.SqlClient;
 
+/**
+ * Majordome's Mistral account: Mistral's own agent, Vibe, from the ACP Registry, off until the
+ * owner sets it up, then downloaded with no second step. What a client saves when turning it on
+ * keeps the agent it runs. An image that carries Vibe names it in `MAJORDOME_VIBE_ACP`, so a
+ * hosted server downloads nothing.
+ */
+const mistralInstance = (
+  saved: ProviderInstanceConfig | undefined,
+  preinstalled: string | undefined,
+): ProviderInstanceConfig => {
+  if (saved !== undefined && saved.driver !== MISTRAL_AI.driver) return saved;
+  const config =
+    typeof saved?.config === "object" && saved.config !== null
+      ? (saved.config as Record<string, unknown>)
+      : {};
+  const command = preinstalled?.trim();
+  return {
+    displayName: MISTRAL_AI.name,
+    ...saved,
+    driver: ProviderDriverKind.make(MISTRAL_AI.driver),
+    ...(saved === undefined ? { enabled: false } : {}),
+    config: {
+      ...config,
+      agentId: config.agentId || MISTRAL_AI.agentId,
+      // Vibe also offers an API key typed in a terminal; the sign-in page is the plan's.
+      authMethodId: config.authMethodId || "browser-auth",
+      prepareWhenEnabled: true,
+      ...(command && !config.commandPath ? { commandPath: command } : {}),
+    },
+  };
+};
+
 export const deriveProviderInstanceConfigMap = (
   settings: ServerSettings,
+  environment: NodeJS.ProcessEnv = process.env,
 ): ProviderInstanceConfigMap => {
   const merged: Record<string, ProviderInstanceConfig> = { ...settings.providerInstances };
 
@@ -63,6 +97,10 @@ export const deriveProviderInstanceConfigMap = (
     if (instanceId in merged) continue;
     merged[instanceId] = { driver: driver.driverKind };
   }
+  merged[MISTRAL_AI.instanceId] = mistralInstance(
+    merged[MISTRAL_AI.instanceId],
+    environment.MAJORDOME_VIBE_ACP,
+  );
 
   // Probe project-enabled instances even if disabled machine-wide; project threads can still route to them.
   for (const overrides of Object.values(settings.projectSettingsOverrides)) {

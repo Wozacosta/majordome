@@ -23,6 +23,9 @@ import {
   isOwnComputer,
   majordomeAiName,
   majordomeWelcomeAgents,
+  mistralCardProvider,
+  mistralNeedsSetup,
+  mistralSetupStep,
   turnedOnInstance,
   welcomeOffersPhone,
   welcomeTurn,
@@ -299,6 +302,61 @@ describe("majordomeWelcomeAgents", () => {
     );
     expect(listed).toEqual([chatGpt, work]);
     expect(more).toEqual([spare]);
+  });
+});
+
+describe("Mistral", () => {
+  const mistral = (overrides: Partial<ServerProvider> = {}) =>
+    ai("acpRegistry", {
+      instanceId: ProviderInstanceId.make("mistral"),
+      registryAgentId: "mistral-vibe",
+      displayName: "Mistral",
+      ...overrides,
+    });
+  const otherAcp = ai("acpRegistry", {
+    ...turnedOff,
+    instanceId: ProviderInstanceId.make("devin"),
+    registryAgentId: "devin",
+  });
+
+  it("is offered fourth, and the registry's other agents are not", () => {
+    const { listed, more } = majordomeWelcomeAgents(
+      { found: [], available: [mistral(turnedOff), otherAcp, ai("claudeAgent", notSetUp)] },
+      { hosted: true },
+    );
+    expect(listed.map((entry) => entry.instanceId)).toEqual(["claudeAgent", "mistral"]);
+    expect(more).toEqual([]);
+    expect(majordomeAiName(mistral(), "ACP Registry")).toBe("Mistral");
+    expect(majordomeAiName(otherAcp, "ACP Registry")).toBe("ACP Registry");
+  });
+
+  it("opens its setup card from turned off until it is signed in", () => {
+    expect(mistralNeedsSetup(mistral(turnedOff), undefined)).toBe(true);
+    expect(mistralNeedsSetup(mistral({ auth: { status: "unauthenticated" } }), undefined)).toBe(
+      true,
+    );
+    expect(mistralNeedsSetup(mistral(), undefined)).toBe(false);
+    expect(mistralNeedsSetup(otherAcp, undefined)).toBe(false);
+    const card = mistralCardProvider({
+      providers: [],
+      instanceId: ProviderInstanceId.make("mistral"),
+      last: mistral(turnedOff),
+      settings: undefined,
+    });
+    expect(card?.instanceId).toBe("mistral");
+  });
+
+  it("waits for the download the computer starts, then signs in", () => {
+    const step = (overrides: Partial<ServerProvider>) =>
+      mistralSetupStep({ provider: mistral(overrides), settings: undefined });
+
+    expect(step(turnedOff)).toBe("checking");
+    expect(step({ installed: false, status: "warning", auth: { status: "unknown" } })).toBe(
+      "installing",
+    );
+    expect(step(notSetUp)).toBe("installFailed");
+    expect(step({ status: "warning", auth: { status: "unauthenticated" } })).toBe("signIn");
+    expect(step({})).toBe("done");
   });
 });
 
