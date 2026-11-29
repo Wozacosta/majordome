@@ -15,9 +15,11 @@ const file =
 const source =
   process.env.MAJORDOME_PRIVATE_TERMS ??
   (NodeFS.existsSync(file) ? NodeFS.readFileSync(file, "utf8") : "");
+// Hyphens, underscores and runs of spaces read alike, so "my-folder" also catches "My Folder".
+const normalize = (text) => text.toLowerCase().replace(/[-_\s]+/g, " ");
 const terms = source
   .split("\n")
-  .map((term) => term.trim().toLowerCase())
+  .map((term) => normalize(term.trim()))
   .filter((term) => term.length >= 4 && !term.startsWith("#"));
 if (terms.length === 0) process.exit(0);
 
@@ -27,12 +29,15 @@ const masked = (term) => `${term.slice(0, 2)}${"…".padEnd(Math.min(term.length
 const hits = [];
 
 const scan = (path, lineNumber, text) => {
-  const lower = text.toLowerCase();
+  const lower = normalize(text);
   for (const term of terms)
     if (lower.includes(term)) hits.push(`${path}:${lineNumber}  ${masked(term)}`);
 };
 
+const checkIdentity = (label, ident) => scan(label, 1, ident.replace(/^.*<|>.*$/g, ""));
 if (mode === "staged") {
+  checkIdentity("commit author", git(["var", "GIT_AUTHOR_IDENT"]));
+  checkIdentity("committer", git(["var", "GIT_COMMITTER_IDENT"]));
   let path = "";
   let line = 0;
   for (const row of git(["diff", "--cached", "-U0", "--no-color", "--diff-filter=ACMR"]).split(
@@ -50,6 +55,8 @@ if (mode === "staged") {
       .forEach((row, index) => scan("commit message", index + 1, row));
   }
 } else {
+  checkIdentity("last commit author", git(["log", "-1", "--format=%ae"]));
+  checkIdentity("last committer", git(["log", "-1", "--format=%ce"]));
   for (const path of git(["ls-files", "-z", "--", ".", ":!.repos"]).split("\0").filter(Boolean)) {
     let text;
     try {
