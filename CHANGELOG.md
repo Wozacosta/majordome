@@ -3,6 +3,13 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**New**
+
+- **majord.me/delete-account says how to delete your account** from the app, the web or by email,
+  and what is deleted and what is kept.
+
 ## 0.10.106
 
 **New**
