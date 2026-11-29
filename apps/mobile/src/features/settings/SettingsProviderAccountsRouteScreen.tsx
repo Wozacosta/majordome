@@ -53,7 +53,7 @@ import {
   turnOnAiMutation,
 } from "../../majordome/assistantAi.logic";
 import { ClaudeSignInCard } from "../../majordome/ClaudeSignInCard";
-import { loopbackReturn, signInCatchingReturn } from "../../majordome/signInReturn";
+import { loopbackReturn, signInCatchingReturn, untilDelivered } from "../../majordome/signInReturn";
 import { MAJORDOME_AI_SIGN_IN, MAJORDOME_SETTINGS_LABELS } from "../../majordome/settingsRows";
 
 export function SettingsProviderAccountsRouteScreen() {
@@ -537,8 +537,9 @@ function ProviderAccount({
     : [];
   function completeWith(callbackUrl: string) {
     if (!state?.flowId) return;
+    const flowId = state.flowId;
     void run(() =>
-      complete({ environmentId, input: { instanceId, flowId: state.flowId!, callbackUrl } }),
+      untilDelivered(() => complete({ environmentId, input: { instanceId, flowId, callbackUrl } })),
     ).then((sent) => {
       if (sent) setDraft({ id: "", values: {} });
     });

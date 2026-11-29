@@ -4,7 +4,12 @@ vi.mock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.mock("expo-linking", () => ({ createURL: (path: string) => `majordome://${path}` }));
 vi.mock("expo-web-browser", () => ({}));
 
-import { loopbackCallbackUrl, loopbackReturn, signInCatchingReturn } from "./signInReturn";
+import {
+  loopbackCallbackUrl,
+  loopbackReturn,
+  signInCatchingReturn,
+  untilDelivered,
+} from "./signInReturn";
 
 const chatGpt = (redirect: string) =>
   `https://auth.openai.com/api/accounts/authorize?response_type=code&redirect_uri=${encodeURIComponent(redirect)}&state=abc`;
@@ -27,5 +32,28 @@ describe("loopbackReturn", () => {
 
   it("says so when this build cannot listen", async () => {
     expect(await signInCatchingReturn("https://x", { port: 42321, path: "/" })).toBeUndefined();
+  });
+});
+
+describe("untilDelivered", () => {
+  const pause = () => Promise.resolve();
+
+  it("sends again when the first try was lost to a reconnect", async () => {
+    const results = [{ _tag: "Failure" }, { _tag: "Failure" }, { _tag: "Success" }];
+    const send = vi.fn(async () => results.shift()!);
+    expect(await untilDelivered(send, pause)).toEqual({ _tag: "Success" });
+    expect(send).toHaveBeenCalledTimes(3);
+  });
+
+  it("sends once when the computer answers", async () => {
+    const send = vi.fn(async () => ({ _tag: "Success" }));
+    await untilDelivered(send, pause);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives the last failure when the computer never answers", async () => {
+    const send = vi.fn(async () => ({ _tag: "Failure" }));
+    expect(await untilDelivered(send, pause, 3)).toEqual({ _tag: "Failure" });
+    expect(send).toHaveBeenCalledTimes(3);
   });
 });

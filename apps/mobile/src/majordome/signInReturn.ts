@@ -64,3 +64,20 @@ export async function signInCatchingReturn(
   const answered = await requested;
   return answered === null ? null : loopbackCallbackUrl(target, answered);
 }
+
+/**
+ * Sends again until the computer answers. Android drops the connection while the browser is in
+ * front, and what is sent in the second it comes back is lost with no error.
+ */
+export async function untilDelivered<R extends { readonly _tag: string }>(
+  send: () => Promise<R>,
+  pause: () => Promise<unknown> = () => new Promise((resolve) => setTimeout(resolve, 1_500)),
+  attempts = 6,
+): Promise<R> {
+  let result = await send();
+  for (let attempt = 1; attempt < attempts && result._tag !== "Success"; attempt++) {
+    await pause();
+    result = await send();
+  }
+  return result;
+}

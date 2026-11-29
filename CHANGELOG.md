@@ -7,6 +7,12 @@ The section for a version is also the text of its release on GitHub.
 
 Not released yet.
 
+**Fixed**
+
+- **Signing in to ChatGPT from an Android phone no longer stays on "Signing in…".** You came
+  back to the app after approving, but the phone was reconnecting at that moment and the
+  computer never heard the sign-in had finished. The phone now sends it again until it is heard.
+
 ## 0.10.99
 
 **Changed**
