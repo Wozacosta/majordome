@@ -105,6 +105,31 @@ jobs:
           body = re.sub(r"^\s*Not released yet\.\s*$", "", match.group(1), flags=re.M).strip()
           if not body:
               sys.exit("::error::'## Next' in CHANGELOG.md is empty: nothing to ship.")
+          # Several threads write under Next, each with its own **New** / **Fixed** / **Try this**;
+          # the release shows each heading once, in that order, with every entry under it.
+          blocks, order, current = {}, [], None
+          for line in body.split("\n"):
+              heading = re.fullmatch(r"\*\*([^*]+)\*\*\s*", line)
+              if heading:
+                  current = heading.group(1).strip()
+                  if current not in blocks:
+                      blocks[current] = []
+                      order.append(current)
+                  continue
+              blocks.setdefault(current, [])
+              if current not in order:
+                  order.insert(0, current)
+              blocks[current].append(line)
+          known = ["New", "Fixed", "Try this"]
+          order = [name for name in known if name in order] + [n for n in order if n not in known]
+          parts = []
+          for name in order:
+              lines = "\n".join(blocks[name]).strip()
+              lines = re.sub(r"\n\s*\n(?=- )", "\n", lines)
+              if not lines:
+                  continue
+              parts.append(lines if name is None else f"**{name}**\n\n{lines}")
+          body = "\n\n".join(parts)
           text = text[: match.start()] + f"## {version}\n\n{body}\n\n" + text[match.end():]
           open("CHANGELOG.md", "w", encoding="utf-8").write(text)
           EOF
