@@ -2,6 +2,7 @@ import { AppState } from "react-native";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
+  appUpdateReady,
   createAppUpdateDeferral,
   installAppUpdateChecks,
   runAppUpdateCheck,
@@ -300,6 +301,28 @@ describe("runAppUpdateCheck", () => {
 
     expect(client.checkForUpdateAsync).toHaveBeenCalledOnce();
     expect(reentrantStates).toEqual(["checking", "current"]);
+  });
+});
+
+describe("appUpdateReady", () => {
+  it("tells listeners once a downloaded update waits for a restart, and restarts on request", async () => {
+    const client = makeAvailableUpdateClient();
+    const { environment } = makeUpdateEnvironment();
+    const heard = vi.fn();
+    const stop = appUpdateReady.subscribe(heard);
+    expect(appUpdateReady.get()).toBe(false);
+
+    await runAppUpdateCheck({ client, environment });
+
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(appUpdateReady.get()).toBe(true);
+    expect(client.reloadAsync).not.toHaveBeenCalled();
+
+    await runAppUpdateCheck({ applyMode: "immediate", client, environment });
+
+    expect(client.reloadAsync).toHaveBeenCalledTimes(1);
+    expect(appUpdateReady.get()).toBe(false);
+    stop();
   });
 });
 

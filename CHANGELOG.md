@@ -19,8 +19,9 @@ Not released yet.
   AI**. Before, it only changed the level.
 - **The phone app updates itself.** Most improvements now arrive when you open Majordome,
   without a new TestFlight build or a new file to install on Android: the app downloads them
-  and uses them the next time it starts. Changes to the app's native parts still come as a
-  build.
+  and uses them the next time it starts. Once one is downloaded, "An update is ready" shows above
+  the message box with **Restart**, which switches to it at once. Changes to the app's native
+  parts still come as a build.
 
 **Fixed**
 

@@ -56,6 +56,19 @@ export function createAppUpdateDeferral(): AppUpdateDeferral {
 
 const appUpdateDeferral = createAppUpdateDeferral();
 
+const appUpdateReadyListeners = new Set<() => void>();
+
+/** Whether a downloaded update waits for a restart, and a way to hear when one starts to. */
+export const appUpdateReady = {
+  get: () => appUpdateDeferral.pendingInstall && !appUpdateDeferral.installInProgress,
+  subscribe: (listener: () => void) => {
+    appUpdateReadyListeners.add(listener);
+    return () => {
+      appUpdateReadyListeners.delete(listener);
+    };
+  },
+};
+
 interface AppUpdateCheckOptions {
   readonly applyMode?: "background" | "immediate";
   readonly client?: AppUpdateClient;
@@ -324,6 +337,7 @@ function armDeferredAppUpdateInstall(
 ): void {
   if (deferral.pendingInstall) return;
   deferral.pendingInstall = true;
+  if (deferral === appUpdateDeferral) notifyListeners(appUpdateReadyListeners, undefined);
   scheduleDeferredAppUpdateInstall(client, environment, deferral, true);
   environment.onForegroundStay(() => {
     void promptDeferredAppUpdateInstall(client, environment, deferral);

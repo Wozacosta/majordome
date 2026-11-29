@@ -111,6 +111,7 @@ import { pruneNewTaskBranchCheckouts } from "./features/threads/NewTaskDraftRout
 import { installAppUpdateChecks } from "./features/updates/app-updates";
 
 import { isMajordome } from "./majordome/env";
+import { UpdateReadyNotice } from "./majordome/UpdateReadyNotice";
 import { installTalkShortcut } from "./majordome/voice-mode/talkShortcut";
 import { installFreshStart } from "./majordome/freshInstall";
 import { installPhonePush } from "./majordome/phonePush";
@@ -346,6 +347,7 @@ function AppContent() {
                   onStateChange={handleNavigationStateChange}
                 />
                 <Dialog.Host />
+                {isMajordome ? <UpdateReadyNotice /> : null}
                 <ThreadArrangementHost />
                 <ProjectChipIconRasterizer />
               </NativeLayoutMetricsProvider>
