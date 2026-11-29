@@ -1025,8 +1025,8 @@ function ReadyPanel({
               ) : (
                 <>
                   Sign-ins are not copied: each computer has its own. Open the server's{" "}
-                  {accountsPage} page, sign in to Claude, ChatGPT, Gemini or Mistral there, and
-                  follow the link it shows.
+                  {accountsPage} page, sign in to one of the AIs it lists there, and follow the link
+                  it shows.
                   {saved ? <span className="block">{signInLink}</span> : null}
                 </>
               )}

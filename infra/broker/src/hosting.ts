@@ -93,7 +93,10 @@ export function serverName(prefix: string, random: Uint8Array): string {
   return `${prefix}${name}`;
 }
 
-/** Makes the server `name`, the account's from its first start when one is given. */
+/**
+ * Makes the server `name`, the account's from its first start when one is given. `kind` says how
+ * it was got, which decides the AIs it offers: a paid one only those whose makers allow it.
+ */
 export async function launchServer(
   deps: {
     readonly host: Pick<HostClient, "createServer">;
@@ -103,6 +106,7 @@ export async function launchServer(
   },
   name: string,
   ownerAccountId: string | undefined,
+  kind: "paid" | "invite",
 ): Promise<HostedServer> {
   const secret = setupSecret(deps.now() + SETUP_SECRET_TTL_MS, deps.randomBytes(32));
   const { url } = await deps.host.createServer({
@@ -110,6 +114,7 @@ export async function launchServer(
     image: await deps.image(),
     env: {
       MAJORDOME_HOSTED: "1",
+      MAJORDOME_HOSTED_KIND: kind,
       MAJORDOME_SETUP_SECRET: secret,
       ...(ownerAccountId === undefined ? {} : { MAJORDOME_OWNER_ACCOUNT: ownerAccountId }),
     },
@@ -166,7 +171,7 @@ export function makeHosting(deps: {
         throw new BrokerError("invalid_invite", "That invite code is not valid, or was used.");
       }
       try {
-        return await launchServer(deps, name, input.ownerAccountId);
+        return await launchServer(deps, name, input.ownerAccountId, "invite");
       } catch (error) {
         await deps.host.deleteServer(name).catch(() => undefined);
         await deps.invites.release(code);

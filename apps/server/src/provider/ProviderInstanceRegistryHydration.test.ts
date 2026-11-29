@@ -153,6 +153,34 @@ describe("deriveProviderInstanceConfigMap", () => {
 
     expect(merged[mistralId]).toBe(own);
   });
+
+  it("builds no ChatGPT or Gemini account on a paid server, even one the owner saved", () => {
+    const settings = settingsWith({
+      providerInstances: {
+        [instanceId]: { driver: ProviderDriverKind.make("codex"), enabled: true },
+      },
+    });
+    const paid = { MAJORDOME_HOSTED: "1", MAJORDOME_HOSTED_KIND: "paid" };
+
+    const drivers = (environment: Record<string, string>) =>
+      new Set(
+        Object.values(deriveProviderInstanceConfigMap(settings, environment)).map(
+          (instance) => instance.driver,
+        ),
+      );
+
+    // Claude, and Mistral through the ACP Registry: nothing else, Cursor and its like included.
+    expect([...drivers(paid)].toSorted()).toEqual(["acpRegistry", "claudeAgent"]);
+    expect(Object.keys(deriveProviderInstanceConfigMap(settings, paid)).toSorted()).toEqual([
+      "claudeAgent",
+      "mistral",
+    ]);
+    // An invite server, one made before the kind was set, and the owner's own keep all four.
+    for (const environment of [{ MAJORDOME_HOSTED: "1", MAJORDOME_HOSTED_KIND: "invite" }, {}]) {
+      expect(drivers(environment)).toContain(ProviderDriverKind.make("codex"));
+      expect(drivers(environment)).toContain(ProviderDriverKind.make("antigravity"));
+    }
+  });
 });
 
 describe("seedDevReplayInstance", () => {

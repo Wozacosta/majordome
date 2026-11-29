@@ -293,6 +293,9 @@ of your own, no terminal and no Tailscale:
    Claude plan is used.
 4. Press **Start new notes**.
 
+A server you pay for works with Claude or Mistral, whose makers allow their plans on a server
+someone else sells. A server from an invite code offers all four AIs, as one of your own does.
+
 The app calls it your **Majordome server**. To use it from your phone, open
 <https://majord.me/open> on the phone, sign in with the same account, and press **Open**. No code
 is needed ([Phone and notifications](./phone-and-notifications.md)).
@@ -333,6 +336,7 @@ Majordome:
   Claude account's connectors (Gmail, Calendar, Drive), so routines can use them.
 - **ChatGPT (Codex):** in **Settings > AI accounts > Codex**, choose **Continue with ChatGPT**. After
   you sign in, the page fails to load: copy its address and paste it in the field Majordome shows.
+  A Majordome server you pay for does not offer ChatGPT or Gemini.
 - **Mistral:** in **Settings > AI accounts**, choose **Set up** next to Mistral, then **Sign in**.
   Sign in on the page it opens; Majordome notices by itself, with nothing to paste back. The link
   works from any device, so you can also copy it to another one.
@@ -343,7 +347,9 @@ Two other ways to sign in to Claude:
   open the link it prints, approve, and paste the code back. It is the same sign-in as above.
 - **With a token, without connectors:** on a computer where you use Claude, run
   `claude setup-token` and paste the token in **Settings > AI accounts > Claude > Claude sign-in
-  token**. Conversations work, but the server can't reach your email, calendar or files.
+  token**. Conversations work, but the server can't reach your email, calendar or files. A
+  Majordome server does not take a token: Anthropic does not let a service keep one for you. Use
+  **Sign in to Claude** there.
 
 A token wins over a full sign-in for as long as Claude sees it. **Sign in to Claude** removes a
 token saved in Settings, and Majordome leaves out one set as `CLAUDE_CODE_OAUTH_TOKEN` in the

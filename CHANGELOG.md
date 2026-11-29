@@ -31,6 +31,13 @@ The section for a version is also the text of its release on GitHub.
   ChatGPT, a speed option OpenAI keeps for apps it knows may no longer be offered.
 - **The website and the README say plainly that Majordome is an unofficial fork of T3 Code.**
 
+- **A Majordome server you pay for works with Claude or Mistral.** Their makers allow their plans
+  on a server someone else sells; OpenAI asks for its approval first, and Gemini is left out. The
+  welcome page, Settings, the phone and the set-up chat list only these two there. A server from
+  an invite, and one of your own, keep all four. No Majordome server takes a Claude token pasted
+  from `claude setup-token` any more: Sign in to Claude, which finishes on Claude's own page, is
+  the way in there.
+
 **Fixed**
 
 - **You can change your mind within 14 days of starting any server subscription,** on the website
@@ -43,6 +50,8 @@ The section for a version is also the text of its release on GitHub.
 - In the Android app from Google Play, open Get a Majordome server and press Subscribe.
 - Read majord.me/terms#withdrawal before you subscribe.
 - On the phone, tap one of the sleeping cats beside Majordome.
+- On a Majordome server you pay for, open Settings, AI accounts, then Add an AI account: Mistral
+  comes first, then Claude, and nothing else of Majordome's four.
 
 ## 0.10.106
 

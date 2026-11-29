@@ -260,7 +260,7 @@ export function makeBilling(deps: {
     try {
       // A claim taken over may have left half a server behind under this name.
       if (row.appName !== null) await host.deleteServer(name);
-      const server = await launchServer(deps, name, row.accountId);
+      const server = await launchServer(deps, name, row.accountId, "paid");
       await accounts.patch(row.accountId, { madeAt: deps.now(), stoppedAt: null, deleteAt: null });
       return server;
     } catch (error) {

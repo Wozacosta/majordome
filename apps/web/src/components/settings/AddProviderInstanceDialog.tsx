@@ -170,6 +170,8 @@ interface AddProviderInstanceDialogProps {
   readonly showMoreProviders?: boolean;
   /** Majordome's Mistral account, offered first: choosing it sets that account up. */
   readonly mistral?: { readonly provider: ServerProvider; readonly onSetUp: () => void };
+  /** The only drivers the server offers, when it limits them, as a paid Majordome server does. */
+  readonly offeredDrivers?: ReadonlySet<string> | undefined;
 }
 
 export function AddProviderInstanceDialog({
@@ -180,6 +182,7 @@ export function AddProviderInstanceDialog({
   onCreated,
   showMoreProviders: initialShowMoreProviders = false,
   mistral,
+  offeredDrivers,
 }: AddProviderInstanceDialogProps) {
   const gt = useGT();
   const m = useMessages();
@@ -195,14 +198,18 @@ export function AddProviderInstanceDialog({
   // Majordome keeps Antigravity, which it advises against, under Show more.
   const advisedAgainst = (option: ProviderClientDefinition) =>
     isMajordome && option.driverKind === "antigravity";
+  const offered = (option: ProviderClientDefinition) =>
+    isManagedDriverAllowed(managedPolicy, option.driverKind) &&
+    (offeredDrivers === undefined || offeredDrivers.has(option.driverKind));
   const featuredDriverOptions = FEATURED_DRIVER_OPTIONS.filter(
-    (option) => isManagedDriverAllowed(managedPolicy, option.driverKind) && !advisedAgainst(option),
+    (option) => offered(option) && !advisedAgainst(option),
   );
   const moreDriverOptions = [
     ...FEATURED_DRIVER_OPTIONS.filter(advisedAgainst),
     ...MORE_DRIVER_OPTIONS,
-  ].filter((option) => isManagedDriverAllowed(managedPolicy, option.driverKind));
-  const acpRegistryAllowed = isManagedDriverAllowed(managedPolicy, ACP_REGISTRY_DRIVER_KIND);
+  ].filter(offered);
+  const acpRegistryAllowed =
+    offeredDrivers === undefined && isManagedDriverAllowed(managedPolicy, ACP_REGISTRY_DRIVER_KIND);
   const [driver, setDriver] = useState<ProviderDriverKind>(
     () =>
       (featuredDriverOptions[0] ?? moreDriverOptions[0])?.driverKind ??

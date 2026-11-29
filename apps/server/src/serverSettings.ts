@@ -45,6 +45,9 @@ import * as Stream from "effect/Stream";
 import * as SqlClient from "effect/sql/SqlClient";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import { resolveSymlinkTarget } from "@t3tools/shared/symlink";
+import * as HostProcess from "@t3tools/shared/HostProcess";
+import { isDriverOfferedOn, keepsClaudeSignInToken } from "@t3tools/shared/majordome";
+import { withoutNewClaudeSignInTokens } from "./majordome/hostedClaudeToken.ts";
 import * as ServerConfig from "./config.ts";
 import { type DeepPartial, deepMerge } from "@t3tools/shared/Struct";
 import { fromJsonStringPretty, fromLenientJson } from "@t3tools/shared/schemaJson";
@@ -734,11 +737,16 @@ const make = Effect.gen(function* () {
     providers: managedProviders,
     summary: managedPolicy,
   } = yield* ManagedPolicy.ManagedPolicy;
+  const hostEnvironment = yield* HostProcess.Environment;
+  const keepsPastedClaudeTokens = keepsClaudeSignInToken(hostEnvironment);
+  // Short texts move off an AI this server does not offer, as off one a policy leaves out.
+  const isDriverAllowed = (driver: ProviderDriverKind) =>
+    managedProviders.isDriverAllowed(driver) && isDriverOfferedOn(hostEnvironment, driver);
   // Locks are laid over every settings value that leaves this service, never persisted.
   const toEffective = (settings: ServerSettings) =>
     resolveTextGenerationProvider(
       managedProviders.applyLimits(managed.applyLocks(settings)),
-      managedProviders.isDriverAllowed,
+      isDriverAllowed,
     );
   const writeSemaphore = yield* Semaphore.make(1);
   const cacheKey = "settings" as const;
@@ -1241,10 +1249,13 @@ const make = Effect.gen(function* () {
         }
         // An older client echoes a reference as the redacted marker; restore it before vetting so
         // a removed provider's reference is cleared below rather than restored by persistence.
-        const updated = withoutRedirectedSimlockTokens(
+        const echoed = withoutRedirectedSimlockTokens(
           current,
           withEchoedSecretReferences(current, yield* update(current)),
         );
+        const updated = keepsPastedClaudeTokens
+          ? echoed
+          : withoutNewClaudeSignInTokens(current, echoed);
         // Vet before secrets: a variable the policy hides from clients is not one they removed.
         const vetted = managed.vetWrite(current, yield* normalizeServerSettings(updated), patch);
         if (vetted._tag === "Locked") {

@@ -172,7 +172,7 @@ export const MAJORDOME_SERVER = {
     "No computer to leave on? A Majordome server is always on, so Majordome keeps working while your computer is off.",
   title: "An always-on server",
   headline: "Majordome, always on",
-  what: "Routines run while your computer is off. You sign in to your own Claude, ChatGPT, Gemini or Mistral plan.",
+  what: "Routines run while your computer is off. You sign in to your own AI plan.",
   own: {
     name: "Your own server",
     recommended: "Recommended",
@@ -183,7 +183,7 @@ export const MAJORDOME_SERVER = {
   },
   hosted: {
     name: "A Majordome server",
-    what: "Nothing to rent or install. Ready in half a minute.",
+    what: "Nothing to rent or install. Ready in half a minute. Works with Claude or Mistral.",
   },
   renews: `A Majordome server renews by itself until you cancel, in ${CANCEL_PLACE}.`,
   buy: "Subscribe",
