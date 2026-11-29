@@ -7,6 +7,8 @@ The section for a version is also the text of its release on GitHub.
 
 Not released yet.
 
+## 0.10.100
+
 **Changed**
 
 - **On the phone, "Which AI" starts with the AI.** The top row names the AI that answers in this
