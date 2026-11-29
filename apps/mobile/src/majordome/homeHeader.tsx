@@ -7,6 +7,7 @@ import { SymbolView } from "../components/ui/AppSymbol";
 import { AppText as Text, AppTextInput as TextInput } from "../components/ui/AppText";
 import { Button } from "../components/ui/Button";
 import { useContentTopInset } from "../components/ui/useBarInset";
+import { HeaderButlerCats } from "./ButlerCat";
 import { openToday } from "./homeNavigation";
 import { useTodaySummary } from "./todaySummary";
 
@@ -38,6 +39,8 @@ export function TodayStrip() {
 export function HomeHeader(props: {
   readonly onOpenSettings: () => void;
   readonly showsToday: boolean;
+  /** The first chat that needs the owner, whose cat wakes with a letter; null while none does. */
+  readonly askingKey: string | null;
   /** Absent while there is no list to search. */
   readonly search?:
     | {
@@ -96,10 +99,12 @@ export function HomeHeader(props: {
             accessibilityRole="header"
             textRole="largeTitle"
             numberOfLines={1}
-            className="min-w-0 flex-1 font-t3-bold text-foreground"
+            className="min-w-0 shrink font-t3-bold text-foreground"
           >
             Majordome
           </Text>
+          <HeaderButlerCats askingKey={props.askingKey} />
+          <View className="flex-1" />
           {search === undefined ? null : (
             <Pressable
               accessibilityRole="button"

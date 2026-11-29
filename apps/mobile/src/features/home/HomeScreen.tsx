@@ -107,7 +107,6 @@ import { useFabScroll } from "./FabScrollContext";
 import { holdLaunchSplashForHomeRows, settleLaunchSplashHomeRows } from "./home-launch-splash";
 import { useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
 import { ThreadListFilters } from "./ThreadListFilters";
-import { AsleepButlerCats } from "../../majordome/ButlerCat";
 import { isMajordome } from "../../majordome/env";
 import {
   canStartFirstChat,
@@ -550,6 +549,9 @@ export function HomeScreen(props: HomeScreenProps) {
   // The label sits over the first chat that needs the owner, which alone can be a card.
   const needsFirst = needsCount > 0 ? threadListV2Items[0] : undefined;
   const needsFirstKey = needsFirst?.key ?? null;
+  // The chat id, as the needs card uses, so the cat by the title is the one bringing the card.
+  const askingKey =
+    needsFirst?.type === "v2-thread" ? needsFirst.item.thread.id : (needsFirstKey ?? null);
   const needsFirstThread = needsFirst?.type === "v2-thread" ? needsFirst.item.thread : null;
   const needsFirstStatus =
     needsFirstThread === null ? null : resolveThreadListV2RowStatus(needsFirstThread);
@@ -883,6 +885,7 @@ export function HomeScreen(props: HomeScreenProps) {
   const framed = (content: ReactNode) =>
     isMajordome ? (
       <HomeFrame
+        askingKey={askingKey}
         home={home}
         onOpenSettings={props.onOpenSettings}
         searchQuery={props.searchQuery}
@@ -906,8 +909,7 @@ export function HomeScreen(props: HomeScreenProps) {
         >
           <HomeListTop home={home} />
           <View className="grow items-center justify-center px-8">
-            <View className="w-full max-w-[430px] gap-4">
-              <AsleepButlerCats />
+            <View className="w-full max-w-[430px]">
               {offersFirstChat && chatTopics.ready.length > 0 ? (
                 <MajordomeFirstTopics topics={chatTopics} />
               ) : (

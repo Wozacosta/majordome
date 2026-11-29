@@ -188,8 +188,9 @@ The landing page and the README show a short version of this list.
   what it is for, and messages name pages as the app does.
 - **Two butler cats.** A cream cat with a green bowtie and a ginger one with a red bowtie, drawn
   after the owner's own. One holds a letter where the assistant waits for your OK; both sleep
-  where there is nothing to do yet. On the phone they move a little: the cat with the letter pops
-  in, blinks, hops at an OK and shakes its head at a no, and a tap wakes a sleeping one. T3 Code
+  where there is nothing to do yet. On the phone they sit beside the title, asleep until something
+  needs you, and move a little: the cat with the letter pops in, blinks, hops at an OK and shakes
+  its head at a no, and a tap wakes a sleeping one. T3 Code
   has no mascot.
 - **Chats on their own background.** A chat, and the Assistant panel beside a page, sit one step
   lighter than the pages, so the conversation is easy to find.

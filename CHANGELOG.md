@@ -15,9 +15,10 @@ The section for a version is also the text of its release on GitHub.
   subscriptions page. Cancel there, in the Play Store app under your profile, then Payments &
   subscriptions. The Android app from GitHub still pays on majord.me. Deleting your account stops
   a Google Play subscription from renewing.
-- **The butler cats move on the phone.** The cat bringing a request pops up with its letter and
-  blinks now and then. Press OK and it hops, happy; press Not now and it shakes its head. With no
-  chats yet, both cats sleep above Start a topic, and a tap wakes one for a moment. Each move is
+- **The butler cats move on the phone, and live beside its title.** Both sleep next to
+  "Majordome" while nothing needs you; when a chat does, one wakes with its letter. The cat
+  bringing a request pops up on its card and blinks now and then. Press OK and it hops, happy;
+  press Not now and it shakes its head. A tap wakes a sleeping cat for a moment. Each move is
   short, with a light vibration, and none of them loops.
 
 - **The terms say who sells you a server and who handles VAT** on each way of paying (Link, by
@@ -41,7 +42,7 @@ The section for a version is also the text of its release on GitHub.
 
 - In the Android app from Google Play, open Get a Majordome server and press Subscribe.
 - Read majord.me/terms#withdrawal before you subscribe.
-- On the phone with no chats yet, tap one of the sleeping cats.
+- On the phone, tap one of the sleeping cats beside Majordome.
 
 ## 0.10.106
 

@@ -193,6 +193,8 @@ export function HomeFrame(props: {
   readonly onOpenSettings: () => void;
   readonly searchQuery: string;
   readonly onSearchQueryChange: (query: string) => void;
+  /** The first chat that needs the owner, for the cats beside the title; null while none does. */
+  readonly askingKey: string | null;
   /** The chats, drawn while `home.showsList`. */
   readonly children: ReactNode;
 }) {
@@ -229,6 +231,7 @@ export function HomeFrame(props: {
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-screen">
       <HomeHeader
+        askingKey={props.askingKey}
         onOpenSettings={props.onOpenSettings}
         showsToday={ready}
         search={

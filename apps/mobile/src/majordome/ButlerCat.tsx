@@ -141,14 +141,21 @@ function SleepingCat(props: { readonly cat: ButlerCat; readonly size: number }) 
   );
 }
 
-/** Both cats asleep where there is nothing to do yet; a tap wakes one for a moment. */
-export function AsleepButlerCats(props: { readonly size?: number }) {
-  const size = props.size ?? 64;
+/**
+ * The pair beside home's title, always there: both asleep while nothing needs the owner, and the
+ * cat for the first chat that does awake with its letter. A tap wakes a sleeping one.
+ */
+export function HeaderButlerCats(props: { readonly askingKey: string | null }) {
+  const asking = props.askingKey === null ? null : butlerCatFor(props.askingKey);
   return (
-    <View className="flex-row justify-center gap-1">
-      {BUTLER_CATS.map((cat) => (
-        <SleepingCat key={cat} cat={cat} size={size} />
-      ))}
+    <View className="flex-row items-center" accessible={false}>
+      {BUTLER_CATS.map((cat) =>
+        cat === asking && props.askingKey !== null ? (
+          <AskingButlerCat key={cat} requestKey={props.askingKey} size={34} />
+        ) : (
+          <SleepingCat key={cat} cat={cat} size={34} />
+        ),
+      )}
     </View>
   );
 }
