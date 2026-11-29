@@ -1,0 +1,104 @@
+name: Majordome deploy
+
+# After a release, moves the owner's own hosted servers (MAJORDOME_FLY_APPS, a repository
+# variable) to the release's server image, by digest, and reads back the version each reports.
+# Customers' servers update themselves through the address broker each night; the owner's OVH
+# server pulls the new image on its own timer, and installed Mac apps through their updater.
+
+on:
+  workflow_run:
+    workflows: ["Majordome release"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Released version to deploy, for example 0.10.103."
+        required: true
+        type: string
+
+concurrency:
+  group: majordome-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  deploy:
+    name: Update the owner's servers
+    if: >-
+      github.repository == 'Wozacosta/majordome' && (
+        github.event_name == 'workflow_dispatch' || (
+          github.event.workflow_run.conclusion == 'success' &&
+          startsWith(github.event.workflow_run.head_branch, 'v')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      FLY_APPS: ${{ vars.MAJORDOME_FLY_APPS }}
+      RAW_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.event.workflow_run.head_branch }}
+    steps:
+      - name: Wait for the server image
+        id: image
+        run: |
+          set -euo pipefail
+          version="${RAW_VERSION#v}"
+          tag="v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          for attempt in $(seq 1 80); do
+            state="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow container-image.yml --branch "$tag" \
+              --limit 1 --json status,conclusion --jq 'first | if . == null then "missing" else "\(.status)/\(.conclusion)" end')"
+            case "$state" in
+              completed/success)
+                if digest="$(gh release download "$tag" --repo "$GITHUB_REPOSITORY" -p image-digest.txt -O - 2>/dev/null)"; then
+                  digest="$(tr -d '[:space:]' <<<"$digest")"
+                  [ -n "$digest" ] && { echo "digest=$digest" >> "$GITHUB_OUTPUT"; exit 0; }
+                fi ;;
+              completed/*) echo "::error::Container image for $tag did not pass ($state)."; exit 1 ;;
+            esac
+            sleep 30
+          done
+          echo "::error::No image digest for $tag after 40 minutes."
+          exit 1
+
+      - name: Update the Fly servers
+        id: fly
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+          VERSION: ${{ steps.image.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FLY_APPS// }" ]; then
+            echo "::notice::MAJORDOME_FLY_APPS is empty: no Fly server to update."
+            exit 0
+          fi
+          curl -fsSL https://fly.io/install.sh | sh >/dev/null
+          export PATH="$HOME/.fly/bin:$PATH"
+          {
+            echo "### Majordome $VERSION"
+            echo
+            echo "| Server | Version |"
+            echo "| --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          failed=0
+          for app in $FLY_APPS; do
+            for machine in $(flyctl machine list --app "$app" --json | jq -r '.[].id'); do
+              flyctl machine update "$machine" --app "$app" \
+                --image "ghcr.io/wozacosta/majordome@$DIGEST" --yes
+            done
+            reported="none"
+            for attempt in $(seq 1 30); do
+              reported="$(curl -fsS -m 10 "https://$app.fly.dev/.well-known/t3/environment" | jq -r '.serverVersion' 2>/dev/null || echo none)"
+              [ "$reported" = "$VERSION" ] && break
+              sleep 10
+            done
+            echo "| $app | $reported |" >> "$GITHUB_STEP_SUMMARY"
+            [ "$reported" = "$VERSION" ] || { echo "::error::$app reports $reported, not $VERSION."; failed=1; }
+          done
+          {
+            echo
+            echo "The OVH server pulls the new image within 15 minutes. Installed Mac apps are offered it by their updater. Phones: \`vp run mobile:ship\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$failed"

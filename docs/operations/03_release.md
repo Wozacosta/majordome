@@ -11,18 +11,27 @@ notarizes it, and publishes `Majordome-<version>-<arch>.dmg`, the zips and the u
 repository's latest release for updates. The workflow publishes nothing else: no web app, Windows
 or Linux build. The `obrain` npm package is published by hand, see [obrain](#obrain).
 
-To cut a release, push a tag, or run **Majordome release** from the Actions tab with a version:
+To ship, run **Majordome ship** from the Actions tab, or:
 
 ```sh
-git tag v0.2.0 && git push origin v0.2.0
+gh workflow run majordome-ship.yml -R Wozacosta/majordome   # -f version=0.11.0 to choose it
 ```
 
-Tag the commit that names the version in `CHANGELOG.md`. That commit only changes the changelog,
-so it does not need a CI run of its own: tag it as soon as the commit before it is green on
-`main`: CI, First run and Majordome scenarios.
+It waits until `main` is green (CI, First run and Majordome scenarios), names `CHANGELOG.md`'s
+`## Next` section after the next patch version, commits that, tags it and pushes both with the
+`SHIP_DEPLOY_KEY` deploy key: a tag pushed with the workflow's own token would start nothing. It
+does nothing when `main` is already released, and fails when `## Next` is missing or empty.
 
-Wait for them with `scripts/ci-wait.sh <ref>`, never with a loop of your own: it takes a short
-commit id, stops when no run exists, and exits 1 when a run failed.
+The tag starts **Majordome release** and **Container image**, as a tag pushed by hand does. When
+the release succeeds, **Majordome deploy** moves the apps in the `MAJORDOME_FLY_APPS` variable
+(the owner's own servers; `FLY_API_TOKEN` is a deploy token for them) to the release's image by
+digest and writes the version each reports in its summary; run it by hand with a version to
+redeploy. Customers' servers update each night through the broker, the OVH server pulls the new
+image every 15 minutes (a cron line on it, `majordome-self-update`), installed Mac apps get it
+from their updater, and phones from `vp run mobile:ship`.
+
+Pushing a tag by hand still works: tag the changelog commit once the commit before it is green,
+which `scripts/ci-wait.sh <ref>` waits for (never a loop of your own).
 
 The tag sets the app's version; nothing is committed back. Installed apps only move to a higher
 version, and a version with a suffix (`0.2.0-beta.1`) becomes a prerelease they never see. For a

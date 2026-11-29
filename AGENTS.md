@@ -16,8 +16,9 @@ threads for your subject. Say which plan or thread your answer builds on.
 
 - **Every AI account, never one.** Each surface offers every AI account Majordome supports
   (Claude, ChatGPT, Gemini, Mistral). Never write "Claude plan" or "Claude only".
-- **Ship it yourself.** Finished user-visible work goes to `main`, is released and installed
-  without asking; `vp run mobile:ship` for the phone. End by saying what is live where.
+- **Ship it yourself.** Finished user-visible work goes to `main` and out without asking:
+  `gh workflow run majordome-ship.yml -R Wozacosta/majordome` releases it and updates the servers,
+  `vp run mobile:ship` updates the phones. End by saying what is live where.
 - **Look at your UI change, delegated threads too,** in a throwaway copy:
   `node scripts/first-run/start.ts <scratch home> 127.0.0.1 <port> [--replay]` from the repo root.
   Not `vp run dev`: it keeps the real HOME and opens the owner's notes folder. One copy at a time,

@@ -1,0 +1,123 @@
+name: Majordome ship
+
+# One button for a release: waits for main to be green, names CHANGELOG.md's "## Next" section
+# after the next version, commits it and tags it. The tag is pushed with a deploy key, not the
+# workflow's own token, because only then does it start "Majordome release" and "Container
+# image" as a tag pushed from a laptop does; "Majordome deploy" follows the release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to ship, for example 0.11.0. Empty: the next patch after the latest tag."
+        required: false
+        type: string
+
+concurrency:
+  group: majordome-ship
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  ship:
+    name: Name the version and tag it
+    if: github.repository == 'Wozacosta/majordome'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: main
+          fetch-depth: 0
+          ssh-key: ${{ secrets.SHIP_DEPLOY_KEY }}
+
+      - name: Wait for main to be green
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          for attempt in $(seq 1 90); do
+            runs="$(gh run list --repo "$GITHUB_REPOSITORY" --commit "$sha" --limit 50 \
+              --json workflowName,status,conclusion)"
+            pending=0
+            for workflow in "CI" "First run" "Majordome scenarios"; do
+              state="$(jq -r --arg w "$workflow" \
+                '[.[] | select(.workflowName == $w)] | first | if . == null then "missing" else "\(.status)/\(.conclusion)" end' <<<"$runs")"
+              case "$state" in
+                completed/success) ;;
+                completed/*) echo "::error::$workflow did not pass on $sha ($state)."; exit 1 ;;
+                *) pending=1 ;;
+              esac
+            done
+            [ "$pending" = 0 ] && { echo "main ($sha) is green."; exit 0; }
+            sleep 30
+          done
+          echo "::error::Checks on $sha did not finish in 45 minutes."
+          exit 1
+
+      - name: Pick the version
+        id: version
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if git tag --points-at HEAD | grep -qE '^v[0-9]'; then
+            echo "::notice::HEAD is already released as $(git tag --points-at HEAD | head -1); nothing to ship."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          version="${REQUESTED#v}"
+          if [ -z "$version" ]; then
+            latest="$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' | grep -vE -- '-' | sed 's/^v//' | sort -V | tail -1)"
+            IFS=. read -r major minor patch <<<"$latest"
+            version="$major.$minor.$((patch + 1))"
+          fi
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$version' is not a version like 1.2.3."; exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "::error::v$version already exists."; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Name the changelog section
+        if: steps.version.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF'
+          import os, re, sys
+          version = os.environ["VERSION"]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          match = re.search(r"^## Next\n(.*?)(?=^## )", text, flags=re.M | re.S)
+          if not match:
+              sys.exit("::error::CHANGELOG.md has no '## Next' section: nothing to ship.")
+          body = re.sub(r"^\s*Not released yet\.\s*$", "", match.group(1), flags=re.M).strip()
+          if not body:
+              sys.exit("::error::'## Next' in CHANGELOG.md is empty: nothing to ship.")
+          text = text[: match.start()] + f"## {version}\n\n{body}\n\n" + text[match.end():]
+          open("CHANGELOG.md", "w", encoding="utf-8").write(text)
+          EOF
+
+      - name: Commit, tag and push
+        if: steps.version.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -am "docs: changelog for $VERSION"
+          git tag "v$VERSION"
+          git push origin HEAD:main "v$VERSION"
+          {
+            echo "### Shipping $VERSION"
+            echo
+            echo "Tagged \`v$VERSION\` on \`$(git rev-parse --short HEAD)\`. Majordome release and Container image start from the tag; Majordome deploy follows the release."
+          } >> "$GITHUB_STEP_SUMMARY"
