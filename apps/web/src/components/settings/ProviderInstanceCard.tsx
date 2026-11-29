@@ -51,7 +51,7 @@ import { Switch } from "../ui/switch";
 import { ManagedControl, ManagedNotice } from "../ManagedPolicy";
 import { managedInstanceLocks, useManagedPolicy } from "../../state/managedPolicy";
 import { disallowedProviderMessage, isManagedDriverAllowed } from "@t3tools/contracts";
-import { majordomeAiOf } from "@t3tools/shared/majordome";
+import { GEMINI_RISK, majordomeAiOf } from "@t3tools/shared/majordome";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import type {
@@ -712,6 +712,8 @@ interface ProviderInstanceCardProps {
   readonly mode: "list" | "editor";
   readonly selected?: boolean | undefined;
   readonly onSelect?: (() => void) | undefined;
+  /** Shown in place of the switch, for an AI Majordome offers that has no account on. */
+  readonly onSetUp?: (() => void) | undefined;
   readonly readOnly?: boolean | undefined;
   readonly canWriteSettings?: boolean;
   readonly onUpdate: (nextInstance: ProviderInstanceConfig) => Promise<boolean>;
@@ -786,6 +788,7 @@ export function ProviderInstanceCard({
   mode,
   selected = false,
   onSelect,
+  onSetUp,
   readOnly = false,
   canWriteSettings = true,
   onUpdate,
@@ -1219,6 +1222,8 @@ export function ProviderInstanceCard({
                 >
                   {updateProgress ? (
                     gt("Updating · {progress}", { progress: updateProgress })
+                  ) : onSetUp && instance.driver === "antigravity" ? (
+                    <span className="text-warning-foreground">{GEMINI_RISK.short}</span>
                   ) : (
                     <>
                       {summary.headline}
@@ -1247,12 +1252,23 @@ export function ProviderInstanceCard({
           ) : null}
           {/* The policy refuses switching it on; switching it off stays the user's call. */}
           <ManagedControl reason={enabled ? undefined : managedDriverReason}>
-            <Switch
-              checked={enabled}
-              disabled={readOnly || (projectOverride !== undefined && !canWriteSettings)}
-              onCheckedChange={(checked) => updateEnabled(Boolean(checked))}
-              aria-label={gt("Enable {provider}", { provider: displayName })}
-            />
+            {onSetUp ? (
+              <Button
+                size="xs"
+                variant="outline"
+                onClick={onSetUp}
+                aria-label={gt("Set up: {agent}", { agent: displayName })}
+              >
+                <T>Set up</T>
+              </Button>
+            ) : (
+              <Switch
+                checked={enabled}
+                disabled={readOnly || (projectOverride !== undefined && !canWriteSettings)}
+                onCheckedChange={(checked) => updateEnabled(Boolean(checked))}
+                aria-label={gt("Enable {provider}", { provider: displayName })}
+              />
+            )}
           </ManagedControl>
         </span>
       </div>

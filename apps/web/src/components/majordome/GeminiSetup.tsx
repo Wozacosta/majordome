@@ -69,7 +69,10 @@ export function GeminiRiskAlert({ className }: { readonly className?: string }) 
   );
 }
 
-/** Gemini's setup on the welcome page: the download, then the sign-in with a link and a code. */
+/**
+ * Gemini's setup on the welcome page and in Settings: the download, then the sign-in with a link
+ * and a code.
+ */
 export function GeminiSetup({
   environmentId,
   environmentLabel,
@@ -83,8 +86,9 @@ export function GeminiSetup({
   /** What the row above calls this AI. */
   readonly name: string;
   readonly provider: ServerProvider;
-  readonly settings: ServerSettings;
-  readonly onClose: () => void;
+  readonly settings: Pick<ServerSettings, "providerInstances" | "projectSettingsOverrides">;
+  /** Where the card can be closed, as on the welcome page; Settings keeps it until it is done. */
+  readonly onClose?: (() => void) | undefined;
 }) {
   const { instanceId } = provider;
   const target = { environmentId, input: { instanceId } };
@@ -161,7 +165,7 @@ export function GeminiSetup({
           {problem}
         </p>
       ) : null}
-      {step === "installing" ? null : (
+      {step === "installing" || onClose === undefined ? null : (
         <div className="flex justify-end">
           <Button size="xs" variant="ghost-muted" onClick={onClose}>
             Close

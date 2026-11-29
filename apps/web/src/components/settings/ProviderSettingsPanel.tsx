@@ -47,7 +47,20 @@ import { m as resolveNow, type MessageResolver } from "../../i18n/messages";
 
 import { isDesktopLocalConnectionTarget } from "../../connection/desktopLocal";
 import { isMajordome } from "../../env";
+import { MAJORDOME_AIS, MISTRAL_AI, majordomeAiOf } from "@t3tools/shared/majordome";
+import {
+  majordomeAiOfAccount,
+  majordomeAisToSetUp,
+  unlistedMajordomeAccounts,
+} from "../majordome/aiAccounts.logic";
+import { GeminiSetup } from "../majordome/GeminiSetup";
+import { MistralSetup } from "../majordome/MistralSetup";
 import { ModelLevelsSettings } from "../majordome/ModelLevelsSettings";
+import {
+  geminiNeedsSetup,
+  mistralNeedsSetup,
+  turnedOnInstance,
+} from "../../onboarding/welcomePage.logic";
 import {
   useEnvironmentSettings,
   usePersistEnvironmentProviderInstanceMutation,
@@ -764,6 +777,8 @@ export function EnvironmentProviderSettings({
   );
 
   const rows: InstanceRow[] = [];
+  const liveOf = (row: InstanceRow) =>
+    serverProviders.find((candidate) => candidate.instanceId === row.instanceId);
   const visibleDriverKinds = new Set<ProviderDriverKind>(
     visibleProviderSettings.map((providerSettings) => providerSettings.provider),
   );
@@ -811,6 +826,36 @@ export function EnvironmentProviderSettings({
       });
     }
   }
+
+  // Majordome lists each AI it offers, first and in its order, even before it is set up.
+  if (isMajordome) {
+    const listed = rows.map((row) => row.instanceId);
+    for (const provider of unlistedMajordomeAccounts(listed, serverProviders)) {
+      rows.push({
+        instanceId: provider.instanceId,
+        explicitInstance: { driver: provider.driver, enabled: false },
+        driver: provider.driver,
+        isDefault: true,
+      });
+    }
+    const order = (row: InstanceRow) => {
+      const ai = majordomeAiOfAccount(row.explicitInstance ?? { driver: row.driver }, liveOf(row));
+      return ai === undefined ? MAJORDOME_AIS.length : MAJORDOME_AIS.indexOf(ai);
+    };
+    rows.sort((left, right) => order(left) - order(right));
+  }
+  const mistralProvider = isMajordome
+    ? serverProviders.find(
+        (provider) =>
+          provider.instanceId === MISTRAL_AI.instanceId && majordomeAiOf(provider) === MISTRAL_AI,
+      )
+    : undefined;
+  const aisToSetUp = majordomeAisToSetUp(
+    rows.map((row) => ({
+      instance: row.explicitInstance ?? { driver: row.driver },
+      provider: liveOf(row),
+    })),
+  );
 
   const targetInstanceMissing =
     targetInstanceId !== undefined &&
@@ -873,6 +918,15 @@ export function EnvironmentProviderSettings({
   const enableInstance = useStableCallback(
     (instanceId: ProviderInstanceId, next: ProviderInstanceConfig) =>
       persistInstance(instanceId, next),
+  );
+
+  const setUpInstance = useStableCallback(
+    async (instanceId: ProviderInstanceId, instance: ProviderInstanceConfig) => {
+      setSelectedInstanceId(instanceId);
+      if (await persistInstance(instanceId, turnedOnInstance(instance))) {
+        void refreshServerProviders({ environmentId, input: { instanceId } });
+      }
+    },
   );
 
   const deleteInstance = useStableCallback(
@@ -971,6 +1025,7 @@ export function EnvironmentProviderSettings({
     runProviderUpdate,
     updateInstance,
     enableInstance,
+    setUpInstance,
     deleteInstance,
     resetDefaultInstance,
     writeProjectOverride,
@@ -985,6 +1040,21 @@ export function EnvironmentProviderSettings({
   const renderProviderInstance = (row: InstanceRow, mode: "list" | "editor") => {
     const showProjectOverride =
       representativeProjectId !== undefined && supportsProjectProviderOverrides;
+    const liveProvider = liveOf(row);
+    const instance = row.explicitInstance ?? { driver: row.driver };
+    const ai = isMajordome ? majordomeAiOfAccount(instance, liveProvider) : undefined;
+    const aiSetup =
+      mode === "editor" &&
+      !readOnly &&
+      liveProvider !== undefined &&
+      resolveProviderInstanceEnabled(instance)
+        ? ai?.driver === "acpRegistry" && mistralNeedsSetup(liveProvider, settings)
+          ? "mistral"
+          : ai?.driver === "antigravity" && geminiNeedsSetup(liveProvider, settings)
+            ? "gemini"
+            : null
+        : null;
+    const aiName = instance.displayName?.trim() || ai?.name || row.driver;
     return (
       <ProviderInstanceRow
         key={row.instanceId}
@@ -999,7 +1069,26 @@ export function EnvironmentProviderSettings({
         selected={mode === "list" && selectedRow?.instanceId === row.instanceId}
         readOnly={readOnly}
         canWriteSettings={canWriteSettings}
-        liveProvider={serverProviders.find((candidate) => candidate.instanceId === row.instanceId)}
+        liveProvider={liveProvider}
+        setUp={ai !== undefined && aisToSetUp.has(ai) && !readOnly && !showProjectOverride}
+        aiSetup={
+          aiSetup === "mistral" && liveProvider !== undefined ? (
+            <MistralSetup
+              environmentId={environmentId}
+              name={aiName}
+              provider={liveProvider}
+              settings={settings}
+            />
+          ) : aiSetup === "gemini" && liveProvider !== undefined ? (
+            <GeminiSetup
+              environmentId={environmentId}
+              environmentLabel={environmentLabel}
+              name={aiName}
+              provider={liveProvider}
+              settings={settings}
+            />
+          ) : undefined
+        }
         isUpdateDispatching={updatingProviderInstanceIds.has(row.instanceId)}
         showProjectOverride={showProjectOverride}
         projectOverrideValue={
@@ -1252,6 +1341,22 @@ export function EnvironmentProviderSettings({
           environmentLabel={environmentLabel}
           onOpenChange={setIsAddInstanceDialogOpen}
           onCreated={setSelectedInstanceId}
+          {...(mistralProvider
+            ? {
+                mistral: {
+                  provider: mistralProvider,
+                  onSetUp: () => {
+                    const row = rows.find(
+                      (candidate) => candidate.instanceId === mistralProvider.instanceId,
+                    );
+                    void setUpInstance(
+                      mistralProvider.instanceId,
+                      row?.explicitInstance ?? { driver: mistralProvider.driver },
+                    );
+                  },
+                },
+              }
+            : {})}
         />
       ) : null}
     </>
@@ -1276,6 +1381,10 @@ interface ProviderInstanceRowActions {
     instanceId: ProviderInstanceId,
     next: ProviderInstanceConfig,
   ) => Promise<boolean>;
+  readonly setUpInstance: (
+    instanceId: ProviderInstanceId,
+    instance: ProviderInstanceConfig,
+  ) => Promise<void>;
   readonly deleteInstance: (
     instanceId: ProviderInstanceId,
     instance: ProviderInstanceConfig,
@@ -1306,6 +1415,8 @@ function ProviderInstanceRow({
   readOnly,
   canWriteSettings,
   liveProvider,
+  setUp,
+  aiSetup,
   isUpdateDispatching,
   showProjectOverride,
   projectOverrideValue,
@@ -1326,6 +1437,10 @@ function ProviderInstanceRow({
   readonly readOnly: boolean;
   readonly canWriteSettings: boolean;
   readonly liveProvider: ServerProvider | undefined;
+  /** A Majordome AI with no account on: its row offers Set up in place of the switch. */
+  readonly setUp: boolean;
+  /** Majordome's own setup for the AI, shown in place of the provider's while it is needed. */
+  readonly aiSetup: ReactNode;
   readonly isUpdateDispatching: boolean;
   readonly showProjectOverride: boolean;
   readonly projectOverrideValue: boolean | undefined;
@@ -1390,6 +1505,11 @@ function ProviderInstanceRow({
       mode={mode}
       selected={selected}
       onSelect={mode === "list" ? () => actions.selectInstance(instanceId) : undefined}
+      onSetUp={
+        mode === "list" && setUp
+          ? () => void actions.setUpInstance(instanceId, instance)
+          : undefined
+      }
       readOnly={readOnly}
       runtime={
         mode === "editor" && codexSetupMode === "managed" ? (
@@ -1402,7 +1522,9 @@ function ProviderInstanceRow({
       }
       canWriteSettings={canWriteSettings}
       setup={
-        mode === "editor" && driver === "antigravity" ? (
+        aiSetup ? (
+          aiSetup
+        ) : mode === "editor" && driver === "antigravity" ? (
           <ProviderSetupSection
             environmentId={environmentId}
             environmentLabel={environmentLabel}

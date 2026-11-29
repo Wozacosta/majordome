@@ -3,6 +3,23 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **Every AI can be set up from Settings on the computer.** AI accounts listed only the AIs that
+  were on, so once past the welcome page there was no way to turn on Gemini or Mistral. Claude,
+  ChatGPT, Gemini and Mistral are now always listed, first and in that order; one with no account
+  on shows **Set up** in place of its switch, which turns it on and opens the same setup as the
+  welcome page. Turning an AI off brings **Set up** back.
+- **Mistral comes first in Add an AI account,** and choosing it sets Mistral up. **Antigravity**
+  there says "Not recommended" and, once chosen, why: Google has closed accounts used this way.
+
+**Try this**
+
+- In Settings > AI accounts, choose **Set up** next to Mistral: it downloads, then **Sign in**
+  opens Mistral's page.
+
 ## 0.10.103
 
 **Fixed**

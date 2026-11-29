@@ -190,6 +190,50 @@ describe("AddProviderInstanceDialog environment routing", () => {
     });
   });
 
+  it("offers Mistral first and sets up its account when chosen", async () => {
+    setup();
+    const onSetUp = vi.fn();
+    const mistral = {
+      provider: {
+        instanceId: "mistral",
+        driver: ProviderDriverKind.make("acpRegistry"),
+        registryAgentId: "mistral-vibe",
+      } as never,
+      onSetUp,
+    };
+    await using _screen = await render(
+      <AddProviderInstanceDialog
+        open
+        environmentId={remoteEnvironmentId}
+        environmentLabel="Remote device"
+        onOpenChange={actions.onOpenChange}
+        mistral={mistral}
+      />,
+    );
+    const choices = [...document.querySelectorAll("button, [role='radio']")].map((element) =>
+      element.textContent?.trim(),
+    );
+    expect(choices.indexOf("Mistral")).toBeLessThan(choices.indexOf("Codex"));
+
+    await click("Mistral");
+    expect(onSetUp).toHaveBeenCalledOnce();
+    expect(actions.onOpenChange).toHaveBeenCalledWith(false);
+    expect(settingsHooks.mutate).not.toHaveBeenCalled();
+  });
+
+  it("marks Antigravity as not recommended and warns once it is chosen", async () => {
+    setup();
+    await using _screen = await render(dialog());
+    const antigravity = [...document.querySelectorAll<HTMLElement>('[role="radio"]')].find(
+      (element) => element.textContent?.includes("Antigravity"),
+    );
+    expect(antigravity?.textContent).toContain("Not recommended");
+    expect(document.body.textContent).not.toContain("Google may close your account");
+
+    await act(async () => antigravity!.click());
+    expect(document.body.textContent).toContain("Google may close your account");
+  });
+
   it("keeps fx and the ACP Registry under Show more", async () => {
     setup();
     await using _screen = await render(dialog());

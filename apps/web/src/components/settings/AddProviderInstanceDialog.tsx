@@ -1,6 +1,10 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m as resolveMessage } from "~/i18n/messages";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
+import { GEMINI_RISK, MISTRAL_AI } from "@t3tools/shared/majordome";
+import type { ServerProvider } from "@t3tools/contracts";
+import { isMajordome } from "../../env";
+import { GeminiRiskAlert } from "../majordome/GeminiSetup";
 
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
@@ -134,7 +138,11 @@ function ProviderOptionGrid({
           >
             <CheckIcon className="size-3.5 shrink-0" />
           </RadioPrimitive.Indicator>
-          {option.badgeLabel ? (
+          {isMajordome && option.driverKind === "antigravity" ? (
+            <Badge variant="warning" size="sm">
+              {GEMINI_RISK.label}
+            </Badge>
+          ) : option.badgeLabel ? (
             <Badge variant="warning" size="sm">
               {option.badgeLabel}
             </Badge>
@@ -153,6 +161,8 @@ interface AddProviderInstanceDialogProps {
   readonly onCreated?: (instanceId: ProviderInstanceId, driver: ProviderDriverKind) => void;
   /** Opens with "Show more" expanded, so the ACP Registry search is in view. */
   readonly showMoreProviders?: boolean;
+  /** Majordome's Mistral account, offered first: choosing it sets that account up. */
+  readonly mistral?: { readonly provider: ServerProvider; readonly onSetUp: () => void };
 }
 
 export function AddProviderInstanceDialog({
@@ -162,6 +172,7 @@ export function AddProviderInstanceDialog({
   onOpenChange,
   onCreated,
   showMoreProviders: initialShowMoreProviders = false,
+  mistral,
 }: AddProviderInstanceDialogProps) {
   const gt = useGT();
   const m = useMessages();
@@ -498,6 +509,28 @@ export function AddProviderInstanceDialog({
                 <div id="add-instance-driver-label" className="text-sm font-medium text-foreground">
                   {gt("Provider", { $context: "wizard step" })}
                 </div>
+                {isMajordome && mistral ? (
+                  <button
+                    type="button"
+                    disabled={isPreparingRegistryAgent}
+                    onClick={() => {
+                      mistral.onSetUp();
+                      onOpenChange(false);
+                    }}
+                    className="relative flex cursor-pointer items-center gap-3 rounded-lg bg-card px-3 py-3 text-left outline-none ring-1 ring-black/5 hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:w-[calc(50%-0.25rem)] dark:bg-white/3 dark:ring-white/5 dark:hover:bg-white/5"
+                  >
+                    <ProviderInstanceIcon
+                      driverKind={mistral.provider.driver}
+                      acpRegistryAgentId={MISTRAL_AI.agentId}
+                      acpRegistryIconUrl={mistral.provider.iconUrl}
+                      displayName={MISTRAL_AI.name}
+                      iconClassName="size-4"
+                    />
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+                      {MISTRAL_AI.name}
+                    </span>
+                  </button>
+                ) : null}
                 <ProviderOptionGrid
                   options={featuredDriverOptions}
                   value={driver}
@@ -505,6 +538,7 @@ export function AddProviderInstanceDialog({
                   onValueChange={selectDriver}
                   aria-labelledby="add-instance-driver-label"
                 />
+                {isMajordome && driver === "antigravity" ? <GeminiRiskAlert /> : null}
                 <MultipleAccountsNote environmentId={environmentId} driver={driver} />
               </div>
 

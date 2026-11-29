@@ -22,8 +22,8 @@ import { useSetupCommand } from "./GeminiSetup";
 const COMMANDS = { reportFailure: false, reportDefect: false };
 
 /**
- * Mistral's setup on the welcome page: the computer downloads Vibe, Mistral's own program, then
- * the owner signs in on Mistral's page, from this device or any other.
+ * Mistral's setup on the welcome page and in Settings: the computer downloads Vibe, Mistral's own
+ * program, then the owner signs in on Mistral's page, from this device or any other.
  */
 export function MistralSetup({
   environmentId,
@@ -36,8 +36,9 @@ export function MistralSetup({
   /** What the row above calls this AI. */
   readonly name: string;
   readonly provider: ServerProvider;
-  readonly settings: ServerSettings;
-  readonly onClose: () => void;
+  readonly settings: Pick<ServerSettings, "providerInstances" | "projectSettingsOverrides">;
+  /** Where the card can be closed, as on the welcome page; Settings keeps it until it is done. */
+  readonly onClose?: (() => void) | undefined;
 }) {
   const { instanceId } = provider;
   const canManage = useEnvironmentScope(environmentId, AuthProvidersManageScope);
@@ -90,7 +91,7 @@ export function MistralSetup({
           {error}
         </p>
       ) : null}
-      {step === "installing" ? null : (
+      {step === "installing" || onClose === undefined ? null : (
         <div className="flex justify-end">
           <Button size="xs" variant="ghost-muted" onClick={onClose}>
             Close

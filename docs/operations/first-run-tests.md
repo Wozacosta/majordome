@@ -11,6 +11,7 @@ vp run first-run first-run/claude-installs-and-sign-in-starts.e2e.ts
 vp run first-run first-run/chatgpt-sign-in-starts.e2e.ts
 vp run first-run first-run/gemini-installs-and-sign-in-starts.e2e.ts
 vp run first-run first-run/mistral-installs-and-sign-in-starts.e2e.ts
+vp run first-run first-run/mistral-set-up-from-settings.e2e.ts
 vp run first-run first-run/owner-says-who-they-are.e2e.ts
 FIRST_RUN_REPLAY=1 vp run first-run first-run/first-ask-starts-a-chat.e2e.ts
 FIRST_RUN_REPLAY=1 vp run first-run first-run/today-offers-first-topics.e2e.ts
