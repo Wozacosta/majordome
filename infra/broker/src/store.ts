@@ -347,6 +347,13 @@ export function makeD1AccountStore(db: D1Database): AccountStore {
         .first<{ subscription_id: string; at: number }>();
       return row === null ? null : { subscriptionId: row.subscription_id, at: row.at };
     },
+    purchasedAt: async (subscriptionId) =>
+      (
+        await db
+          .prepare("SELECT at FROM purchases WHERE subscription_id = ?")
+          .bind(subscriptionId)
+          .first<{ at: number }>()
+      )?.at ?? null,
     logPurchase: async ({ subscriptionId, accountId, source, startedOn, at }) => {
       await db
         .prepare(

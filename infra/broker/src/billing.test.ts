@@ -94,6 +94,8 @@ function makeAccounts() {
       ).length,
     firstPurchase: async (accountId) =>
       purchases.find((purchase) => purchase.accountId === accountId) ?? null,
+    purchasedAt: async (subscriptionId) =>
+      purchases.find((purchase) => purchase.subscriptionId === subscriptionId)?.at ?? null,
     logPurchase: async (purchase) => {
       purchases.push(purchase);
     },
@@ -493,23 +495,31 @@ describe("a subscription ending", () => {
     expect(t.refunds).toHaveLength(1);
   });
 
-  it("no refund after 14 days, for a second subscription, or for one bought from Apple", async () => {
+  it("no refund after 14 days", async () => {
     const late = await running();
     late.clock.now += 14 * DAY;
     expect((await late.billing.status(ACCOUNT)).withdrawUntil).toBeNull();
     await expect(late.billing.withdraw(ACCOUNT)).rejects.toBeInstanceOf(BrokerError);
+    expect(late.refunds).toEqual([]);
+    expect(late.machines.get(late.name)).toBe("started");
+  });
 
-    const again = await running();
-    again.subscribe("sub_1", { status: "canceled" });
-    await again.subscriptionNotice("evt_2", "deleted");
-    again.subscribe("sub_2", { status: "active" });
-    await again.subscriptionNotice("evt_3", "created", "sub_2");
-    await expect(again.billing.withdraw(ACCOUNT)).rejects.toBeInstanceOf(BrokerError);
+  it("a later web subscription has its own 14 days, counted from its start", async () => {
+    const t = await running();
+    t.clock.now += 40 * DAY;
+    t.subscribe("sub_1", { status: "canceled" });
+    await t.subscriptionNotice("evt_2", "deleted");
+    t.clock.now += 5 * DAY;
+    const restart = t.clock.now;
+    t.subscribe("sub_2", { status: "active" });
+    await t.subscriptionNotice("evt_3", "created", "sub_2");
+    expect((await t.billing.status(ACCOUNT)).withdrawUntil).toBe(restart + 14 * DAY);
 
-    for (const t of [late, again]) {
-      expect(t.refunds).toEqual([]);
-      expect(t.machines.get(t.name)).toBe("started");
-    }
+    t.clock.now += 13 * DAY;
+    await t.billing.withdraw(ACCOUNT);
+    expect(t.refunds).toEqual([{ customerId: "cus_1", since: restart - 60 * 60 * 1000 }]);
+    expect(t.cancelled).toEqual(["sub_2"]);
+    expect(t.machines.get(t.name)).toBe("stopped");
   });
 
   it("a partial refund changes nothing", async () => {

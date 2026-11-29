@@ -81,6 +81,8 @@ export interface AccountStore {
   readonly firstPurchase: (
     accountId: string,
   ) => Promise<{ readonly subscriptionId: string; readonly at: number } | null>;
+  /** When this service first heard of that subscription; null when it never did. */
+  readonly purchasedAt: (subscriptionId: string) => Promise<number | null>;
   readonly logPurchase: (input: {
     readonly subscriptionId: string;
     readonly accountId: string;
@@ -224,14 +226,21 @@ export function makeBilling(deps: {
     deps.config.maxServers;
 
   /**
-   * The 14 days to change one's mind, counted from the account's first subscription. A later
-   * subscription has none here, or subscribing again would be free for ever.
+   * The 14 days to change one's mind. Each web subscription is a new contract under EU law, so
+   * each gets its own, from its start. Google Play's count from the account's first subscription
+   * only; Apple refunds by its own rules.
    */
   const withdrawUntil = async (row: AccountRow) => {
     if (row.source === "apple" || row.subscriptionId === null || !isLive(row.state)) return null;
-    const first = await accounts.firstPurchase(row.accountId);
-    if (first === null || first.subscriptionId !== row.subscriptionId) return null;
-    const until = first.at + WITHDRAW_MS;
+    let start: number | null;
+    if (row.source === "web") {
+      start = await accounts.purchasedAt(row.subscriptionId);
+    } else {
+      const first = await accounts.firstPurchase(row.accountId);
+      start = first?.subscriptionId === row.subscriptionId ? first.at : null;
+    }
+    if (start === null) return null;
+    const until = start + WITHDRAW_MS;
     return until > deps.now() ? until : null;
   };
 

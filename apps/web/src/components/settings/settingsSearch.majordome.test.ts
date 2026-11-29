@@ -109,6 +109,7 @@ it("finds the brain's pages, and Advanced pages while they are folded away", () 
     "boring-sidebar-multiline",
     "preview-tunnel",
     "mobile-app",
+    "usage-providers",
   ]) {
     expect(ids, id).not.toContain(id);
   }

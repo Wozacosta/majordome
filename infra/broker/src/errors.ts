@@ -10,6 +10,7 @@ export type BrokerErrorCode =
   | "rate_limited"
   | "full"
   | "push_off"
+  | "closed"
   | "upstream";
 
 export const ERROR_STATUS: Record<BrokerErrorCode, number> = {
@@ -24,6 +25,7 @@ export const ERROR_STATUS: Record<BrokerErrorCode, number> = {
   rate_limited: 429,
   full: 503,
   push_off: 503,
+  closed: 410,
   upstream: 502,
 };
 
