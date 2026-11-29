@@ -12,7 +12,8 @@ Not released yet.
 - **On the phone, "Which AI" starts with the AI.** The top row names the AI that answers in this
   chat; tap it for a menu of your other AIs. Under it are that AI's Quick, Everyday and Powerful,
   and **Other models** now lists only that AI's models instead of every model of every AI.
-  Switching AI keeps the chat's level.
+  Switching AI keeps the chat's level. Each level says which model it means, and the stars are
+  gone from the model list.
 - **On the computer, the button in the message box can change the AI too.** With more than one
   AI signed in it now reads "Claude · Everyday", and its menu ends with **Answer with another
   AI**. Before, it only changed the level.

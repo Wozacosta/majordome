@@ -5,6 +5,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { cn } from "../../lib/cn";
 import type { ModelOption } from "../../lib/modelOptions";
+import { isMajordome } from "../../majordome/env";
 
 export type ModelRowProps = {
   readonly option: ModelOption;
@@ -21,6 +22,8 @@ export type ModelRowProps = {
 
 export type ChoiceRowProps = {
   readonly label: string;
+  /** Said quietly beside the label, such as the model a level means. */
+  readonly detail?: string;
   readonly description?: string;
   readonly selected: boolean;
   readonly disabled?: boolean;
@@ -72,7 +75,7 @@ export function ModelRowContent(
             >
               {props.option.label}
             </Text>
-            {props.option.isDefault ? (
+            {props.option.isDefault && !isMajordome ? (
               <View className="rounded-md bg-subtle-strong px-1.5 py-0.5">
                 <Text className="text-3xs font-t3-bold text-foreground-muted">
                   {gt("Default", { $context: "badge on the default model" })}
@@ -135,31 +138,33 @@ export function ModelRowContent(
           />
         </Pressable>
       ) : null}
-      <Pressable
-        accessibilityLabel={
-          props.isFavorite
-            ? gt("Remove from favorites: {provider}, {model}", {
-                provider: props.option.providerLabel,
-                model: props.option.label,
-              })
-            : gt("Add to favorites: {provider}, {model}", {
-                provider: props.option.providerLabel,
-                model: props.option.label,
-              })
-        }
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !props.favoritesLoaded, selected: props.isFavorite }}
-        className="min-h-[44px] min-w-[44px] items-center justify-center android:min-h-[48px] android:min-w-[48px]"
-        disabled={!props.favoritesLoaded}
-        onPress={props.onToggleFavorite}
-      >
-        <SymbolView
-          name={props.isFavorite ? "star.fill" : "star"}
-          size={18}
-          tintColorClassName={props.isFavorite ? "accent-icon" : "accent-icon-subtle"}
-          type="monochrome"
-        />
-      </Pressable>
+      {isMajordome ? null : (
+        <Pressable
+          accessibilityLabel={
+            props.isFavorite
+              ? gt("Remove from favorites: {provider}, {model}", {
+                  provider: props.option.providerLabel,
+                  model: props.option.label,
+                })
+              : gt("Add to favorites: {provider}, {model}", {
+                  provider: props.option.providerLabel,
+                  model: props.option.label,
+                })
+          }
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !props.favoritesLoaded, selected: props.isFavorite }}
+          className="min-h-[44px] min-w-[44px] items-center justify-center android:min-h-[48px] android:min-w-[48px]"
+          disabled={!props.favoritesLoaded}
+          onPress={props.onToggleFavorite}
+        >
+          <SymbolView
+            name={props.isFavorite ? "star.fill" : "star"}
+            size={18}
+            tintColorClassName={props.isFavorite ? "accent-icon" : "accent-icon-subtle"}
+            type="monochrome"
+          />
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -167,7 +172,7 @@ export function ModelRowContent(
 export function ChoiceRowContent(props: ChoiceRowProps & RowSelectionProps) {
   return (
     <Pressable
-      accessibilityLabel={props.description ? `${props.label}. ${props.description}` : props.label}
+      accessibilityLabel={[props.label, props.detail, props.description].filter(Boolean).join(". ")}
       accessibilityRole="radio"
       accessibilityState={{ checked: props.selected, disabled: props.disabled === true }}
       disabled={props.disabled}
@@ -180,7 +185,18 @@ export function ChoiceRowContent(props: ChoiceRowProps & RowSelectionProps) {
     >
       {props.leadingSelection}
       <View className={cn("min-w-0 flex-1 gap-0.5", props.disabled && "opacity-50")}>
-        <Text className="text-base font-t3-medium text-foreground">{props.label}</Text>
+        <View className="flex-row items-baseline gap-2">
+          <Text className="text-base font-t3-medium text-foreground">{props.label}</Text>
+          {props.detail ? (
+            <Text
+              className="min-w-0 shrink text-sm text-foreground-muted"
+              numberOfLines={1}
+              style={{ fontStyle: "italic" }}
+            >
+              {props.detail}
+            </Text>
+          ) : null}
+        </View>
         {props.description ? (
           <Text className="text-sm leading-5 text-foreground-muted">{props.description}</Text>
         ) : null}

@@ -69,6 +69,7 @@ export function ModelLevelRows(
           <ChoiceRow
             key={row.level}
             label={MODEL_LEVEL_WORDS[row.level].name}
+            detail={row.option.label}
             description={MODEL_LEVEL_WORDS[row.level].inChat}
             isLast={index === rows.length - 1}
             selected={

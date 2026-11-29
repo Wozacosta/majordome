@@ -765,6 +765,10 @@ type ThreadSettingsCatalogItem =
       readonly key: "otherModels";
     }
   | {
+      readonly kind: "otherModelsHeading";
+      readonly key: "otherModelsHeading";
+    }
+  | {
       readonly kind: "options";
       readonly key: "options";
     };
@@ -1215,7 +1219,12 @@ function ThreadSettingsMainContent(props: {
       ? ([{ kind: "otherModels", key: "otherModels" }] as const)
       : catalogItems.length === 0
         ? ([{ kind: "empty", key: "empty" }] as const)
-        : catalogItems),
+        : [
+            ...(isMajordome && hasLevels && !hasActiveCatalogFilter
+              ? ([{ kind: "otherModelsHeading", key: "otherModelsHeading" }] as const)
+              : []),
+            ...catalogItems,
+          ]),
     ...(levelsOnly ? [] : ([{ kind: "options", key: "options" }] as const)),
   ] satisfies ReadonlyArray<ThreadSettingsCatalogItem>;
   const renderCatalogItem = (itemProps: LegendListRenderItemProps<ThreadSettingsCatalogItem>) => {
@@ -1247,6 +1256,12 @@ function ThreadSettingsMainContent(props: {
           <Text className="text-sm text-foreground-muted">{MODEL_PICKER_WORDS.otherModels}</Text>
           <SymbolView name="chevron.down" size={11} tintColorClassName="accent-foreground-muted" />
         </Pressable>
+      );
+    } else if (item.kind === "otherModelsHeading") {
+      content = (
+        <Text className="px-5 pb-2 pt-7 text-sm font-t3-medium text-foreground-muted">
+          {MODEL_PICKER_WORDS.otherModels}
+        </Text>
       );
     } else if (item.kind === "notice") {
       content = <Text className="mx-8 mt-2 text-xs text-foreground-muted">{item.text}</Text>;
