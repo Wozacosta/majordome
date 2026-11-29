@@ -351,10 +351,12 @@
         <p class="price"><span id="price"></span> <span class="per" id="per"></span></p>
         <p class="muted" id="price-terms"></p>
         <ul class="gets">
-          <li>Always on, in Paris</li>
+          <li>Always on, in Amsterdam</li>
           <li>Your notes and conversations on all your devices</li>
           <li>A copy of its disk every day, kept 30 days</li>
-          <li>Runs on your own Claude or ChatGPT plan, which is not included</li>
+          <li>
+            Runs on your own Claude, ChatGPT, Gemini or Mistral account, which is not included
+          </li>
         </ul>
         <button class="button wide" id="buy" type="button">Continue to payment</button>
         <p class="muted small">
@@ -533,12 +535,11 @@
         const live = status?.state === "active" || status?.state === "past_due";
         const offer = status?.offer ?? null;
         $("manage").hidden = !live && server === null;
-        $("offer").hidden = live || offer === null || status.canBuy !== true;
-        $("ask").hidden = status !== null && (live || server !== null || !$("offer").hidden);
-        if (!$("offer").hidden && query.get("invite")) {
-          $("ask").hidden = false;
-          $("have-invite").hidden = true;
-        }
+        // Someone who came with an invite is given a server: no price to read past.
+        const invited = Boolean(query.get("invite")) && !live && server === null;
+        $("offer").hidden = invited || live || offer === null || status.canBuy !== true;
+        $("ask").hidden =
+          status !== null && !invited && (live || server !== null || !$("offer").hidden);
         if (status === null) return;
         if (!$("offer").hidden) {
           const price = new Intl.NumberFormat(undefined, {

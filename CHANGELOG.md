@@ -10,6 +10,10 @@ The section for a version is also the text of its release on GitHub.
 - **An invitation works for someone without an account.** Signing in on majord.me/start with an
   email Majordome did not know said "Couldn't find your account". It now makes the account and
   carries on to the server.
+- **An invite link shows only the invite.** The price and "Start my free trial" no longer come
+  first for someone who was given a server.
+- **majord.me/start says where servers are and which AIs they work with:** Amsterdam, not Paris,
+  and Claude, ChatGPT, Gemini or Mistral.
 
 **Try this**
 
