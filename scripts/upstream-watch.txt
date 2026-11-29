@@ -1,4 +1,5 @@
 # Upstream T3 Code issues Majordome follows. upstream-watch.sh reports any change to them.
+# Only the number at the start of a line is read; the rest is a short note.
 42854 Claude Code login and direct calls to Anthropic's API
-40285 Claude Max account suspended soon after starting T3 Code
-40713 Antigravity account suspended for Terms of Service
+40285 A report about a Claude account's access after using T3 Code
+40713 A report about an Antigravity account's access and its terms

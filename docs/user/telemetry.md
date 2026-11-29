@@ -1,6 +1,15 @@
 # Product usage data
 
-The T3 Code server sends product usage events to T3 Code's own endpoint at `ingest.t3.codes`,
+Majordome sends no product usage events. The analytics it inherits from T3 Code are off by
+default, and Majordome's builds carry no analytics key. They run only if you set
+`T3CODE_TELEMETRY_ENABLED=true` in the server's environment before starting it; `DO_NOT_TRACK=1`
+or a [managed policy](./managed-policy.md#other-capabilities) keeps them off even then.
+
+The rest of this page says what that inherited code would send once turned on, and what the other
+diagnostics below send in a build that sets them up. Majordome's own builds for the Mac, iPhone and
+Android set up no T3 Connect relay and no tracing service, so they send none of them.
+
+Once turned on, the server sends product usage events to T3 Code's own endpoint at `ingest.t3.codes`,
 associated with a hashed random identifier for the installation. To count how many installations one person
 uses, the server also sends a hashed identifier for your T3 Connect account when you are signed in
 to one, and a random identifier for each device that connects. The endpoint keeps a copy of each
@@ -71,15 +80,9 @@ separate from product events. Traces carry connection timings, request paths, en
 thread identifiers, and error types. They omit machine addresses, query strings, log lines,
 error messages, and stack frames.
 
-To disable product events and relay tracing from the server, set
-`T3CODE_TELEMETRY_ENABLED=false` or `DO_NOT_TRACK=1` in its environment before starting it.
-`DO_NOT_TRACK=1` wins over `T3CODE_TELEMETRY_ENABLED=true`. Relay tracing also stops
+Product events and relay tracing are off unless `T3CODE_TELEMETRY_ENABLED=true` is set in the
+server's environment before it starts. `DO_NOT_TRACK=1` wins over `T3CODE_TELEMETRY_ENABLED=true`. Relay tracing also stops
 when `T3CODE_OTEL_SDK_DISABLED` or `OTEL_SDK_DISABLED` turns OpenTelemetry export off.
-
-On a CI runner, the server sends no product events or relay traces by default. It treats a run as
-CI when a common CI variable is set, such as `CI`, `GITHUB_ACTIONS`, `GITLAB_CI`, or `JENKINS_URL`.
-`CI=false` and `CI=0` do not count. To send them from CI anyway, set
-`T3CODE_TELEMETRY_ENABLED=true`.
 
 An administrator can turn product events and relay tracing off in the server and desktop app with
 a [managed policy](./managed-policy.md#other-capabilities). This does not control traces sent by
@@ -99,11 +102,11 @@ sends startup timings, and every report carries a random ID for the install. Rep
 the T3 Connect relay to Axiom. They do not include your threads, prompts, or connection details,
 but an error message can quote a value the app was handling.
 
-To stop sending them, turn off **Send crash reports** in **Settings > About T3 Code > Diagnostics**.
+To stop sending them, turn off **Send crash reports** in **Settings > About Majordome > Diagnostics**.
 
 The mobile app also sends relay connection traces when its build has tracing configured. These
 carry an identifier for the current app session. To stop them, turn off **Send connection traces**
-in **Settings > About T3 Code > Diagnostics**, or on the T3 Connect setup sheet shown after you
+in **Settings > About Majordome > Diagnostics**, or on the T3 Connect setup sheet shown after you
 sign in. This is separate from crash reports. Server environment variables and managed policy do
 not disable mobile tracing.
 

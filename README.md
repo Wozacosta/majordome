@@ -18,6 +18,10 @@
 </p>
 
 <p align="center">
+  Majordome is an unofficial fork of <a href="https://github.com/pingdotgg/t3code">T3 Code</a>, not affiliated with or endorsed by T3 Tools Inc.
+</p>
+
+<p align="center">
   <a href="https://github.com/Wozacosta/majordome/releases/latest"><img src="https://img.shields.io/github/v/release/Wozacosta/majordome?label=release&color=17804a" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-14161c" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/macOS-Apple%20silicon-14161c" alt="macOS, Apple silicon">
@@ -194,6 +198,8 @@ You need [Vite+](https://viteplus.dev/guide/) for the `vp` command.
 
 ## Credits
 
-Majordome is a fork of [T3 Code](https://github.com/pingdotgg/t3code) by T3 Tools Inc., used under
-the [MIT License](LICENSE). The notes layout and skills come from
-[obrain](packages/obrain) (`npx obrain`).
+Majordome is an unofficial fork of [T3 Code](https://github.com/pingdotgg/t3code), not affiliated
+with or endorsed by T3 Tools Inc. T3 Code is copyright T3 Tools Inc. and used under the
+[MIT License](LICENSE); "T3 Code" is their trademark ([TRADEMARK.md](TRADEMARK.md)). Majordome's
+own changes are copyright 2026 Samy Rabah-Montarou, under the same MIT License. The notes layout
+and skills come from [obrain](packages/obrain) (`npx obrain`).

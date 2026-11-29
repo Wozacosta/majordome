@@ -1,8 +1,7 @@
-# T3 Code
+# Majordome
 
-T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.
-
-You can think of T3 Code as an open source "bring-your-own-subscription" alternative to apps like Claude Desktop, Codex App, Cursor Glass and Conductor.
+Majordome is an unofficial fork of [T3 Code](https://github.com/pingdotgg/t3code), not affiliated
+with or endorsed by T3 Tools Inc.
 
 ## Majordome (this fork)
 
@@ -40,6 +39,17 @@ Every change a user can see ships with both of these, in the same commit:
   have, a line in [docs/vs-t3-code.md](docs/vs-t3-code.md). When it is headline-worthy, also update
   the short versions: the `#t3code` section of `site/index.html` and "What it adds to T3 Code" in
   `README.md`.
+
+## From upstream T3 Code's AGENTS.md (kept for upstream merges)
+
+Everything below is upstream T3 Code's own guide, kept close to its words so upstream merges stay
+easy. In it, "we", "us", "our users" and "a note from Theo" speak for T3 Code's maintainers and
+their product, not for Majordome. Its engineering guidance applies here too; where it disagrees
+with the Majordome section above, that section wins.
+
+T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.
+
+You can think of T3 Code as an open source "bring-your-own-subscription" alternative to apps like Claude Desktop, Codex App, Cursor Glass and Conductor.
 
 ## What makes T3 Code special?
 
@@ -79,7 +89,7 @@ Of note: Most T3 Code contributions will come from T3 Code itself, often control
 
 ## Terminology
 
-- **you** = the agent reading this file. **we / us / maintainers** = Theo, Julius, and the people building T3 Code. **user** = person driving coding agents in T3 Code. **agent** = coding agent running inside T3 Code.
+- **you** = the agent reading this file. **we / us / maintainers** = Theo, Julius, and the people building T3 Code (upstream); Majordome's maintainer is its owner. **user** = person driving coding agents in T3 Code. **agent** = coding agent running inside T3 Code.
 - Domain terms (environment, project, thread, turn, provider, checkpoint, etc.): [00_glossary.md](docs/internals/00_glossary.md).
 
 ## The three ways to hurt yourself

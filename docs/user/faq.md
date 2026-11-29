@@ -21,7 +21,9 @@ Every harness feels nearly identical in here, so you can stop worrying about har
 
 ## Can I use T3 Code with my Claude Code subscription?
 
-Yes.
+It runs Claude Code on your machine, signed in to your own account. Whether your plan's terms allow
+the way you use it is between you and Anthropic. The same goes for every other AI's maker. See
+[Your AI accounts](https://majord.me/terms#ai-accounts).
 
 ## How much does T3 Code cost?
 
@@ -51,17 +53,20 @@ Get the [iOS](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819
 
 T3 Connect is our built-in alternative to Tailscale for remote connections. If it keeps dropping, open **Settings > Environments**, find the machine, and select **Details**. The first part marked as failed is the cause. I will not be disappointed if you set up Tailscale as a fallback (I do this personally). [T3 Connect troubleshooting](./t3-connect-troubleshooting.md)
 
-## Will I get banned for using my subscription?
+## Can my AI account be limited or suspended?
 
-No. We work with all of the labs and T3 Code is within the TOS of Claude Code, Codex, and Google Antigravity. We worked directly with [SpaceXAI](https://x.com/SpaceXSI/status/2070195830192320600) to collaborate on the Grok Build and Cursor integrations. Everything else uses official ACP bindings.
+It can. Each AI runs under your own account and its maker's terms, and a maker can limit, suspend
+or close an account, including for use through apps other than its own. Majordome has no say in
+that. Read your plan's terms before you rely on it, and see
+[Your AI accounts](https://majord.me/terms#ai-accounts).
 
-If it works in T3 Code, you can trust it is safe.
+## Can I add several accounts for one provider?
 
-## Can I add a bunch of accounts for one provider?
-
-I don't think T3 Code is the right place to manage a pile of accounts. If we add an auto-switcher, we are risking TOS bans for our users.
-
-A separate work account is fine. Setup for two: [Codex](./providers-codex.md#use-multiple-accounts) · [Claude](./providers-claude.md#separate-accounts-or-configurations). For a bigger pool, manage them outside T3 Code with a self-hosted proxy like [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI). I walked through how I use 6 Claude subs and 3 Codex subs in [this video](https://www.youtube.com/watch?v=D8PikZ1KhUo), and wrote up the setup in [this guide](https://gist.github.com/t3dotgg/59a521d2ee8d70aaf90e280c175072af). Hand it to your agent and it will walk you through it. Early apologies if it gets you banned 💀 After you set up a hub, T3 Code can show its pooled limits under Usage. [Connect a hub](./usage.md#connect-a-cliproxyapi-hub)
+A separate account, such as one for work, can sit beside your own. Setup for two:
+[Codex](./providers-codex.md#use-multiple-accounts) ·
+[Claude](./providers-claude.md#separate-accounts-or-configurations). Majordome never switches
+between accounts on its own, and sharing a plan or rotating several to get around their limits can
+break their makers' terms.
 
 ## Can I use an API key or OpenRouter instead of a subscription?
 
@@ -73,7 +78,7 @@ No. T3 Code is a serious developer tool. Locally runnable models are not capable
 
 ## Does my code go to T3 servers?
 
-No. Your code and prompts go from your machine to your provider (Anthropic, OpenAI, etc.), not to us. With T3 Connect, traffic rides a Cloudflare tunnel (`cloudflared` on your machine). Our relay sets up the link. It does not proxy your HTTP or WebSocket sessions. T3 Code does send basic product usage events (provider, model, token totals, that kind of thing). No prompts, no file contents. That is the same on Tailscale, LAN, or T3 Connect. Set `T3CODE_TELEMETRY_ENABLED=false` or `DO_NOT_TRACK=1` if you want it off. [Product usage data](./telemetry.md)
+No. Your code and prompts go from your machine to your provider (Anthropic, OpenAI, etc.), not to us. With T3 Connect, traffic rides a Cloudflare tunnel (`cloudflared` on your machine). Our relay sets up the link. It does not proxy your HTTP or WebSocket sessions. Majordome sends no product usage events: they are off unless you set `T3CODE_TELEMETRY_ENABLED=true`. [Product usage data](./telemetry.md)
 
 ## Worktrees are eating my disk. How do I clean them up?
 

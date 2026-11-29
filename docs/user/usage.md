@@ -195,7 +195,11 @@ using a proxy through `ANTHROPIC_AUTH_TOKEN`.
 
 ## Connect a CLIProxyAPI hub
 
-To see pooled accounts, open **Settings → Providers → Usage providers → Add hub**. Choose the
+If you already run a [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) hub, Usage can
+read the limits of the accounts it holds. Majordome does not set one up for you. Sharing a plan, or
+rotating several to get around their limits, can break the AI makers' terms; check them first.
+
+Open **Settings → Providers → Usage providers → Add hub**. Choose the
 environment that will connect to the hub and enter its URL and management key.
 
 The hub's Codex, Claude and xAI (shown as Grok) accounts appear under **Usage → Limits**;
