@@ -220,7 +220,7 @@ export function MajordomeAiAccount(props: {
   return (
     <View>
       <MajordomeAiAccountRow {...props} />
-      <GeminiRiskNote signedIn={props.provider.auth.status === "authenticated"} />
+      <GeminiRiskNote />
     </View>
   );
 }

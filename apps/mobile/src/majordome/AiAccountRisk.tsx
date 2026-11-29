@@ -1,15 +1,16 @@
 import { AI_ACCOUNT_DISCLAIMER, GEMINI_RISK, MAJORDOME_TERMS_URL } from "@t3tools/shared/majordome";
-import { Linking, View } from "react-native";
+import { Linking } from "react-native";
 
 import { AppText as Text } from "../components/ui/AppText";
+import * as Dialog from "../components/ui/Dialog";
+
+function openTerms() {
+  void Linking.openURL(MAJORDOME_TERMS_URL).catch(() => undefined);
+}
 
 function TermsLink() {
   return (
-    <Text
-      accessibilityRole="link"
-      className="text-primary-text underline"
-      onPress={() => void Linking.openURL(MAJORDOME_TERMS_URL).catch(() => undefined)}
-    >
+    <Text accessibilityRole="link" className="text-primary-text underline" onPress={openTerms}>
       Terms
     </Text>
   );
@@ -24,23 +25,23 @@ export function AiAccountDisclaimer() {
   );
 }
 
-/** Under Gemini: the whole warning before it is signed in, one line after. */
-export function GeminiRiskNote(props: { readonly signedIn: boolean }) {
-  if (props.signedIn) {
-    return (
-      <Text textRole="footnote" className="px-5 pb-4 text-warning-foreground">
-        {GEMINI_RISK.short} <TermsLink />
-      </Text>
-    );
-  }
+/** Under Gemini: one line, with the whole warning behind Learn more. */
+export function GeminiRiskNote() {
   return (
-    <View className="gap-1 px-5 pb-4">
-      <Text textRole="footnote" className="font-t3-bold text-warning-foreground">
-        {GEMINI_RISK.title}
+    <Text textRole="footnote" className="px-5 pb-4 text-warning-foreground">
+      {GEMINI_RISK.label}{" "}
+      <Text
+        accessibilityRole="button"
+        className="text-primary-text underline"
+        onPress={() =>
+          Dialog.alert(GEMINI_RISK.title, GEMINI_RISK.body, [
+            { text: "Terms", onPress: openTerms },
+            { text: "OK", style: "cancel" },
+          ])
+        }
+      >
+        Learn more
       </Text>
-      <Text textRole="footnote" className="text-warning-foreground">
-        {GEMINI_RISK.body} <TermsLink />
-      </Text>
-    </View>
+    </Text>
   );
 }

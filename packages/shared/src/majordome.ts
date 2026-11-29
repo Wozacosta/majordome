@@ -71,9 +71,10 @@ export const AI_ACCOUNT_DISCLAIMER =
  * like this one, T3 Code's own driver included.
  */
 export const GEMINI_RISK = {
+  label: "Not recommended",
   short: "Not recommended. Google has closed accounts used this way.",
   title: "Google may close your account",
-  body: "Google has cut off Gemini, with no warning, for people using it through apps like Majordome, and an account can be closed entirely. Use a Google account you could lose, not the one with your email and photos, or choose Claude or ChatGPT. Majordome cannot prevent this and is not responsible for it.",
+  body: "Google has cut off Gemini, with no warning, for people using it through apps like Majordome, and an account can be closed entirely. Use a Google account you could lose, not the one with your email and photos, or choose another AI. Majordome cannot prevent this and is not responsible for it.",
 } as const;
 
 /** Majordome's name for an account's AI, or `fallback` for one it has no name for. */

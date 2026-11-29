@@ -3,6 +3,17 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Changed**
+
+- **On the phone, Gemini's warning is one line.** Gemini's card in AI accounts says "Not
+  recommended", and **Learn more** opens the full warning, with a link to the terms.
+
+**Try this**
+
+- On the phone, in **Settings**, then **AI accounts**, press **Learn more** under Gemini.
+
 ## 0.10.101
 
 **New**
