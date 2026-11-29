@@ -6245,9 +6245,9 @@
   "88ddebac4d96eb62": "Start",
   "9877b52c6722fe99": "Could not turn on {agent}",
   "15903f7ea6a43f95": "{action}: {agent}",
+  "a91e7d543039be52": "Set up: {agent}",
   "82e9b02a3e95e425": "Turn on: {agent}",
   "72fc7ba5bac9e666": "Update",
-  "a91e7d543039be52": "Set up: {agent}",
   "4681c4c9541539a4": "Sign in",
   "8d712e3b01096e79": "Details",
   "c193540d6298ce6a": "Set up",
@@ -6327,8 +6327,8 @@
     },
     "."
   ],
-  "f77d000c0710f066": "Turn on",
   "4ed27bf946e504db": "Set up",
+  "f77d000c0710f066": "Turn on",
   "7a26eaacff0607f7": [
     "Checking ",
     {
@@ -6338,6 +6338,7 @@
     },
     "…"
   ],
+  "dce930d99de233a7": "Terms",
   "41c978af6006ea19": "More agents in the ACP Registry",
   "2e2db5059c528f47": "Browse",
   "479c0cfec556167f": [
@@ -8092,6 +8093,7 @@
   "34ce8910007bfaf1": "Click to hide email",
   "d67300de0b013fc3": "Connected with your Codex CLI.",
   "0c1a7c10f8a72545": "Checking your Codex CLI...",
+  "39198b8b05731a49": "Use your ChatGPT subscription.",
   "c90a45a10db86af5": "Code with your ChatGPT subscription.",
   "d43976af7b997730": "ChatGPT account",
   "295f36f0566f198b": "Preparing sign-in.",
@@ -8112,7 +8114,6 @@
   "4b45a10b734ce998": "Continue as {email} on OpenAI.",
   "2219beb32ce31dfc": "Finish signing in in your browser.",
   "ffc1ec33d2de84a3": "Signed in with ChatGPT.",
-  "39198b8b05731a49": "Use your ChatGPT subscription.",
   "d41bfe2d12bb84e3": "Retry connection",
   "54e19e5408c831c7": "Open ChatGPT sign-in",
   "cf215059a6af6964": "Open sign-in page",

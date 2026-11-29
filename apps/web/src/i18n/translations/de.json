@@ -6244,9 +6244,9 @@
   "88ddebac4d96eb62": "Starten",
   "9877b52c6722fe99": "{agent} konnte nicht aktiviert werden",
   "15903f7ea6a43f95": "{action}: {agent}",
+  "a91e7d543039be52": "Einrichten: {agent}",
   "82e9b02a3e95e425": "Aktivieren: {agent}",
   "72fc7ba5bac9e666": "Aktualisieren",
-  "a91e7d543039be52": "Einrichten: {agent}",
   "4681c4c9541539a4": "Anmelden",
   "8d712e3b01096e79": "Details",
   "c193540d6298ce6a": "Einrichten",
@@ -6324,8 +6324,8 @@
     },
     "."
   ],
-  "f77d000c0710f066": "Aktivieren",
   "4ed27bf946e504db": "Einrichten",
+  "f77d000c0710f066": "Aktivieren",
   "7a26eaacff0607f7": [
     {
       "i": 1,
@@ -6334,6 +6334,7 @@
     },
     " wird geprüft…"
   ],
+  "dce930d99de233a7": "AGB",
   "41c978af6006ea19": "Weitere Agenten in der ACP Registry",
   "2e2db5059c528f47": "Durchsuchen",
   "479c0cfec556167f": [
@@ -8085,6 +8086,7 @@
   "34ce8910007bfaf1": "Klicken, um die E-Mail auszublenden",
   "d67300de0b013fc3": "Mit deiner Codex-CLI verbunden.",
   "0c1a7c10f8a72545": "Deine Codex-CLI wird geprüft...",
+  "39198b8b05731a49": "Verwende dein ChatGPT-Abo.",
   "c90a45a10db86af5": "Programmiere mit deinem ChatGPT-Abo.",
   "d43976af7b997730": "ChatGPT-Konto",
   "295f36f0566f198b": "Anmeldung wird vorbereitet.",
@@ -8105,7 +8107,6 @@
   "4b45a10b734ce998": "Fahre bei OpenAI als {email} fort.",
   "2219beb32ce31dfc": "Schließe die Anmeldung in deinem Browser ab.",
   "ffc1ec33d2de84a3": "Mit ChatGPT angemeldet.",
-  "39198b8b05731a49": "Verwende dein ChatGPT-Abo.",
   "d41bfe2d12bb84e3": "Verbindung wiederholen",
   "54e19e5408c831c7": "ChatGPT-Anmeldung öffnen",
   "cf215059a6af6964": "Anmeldeseite öffnen",

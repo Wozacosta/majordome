@@ -6244,9 +6244,9 @@
   "88ddebac4d96eb62": "Starta",
   "9877b52c6722fe99": "Kunde inte aktivera {agent}",
   "15903f7ea6a43f95": "{action}: {agent}",
+  "a91e7d543039be52": "Konfigurera: {agent}",
   "82e9b02a3e95e425": "Aktivera: {agent}",
   "72fc7ba5bac9e666": "Uppdatera",
-  "a91e7d543039be52": "Konfigurera: {agent}",
   "4681c4c9541539a4": "Logga in",
   "8d712e3b01096e79": "Detaljer",
   "c193540d6298ce6a": "Konfigurera",
@@ -6326,8 +6326,8 @@
     },
     "."
   ],
-  "f77d000c0710f066": "Aktivera",
   "4ed27bf946e504db": "Konfigurera",
+  "f77d000c0710f066": "Aktivera",
   "7a26eaacff0607f7": [
     "Kontrollerar ",
     {
@@ -6337,6 +6337,7 @@
     },
     "…"
   ],
+  "dce930d99de233a7": "Villkor",
   "41c978af6006ea19": "Fler agenter i ACP Registry",
   "2e2db5059c528f47": "Bläddra",
   "479c0cfec556167f": [
@@ -8090,6 +8091,7 @@
   "34ce8910007bfaf1": "Klicka för att dölja e-postadressen",
   "d67300de0b013fc3": "Ansluten med ditt Codex CLI.",
   "0c1a7c10f8a72545": "Kontrollerar ditt Codex CLI...",
+  "39198b8b05731a49": "Använd ditt ChatGPT-abonnemang.",
   "c90a45a10db86af5": "Koda med ditt ChatGPT-abonnemang.",
   "d43976af7b997730": "ChatGPT-konto",
   "295f36f0566f198b": "Förbereder inloggning.",
@@ -8110,7 +8112,6 @@
   "4b45a10b734ce998": "Fortsätt som {email} hos OpenAI.",
   "2219beb32ce31dfc": "Slutför inloggningen i webbläsaren.",
   "ffc1ec33d2de84a3": "Inloggad med ChatGPT.",
-  "39198b8b05731a49": "Använd ditt ChatGPT-abonnemang.",
   "d41bfe2d12bb84e3": "Försök ansluta igen",
   "54e19e5408c831c7": "Öppna ChatGPT-inloggning",
   "cf215059a6af6964": "Öppna inloggningssidan",
