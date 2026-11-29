@@ -6,7 +6,7 @@
     <title>Majordome: a second brain that keeps working while you are away</title>
     <meta
       name="description"
-      content="Majordome is a free, open-source Mac app that joins a second brain of markdown notes with the Claude or ChatGPT plan you already have. The assistant knows your notes, runs routines on a schedule, and keeps working while you are away."
+      content="Majordome is a free, open-source Mac app that joins a second brain of markdown notes with the AI you already have: Claude, ChatGPT, Mistral or Gemini. The assistant knows your notes, runs routines on a schedule, and keeps working while you are away."
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)" />
@@ -2305,7 +2305,7 @@
                 poster="img/tour-poster.webp"
                 width="1100"
                 height="780"
-                aria-label="A tour of Majordome: Today, ticking a to-do, snoozing something on the reading list, the routines, and a topic."
+                aria-label="A tour of Majordome: Today, ticking a to-do, a Money chat answered from the notes, the reading list, the routines, and a weekend plan in Trips."
               >
                 <source src="img/tour.mp4" type="video/mp4" />
               </video>
@@ -2341,7 +2341,7 @@
               </div>
               <div class="card src">
                 <div class="k">Your AI</div>
-                <div class="models"><b>Claude</b><b>ChatGPT</b><b>Gemini</b>and more</div>
+                <div class="models"><b>Claude</b><b>ChatGPT</b><b>Mistral</b><b>Gemini</b></div>
                 <div class="cap">On the plan you already have</div>
               </div>
             </div>
@@ -2416,6 +2416,9 @@
                   </button>
                   <button type="button" aria-pressed="false" data-says="On your ChatGPT plan.">
                     ChatGPT
+                  </button>
+                  <button type="button" aria-pressed="false" data-says="On your Mistral account.">
+                    Mistral
                   </button>
                   <button
                     type="button"
@@ -2610,7 +2613,7 @@
               <div class="frame on">
                 <img
                   src="img/todos.webp"
-                  alt="The To-dos page: unticked boxes gathered from four notes, grouped by note."
+                  alt="The To-dos page: unticked boxes gathered from five notes, grouped by note."
                   width="1560"
                   height="1106"
                   loading="lazy"
@@ -2619,7 +2622,7 @@
               <div class="frame">
                 <img
                   src="img/routines.webp"
-                  alt="The Routines page: three routines with their schedule, a switch, Run now and Edit."
+                  alt="The Routines page: this week's runs on a calendar, then each routine with its schedule, Run now and Edit."
                   width="1560"
                   height="1106"
                   loading="lazy"
@@ -2637,7 +2640,7 @@
               <div class="frame">
                 <img
                   src="img/topic.webp"
-                  alt="The Money topic: its chat, its notes, a routine and its files."
+                  alt="The Money topic: where things stand, and a question about bills answered in a table from the notes."
                   width="1560"
                   height="1106"
                   loading="lazy"
@@ -2688,9 +2691,9 @@
               <a href="/account">How signing in works</a>
               <img
                 src="img/phone.webp"
-                alt="Majordome's Today page at phone size."
+                alt="The Majordome phone app: the butler cats, Today, and five topics with their latest answers."
                 width="780"
-                height="1600"
+                height="1696"
                 loading="lazy"
               />
             </div>
@@ -2868,7 +2871,9 @@
                   <a href="/download">Majordome for Mac<span>Free and open source.</span></a>
                 </li>
                 <li>
-                  <div>Your AI plan<span>Claude, ChatGPT or another, the one you have.</span></div>
+                  <div>
+                    Your AI plan<span>Claude, ChatGPT, Mistral or Gemini, the one you have.</span>
+                  </div>
                 </li>
               </ul>
               <div class="clock">
@@ -3011,7 +3016,8 @@
           <ul class="yours rise">
             <li><strong>Your files</strong><span>Markdown on your machine.</span></li>
             <li>
-              <strong>Your AI plan</strong><span>Claude, ChatGPT or another. Nothing extra.</span>
+              <strong>Your AI plan</strong
+              ><span>Claude, ChatGPT, Mistral or Gemini. Nothing extra.</span>
             </li>
             <li>
               <strong>Your machines</strong
@@ -3088,7 +3094,8 @@
                 <tr>
                   <th scope="row">What you pay for</th>
                   <td data-who="Majordome">
-                    <b>The AI plan you have</b><span>Claude, ChatGPT, Gemini and more</span>
+                    <b>The AI plan you have</b
+                    ><span>Claude, ChatGPT, Mistral, Gemini and more</span>
                   </td>
                   <td data-who="OpenClaw">
                     <b>A ChatGPT plan</b><span>Or an AI key billed by use</span>
@@ -3130,7 +3137,7 @@
               <div class="k">From T3 Code</div>
               <ul>
                 <li>The engine behind every chat</li>
-                <li>Claude, ChatGPT and other AI</li>
+                <li>Claude, ChatGPT, Mistral and other AI</li>
                 <li>Desktop and web app</li>
                 <li>Linked machines</li>
                 <li>Scheduled tasks</li>
@@ -3217,7 +3224,7 @@
               <div class="mock">
                 <div class="t">Welcome to Majordome</div>
                 <div class="row">
-                  <div>The assistant<span>Sign in to Claude or ChatGPT</span></div>
+                  <div>The assistant<span>Sign in to Claude, ChatGPT or Mistral</span></div>
                   <span class="ok">✓ Ready</span>
                 </div>
                 <div class="row">
@@ -3262,10 +3269,10 @@
               <details>
                 <summary>Which AI can it use?</summary>
                 <p>
-                  Claude or ChatGPT, from the welcome screen. Gemini through Google's Antigravity,
-                  Cursor, Grok, GitHub Copilot and others, from Settings. Each one runs under your
-                  own account with that provider, and under its terms. We advise against Gemini:
-                  Google has closed accounts used through apps like this one (<a
+                  Claude, ChatGPT or Mistral, from the welcome screen. Gemini through Google's
+                  Antigravity, Cursor, Grok, GitHub Copilot and others, from Settings. Each one runs
+                  under your own account with that provider, and under its terms. We advise against
+                  Gemini: Google has closed accounts used through apps like this one (<a
                     href="/terms#ai-accounts"
                     >terms</a
                   >).
