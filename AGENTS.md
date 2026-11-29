@@ -14,6 +14,15 @@ can or cannot do: `git fetch origin` and read what landed on `origin/main`, read
 `~/.t3/projects/servo/.plans/` (not in git, so absent from a worktree), and search the other
 threads for your subject. Say which plan or thread your answer builds on.
 
+- **Every AI account, never one.** Each surface offers every AI account Majordome supports
+  (Claude, ChatGPT, Gemini, Mistral). Never write "Claude plan" or "Claude only".
+- **Ship it yourself.** Finished user-visible work goes to `main`, is released and installed
+  without asking; `vp run mobile:ship` for the phone. End by saying what is live where.
+- **Look at your UI change, delegated threads too,** in a throwaway copy:
+  `node scripts/first-run/start.ts <scratch home> 127.0.0.1 <port> [--replay]` from the repo root.
+  Not `vp run dev`: it keeps the real HOME and opens the owner's notes folder. One copy at a time,
+  started with `nice`; this Mac also runs the live app and other threads.
+
 Every change a user can see ships with both of these, in the same commit:
 
 - **Changelog.** An entry in [CHANGELOG.md](CHANGELOG.md) under `## Next`, in the app's own words:
