@@ -192,7 +192,7 @@
           alt="Majordome"
       /></a>
       <h1>Privacy</h1>
-      <p class="muted">Last updated 28 November 2026.</p>
+      <p class="muted">Last updated 29 November 2026.</p>
 
       <h2>The short version</h2>
       <p>
@@ -281,11 +281,12 @@
       <h3>A server Majordome hosts for you</h3>
       <p>
         By invitation or for a monthly price, Majordome can run your server. It then holds your
-        notes, conversations and AI sign-in, on a machine in Amsterdam or Paris rented from
-        <a href="https://fly.io/legal/privacy-policy/">Fly.io</a>, with daily copies of its disk
-        kept for 30 days so it can be restored. The service also keeps your invite code, the
-        server's name and the IP address that asked for it. Ask for the server to be removed and its
-        disk and copies are deleted.
+        notes, conversations and AI sign-in, on a machine rented from
+        <a href="https://fly.io/legal/privacy-policy/">Fly.io</a> in Amsterdam, or in Paris for a
+        server made before 26 November 2026, with daily copies of its disk kept for 30 days so it
+        can be restored. The service also keeps your invite code, the server's name and the IP
+        address that asked for it. Ask for the server to be removed and its disk is deleted at once;
+        the daily copies go within 30 days.
       </p>
       <p>
         The person who runs Majordome can technically get into a server he hosts.
@@ -295,13 +296,15 @@
 
       <h3>Paying for a server</h3>
       <p>
-        If you pay on this site, the payment is taken by
+        If you pay on this site, the sale goes through Link, the payment service of
         <a href="https://stripe.com/privacy">Stripe</a>, which keeps your email address, your
-        payment method, your country and your invoices. If you buy in the iPhone app, Apple takes
-        the payment and tells Majordome only that a subscription exists. Majordome never sees your
-        card. It keeps which account pays, through which of the two, whether the subscription is
-        current, and until when. The <a href="/terms">terms</a> say what happens when a subscription
-        ends.
+        payment method, your country and your invoices, under
+        <a href="https://link.com/privacy">Link's privacy policy</a>. If you buy in the iPhone app,
+        Apple takes the payment; from Google Play, Google does. Each tells Majordome only that a
+        subscription exists and how it stands. Majordome never sees your card. It keeps which
+        account pays, through which of the three, whether the subscription is current, until when,
+        and when it started. The <a href="/terms">terms</a> say who sells and what happens when a
+        subscription ends.
       </p>
 
       <h3>News of Linux and Windows</h3>
@@ -314,11 +317,23 @@
 
       <h3>Notifications on your phone</h3>
       <p>
-        Notifications are sent by your own server through your phone's push service (Apple, Google
-        or Mozilla), which delivers them without being able to read them.
+        In the Majordome app for iPhone or Android, a notification goes from your own server to
+        Majordome's notification relay (a
+        <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> Worker at
+        <code>broker.majord.link</code>), which hands it to Apple or Google to deliver. The relay is
+        there because Apple's and Google's sending keys cannot sit on your server. While a
+        notification passes through, its title and text can be read by the relay and by Apple or
+        Google. The relay stores nothing about it: not your phone, not the title, not the text. It
+        counts how many notifications each computer and each network sends in an hour, to limit
+        abuse, and deletes those counts after a day.
+      </p>
+      <p>
+        In a browser or a web app on your Home Screen, notifications go from your server through
+        your browser's push service (Apple, Google or Mozilla), encrypted so that service cannot
+        read them.
       </p>
 
-      <h3>This site and downloads</h3>
+      <h3>This site, downloads and updates</h3>
       <p>
         This site is served by <a href="https://vercel.com/legal/privacy-policy">Vercel</a> and the
         app is downloaded from
@@ -326,7 +341,9 @@
           href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
           >GitHub</a
         >. Like any web host, they see your IP address when you visit or download. The app checks
-        GitHub for updates.
+        GitHub for updates. The phone apps get small updates from
+        <a href="https://expo.dev/privacy">Expo</a>, which sees your IP address, the app's version
+        and the kind of phone.
       </p>
       <p>
         This site counts page views with
@@ -337,20 +354,74 @@
         address. The app itself is not counted at all.
       </p>
 
+      <h2 id="legal-basis">Why each is kept</h2>
+      <ul>
+        <li>
+          <strong>To give you what you asked for</strong> (a contract, GDPR article 6(1)(b)): your
+          account and the list of your servers, a hosted server and what it holds, a phone address,
+          notifications, and the record of your subscription.
+        </li>
+        <li>
+          <strong>Because the law requires it</strong> (article 6(1)(c)): records of payments, for
+          accounting and tax.
+        </li>
+        <li>
+          <strong>For a legitimate interest</strong> (article 6(1)(f)): IP addresses and counts that
+          limit abuse, the record of your sign-ins that keeps the account safe, and the cookie-free
+          count of page views on this site. You can object to these.
+        </li>
+        <li>
+          <strong>Because you agreed</strong> (article 6(1)(a)): your email on the Linux and Windows
+          list. You can take it back at any time.
+        </li>
+      </ul>
+
+      <h2 id="retention">How long each is kept</h2>
+      <ul>
+        <li>Your account and the list of your servers: until you delete the account.</li>
+        <li>
+          A hosted server and what it holds: while it runs. When a subscription ends, 30 days, then
+          the server and its disk are deleted; the daily copies of its disk go within 30 days after
+          that. When you delete your account or ask for the server to be removed, the server and its
+          disk are deleted at once and the copies go within 30 days.
+        </li>
+        <li>
+          The record of a subscription and of payments: 10 years after the payment, as French
+          accounting law requires. Stripe, Apple and Google keep their own records for as long as
+          tax law requires.
+        </li>
+        <li>A phone address: until it has gone unused for 14 days.</li>
+        <li>Counts of notifications: one day.</li>
+        <li>Your email on the Linux and Windows list: until that message is sent, then deleted.</li>
+      </ul>
+
+      <h2 id="transfers">Outside the European Union</h2>
+      <p>
+        A hosted server stays in the European Union, in Amsterdam or Paris. Some of the companies
+        above are based in the United States, or can reach data from there: Clerk, Vercel,
+        Cloudflare, Stripe, Fly.io, Expo, GitHub, Apple and Google. Each transfer rests on the EU-US
+        Data Privacy Framework where the company is certified under it, and otherwise on the
+        European Commission's standard contractual clauses in that company's data processing terms.
+        Write to ask which applies to a given company.
+      </p>
+
       <h2>Seeing, changing or deleting your data</h2>
       <p>
         Everything on your own machines is yours to read, change or delete at any time: it is plain
-        files. To delete your Majordome account, a <code>majord.link</code> address, a hosted server
-        or your email on the Linux and Windows list, or to get a copy of what a service keeps about
-        you, write to <a href="mailto:privacy@majord.me">privacy@majord.me</a>. It is done within 30
-        days. If you live in the European Union or the United Kingdom, you also have the right to
-        complain to your data protection authority.
+        files. You can ask to see, correct, delete or take a copy of what a service keeps about you,
+        to limit its use, or to object to it: write to
+        <a href="mailto:privacy@majord.me">privacy@majord.me</a>. That is also how to delete your
+        Majordome account, a <code>majord.link</code> address, a hosted server or your email on the
+        Linux and Windows list. It is done within 30 days. You can also complain to your data
+        protection authority; in France it is the
+        <a href="https://www.cnil.fr/en/complaints">CNIL</a>.
       </p>
 
       <h2>Who is responsible</h2>
       <p>
-        Majordome is published by Samy Rabah, in France. Questions about this page go to
-        <a href="mailto:privacy@majord.me">privacy@majord.me</a>.
+        The controller of this data is Samy Rabah-Montarou, who publishes Majordome as a sole trader
+        (entrepreneur individuel) registered in France, at 52 quai de Jemmapes, 75010 Paris, France.
+        Questions about this page go to <a href="mailto:privacy@majord.me">privacy@majord.me</a>.
       </p>
 
       <h2>Changes</h2>

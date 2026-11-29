@@ -176,6 +176,11 @@
         color: inherit;
         text-underline-offset: 3px;
       }
+      blockquote {
+        margin: 12px 0 0;
+        padding: 2px 0 2px 16px;
+        border-left: 2px solid var(--line);
+      }
       [hidden] {
         display: none !important;
       }
@@ -240,10 +245,11 @@
         Nothing here takes away rights the law gives you as a consumer.
       </p>
 
-      <h2>Who you are dealing with</h2>
+      <h2 id="legal-notice">Who you are dealing with</h2>
       <p>
         The service is provided by Samy Rabah-Montarou, who publishes Majordome and works as a sole
-        trader (entrepreneur individuel, EI) registered in France.
+        trader (entrepreneur individuel, EI) registered in France. He is also the director of
+        publication of this site.
       </p>
       <ul>
         <li>SIRET: 810 886 861 00022</li>
@@ -252,12 +258,19 @@
         <li>Email: <a href="mailto:privacy@majord.me">privacy@majord.me</a></li>
       </ul>
       <p>Write to that email address about anything on this page.</p>
+      <p>This site is hosted by Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA.</p>
+      <p>
+        Majordome is an unofficial fork of
+        <a href="https://github.com/pingdotgg/t3code">T3 Code</a>, not affiliated with or endorsed
+        by T3 Tools Inc.
+      </p>
 
       <h2>What you get</h2>
       <ul>
         <li>
-          One private server, in Amsterdam, that runs Majordome for you all day, so your phone and
-          your computers reach the same notes and conversations.
+          One private server that runs Majordome for you all day, so your phone and your computers
+          reach the same notes and conversations. It is in Amsterdam, or in Paris for a server made
+          before 26 November 2026.
         </li>
         <li>An address for it, and updates to the latest version of Majordome.</li>
         <li>Daily copies of its disk, kept for 30 days, so it can be restored.</li>
@@ -282,12 +295,30 @@
           the first payment is taken when the trial ends unless you cancel before then.
         </li>
         <li>You then pay each month in advance, until you cancel.</li>
+      </ul>
+
+      <h3 id="who-sells">Who sells it to you, and who handles VAT</h3>
+      <ul>
         <li>
-          On this site, payment is taken by <a href="https://stripe.com/legal">Stripe</a>, which may
-          appear as the seller on your receipt. In the iPhone app, you buy through Apple, and
-          Apple's terms apply to the payment.
+          <strong>On this site</strong>, the sale goes through Link, the payment service of
+          <a href="https://stripe.com/legal">Stripe</a> (Stripe Managed Payments). Link is the
+          seller of record: it takes the payment, charges VAT and pays it to the tax authorities,
+          and sends your receipt and invoice. Your card statement shows "LINK.COM". Link's terms
+          apply to the payment.
+        </li>
+        <li>
+          <strong>In the iPhone app</strong>, Apple sells you the subscription, takes the payment
+          and handles VAT. Apple's terms apply to the payment.
+        </li>
+        <li>
+          <strong>In the Android app from Google Play</strong>, Google sells you the subscription,
+          takes the payment and handles VAT. Google Play's terms apply to the payment.
         </li>
       </ul>
+      <p>
+        Whichever way you pay, the service itself, your server, is provided by Majordome under these
+        terms.
+      </p>
       <p>
         If the price changes, you are told by email at least 30 days before it applies to you, and
         you can cancel before it does.
@@ -296,19 +327,58 @@
       <h2>Cancelling</h2>
       <p>
         You can cancel at any time: from <a href="/server">your server's page</a> if you paid on
-        this site, or from your Apple subscriptions if you bought in the iPhone app. Your server
-        keeps running until the end of the month you paid for. No payment is taken after that.
+        this site, from your Apple subscriptions if you bought in the iPhone app, or from Payments
+        &amp; subscriptions in the Play Store app if you bought from Google Play. Your server keeps
+        running until the end of the month you paid for. No payment is taken after that.
       </p>
 
-      <h2>Changing your mind in the first 14 days</h2>
+      <h2 id="withdrawal">Changing your mind in the first 14 days</h2>
       <p>
         If you live in the European Union or the United Kingdom, you can withdraw within 14 days of
-        subscribing, without giving a reason. If you paid on this site, press "I changed my mind" on
-        <a href="/server">your server's page</a>, or write to
-        <a href="mailto:privacy@majord.me">privacy@majord.me</a>. Anything you paid in those 14 days
-        is refunded in full, and the server is stopped. Purchases made through Apple are refunded by
-        Apple, at <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.
+        starting a subscription, without giving a reason. This applies to every subscription you
+        start, not only the first.
       </p>
+      <ul>
+        <li>
+          <strong>Paid on this site:</strong> press "I changed my mind" on
+          <a href="/server">your server's page</a>, or tell Majordome by email or by post, for
+          example with the form below. Everything you paid for that subscription is refunded in
+          full, to the way you paid, and the server is stopped.
+        </li>
+        <li>
+          <strong>Bought from Google Play:</strong> the same button, an email or the form. The
+          payment is refunded in full through Google, and the server is stopped.
+        </li>
+        <li>
+          <strong>Bought in the iPhone app:</strong> Apple refunds purchases made through it, at
+          <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.
+        </li>
+      </ul>
+      <p>
+        You owe nothing for the days the server ran. The refund is made within 14 days of your
+        request. Your notes are kept as after any ending, below.
+      </p>
+      <h3 id="withdrawal-form">Withdrawal form</h3>
+      <p>
+        The button or a plain email is enough. If you prefer a form, copy this one, fill it in and
+        send it to the email or postal address it names:
+      </p>
+      <blockquote>
+        <p>
+          To Samy Rabah-Montarou (Majordome), 52 quai de Jemmapes, 75010 Paris, France,
+          privacy@majord.me:
+        </p>
+        <p>
+          I hereby give notice that I withdraw from my contract for the provision of the following
+          service: a Majordome hosted server.
+        </p>
+        <p>Ordered on:</p>
+        <p>Name of the consumer:</p>
+        <p>Address of the consumer:</p>
+        <p>The email of the account:</p>
+        <p>Date:</p>
+        <p>Signature of the consumer (only if this form is sent on paper):</p>
+      </blockquote>
 
       <h2>If a payment fails</h2>
       <p>
@@ -324,7 +394,10 @@
           find everything as it was, or switch the server on for a day, up to three times, to take
           your notes out.
         </li>
-        <li>After 30 days the server, its disk and the copies of its disk are deleted for good.</li>
+        <li>
+          After 30 days the server and its disk are deleted for good, and the daily copies of its
+          disk go within 30 days after that.
+        </li>
       </ul>
 
       <h2>Your notes are yours</h2>
@@ -336,9 +409,12 @@
 
       <h2>Deleting your account</h2>
       <p>
-        You can delete your account from the app or from <a href="/server">your server's page</a>.
-        That cancels the subscription and deletes the server and everything on it straight away. It
-        cannot be undone, so take a copy of your notes first.
+        You can delete your account from the app, from <a href="/server">your server's page</a>, or
+        by email, as <a href="/delete-account">Delete your account</a> says. That ends a
+        subscription bought on this site at once, stops one from Google Play from renewing, and
+        deletes the server and its disk straight away; the daily copies of its disk go within 30
+        days. A subscription bought in the iPhone app is cancelled in your Apple account settings.
+        Deleting cannot be undone, so take a copy of your notes first.
       </p>
 
       <h2>What you agree not to do</h2>
