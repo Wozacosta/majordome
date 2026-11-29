@@ -79,8 +79,8 @@ describe("resolveWikiTarget", () => {
   const vault = files(
     "Plan.md",
     "projects/Plan.md",
-    "projects/lisbon/Flat.md",
-    "archive/lisbon/Flat.md",
+    "projects/berlin/Flat.md",
+    "archive/berlin/Flat.md",
     "Areas/Health/Flat.md",
     "attachments/photo.png",
     "projects/x/attachments/photo.png",
@@ -103,8 +103,8 @@ describe("resolveWikiTarget", () => {
   it("picks the shortest path when a name is in several folders", () => {
     expect(resolveWikiTarget("Flat", vault)).toBe("Areas/Health/Flat.md");
     expect(resolveWikiTarget("photo.png", vault)).toBe("attachments/photo.png");
-    expect(resolveWikiTarget("lisbon/Flat", vault)).toBe("archive/lisbon/Flat.md");
-    expect(resolveWikiTarget("projects/lisbon/Flat", vault)).toBe("projects/lisbon/Flat.md");
+    expect(resolveWikiTarget("berlin/Flat", vault)).toBe("archive/berlin/Flat.md");
+    expect(resolveWikiTarget("projects/berlin/Flat", vault)).toBe("projects/berlin/Flat.md");
   });
 
   it("finds nothing in hidden folders or for names that are not there", () => {

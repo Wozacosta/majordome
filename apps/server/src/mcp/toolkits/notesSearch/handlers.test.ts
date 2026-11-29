@@ -26,8 +26,8 @@ it.effect("searches the calling thread's notes and answers with paths, titles an
     let next: MajordomeNotesSearchResult = {
       results: [
         {
-          path: "trips/lisbon.md",
-          title: "Lisbon, March",
+          path: "trips/berlin.md",
+          title: "Berlin, March",
           heading: "Hotel",
           snippet: "Hotel: still to pick",
           highlights: [{ start: 0, end: 5 }],
@@ -80,8 +80,8 @@ it.effect("searches the calling thread's notes and answers with paths, titles an
       expect(yield* search({ query: "hotel", folder: "trips" })).toEqual({
         results: [
           {
-            path: "trips/lisbon.md",
-            title: "Lisbon, March",
+            path: "trips/berlin.md",
+            title: "Berlin, March",
             heading: "Hotel",
             snippet: "Hotel: still to pick",
           },

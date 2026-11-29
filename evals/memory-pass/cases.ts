@@ -47,7 +47,7 @@ const base: Files = {
 const smallMemory = [
   "# Memory",
   "",
-  "- 2026-09-01: I live in Lisbon and work from home on Fridays.",
+  "- 2026-09-01: I live in Berlin and work from home on Fridays.",
   "- 2026-10-12: My sister Marta's birthday is 3 March.",
   "",
 ].join("\n");

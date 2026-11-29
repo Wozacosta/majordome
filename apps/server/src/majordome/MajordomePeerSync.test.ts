@@ -235,14 +235,14 @@ it.layer(testLayer)("MajordomePeerSync", (it) => {
     Effect.gen(function* () {
       const { mac, server, fs, here, there, wire, link, sync, head } = yield* twoMachines();
       yield* link;
-      yield* fs.writeFileString(`${server}/trips.md`, "- Lisbon\n");
+      yield* fs.writeFileString(`${server}/trips.md`, "- Berlin\n");
       yield* commitAll(server, "Your edits");
       yield* fs.writeFileString(`${mac}/memory.md`, "- Likes tea\n- Reads at night\n");
       yield* commitAll(mac, "Your edits");
 
       assert.deepStrictEqual(yield* sync(), { status: "synced", pushed: true, keptBoth: [] });
       assert.equal(yield* head(server), yield* head(mac));
-      assert.equal(yield* fs.readFileString(`${mac}/trips.md`), "- Lisbon\n");
+      assert.equal(yield* fs.readFileString(`${mac}/trips.md`), "- Berlin\n");
       assert.equal(
         yield* fs.readFileString(`${server}/memory.md`),
         "- Likes tea\n- Reads at night\n",
@@ -291,7 +291,7 @@ it.layer(testLayer)("MajordomePeerSync", (it) => {
       yield* fs.writeFileString(`${mac}/memory.md`, "- Likes tea\n- Reads at night\n");
       yield* commitAll(mac, "Your edits");
       wire.beforeAccept = Effect.gen(function* () {
-        yield* fs.writeFileString(`${server}/trips.md`, "- Lisbon\n");
+        yield* fs.writeFileString(`${server}/trips.md`, "- Berlin\n");
         yield* commitAll(server, "A routine's notes");
       }).pipe(Effect.provide(yield* Effect.context<GitVcsDriver.GitVcsDriver>()), Effect.orDie);
       wire.calls.length = 0;
@@ -304,7 +304,7 @@ it.layer(testLayer)("MajordomePeerSync", (it) => {
 
       assert.equal((yield* sync())?.status, "synced");
       assert.equal(yield* head(server), yield* head(mac));
-      assert.equal(yield* fs.readFileString(`${mac}/trips.md`), "- Lisbon\n");
+      assert.equal(yield* fs.readFileString(`${mac}/trips.md`), "- Berlin\n");
       assert.deepStrictEqual(wire.calls, ["nothing new", "refused: moved", "news", "sent"]);
     }),
   );
@@ -339,7 +339,7 @@ it.layer(testLayer)("MajordomePeerSync", (it) => {
     Effect.gen(function* () {
       const { mac, server, fs, wire, link, sync, head } = yield* twoMachines();
       yield* link;
-      yield* fs.writeFileString(`${server}/trips.md`, "- Lisbon\n");
+      yield* fs.writeFileString(`${server}/trips.md`, "- Berlin\n");
       yield* commitAll(server, "Your edits");
       yield* fs.writeFileString(`${mac}/memory.md`, "- Likes tea\n- Reads at night\n");
       yield* commitAll(mac, "Your edits");
@@ -364,7 +364,7 @@ it.layer(testLayer)("MajordomePeerSync", (it) => {
         yield* commitAll(mac, "Your edits");
         const backedUp = yield* head(mac);
         yield* gitIn(mac, ["update-ref", "refs/remotes/origin/main", backedUp]);
-        yield* fs.writeFileString(`${server}/trips.md`, "- Lisbon\n");
+        yield* fs.writeFileString(`${server}/trips.md`, "- Berlin\n");
         yield* commitAll(server, "A routine's notes");
         wire.calls.length = 0;
 
@@ -376,7 +376,7 @@ it.layer(testLayer)("MajordomePeerSync", (it) => {
         assert.equal((yield* sync({ published: "refs/remotes/origin/main" }))?.status, "synced");
         assert.equal(yield* head(mac), yield* head(server));
         assert.equal(yield* gitIn(mac, ["rev-parse", "HEAD~1"]), backedUp);
-        assert.equal(yield* fs.readFileString(`${mac}/trips.md`), "- Lisbon\n");
+        assert.equal(yield* fs.readFileString(`${mac}/trips.md`), "- Berlin\n");
       }),
   );
 
@@ -524,7 +524,7 @@ it.layer(testLayer)("MajordomePeerSync, the answering machine", (it) => {
       const bundlePath = yield* bundleOf(mac);
 
       // The server has a saved change the Mac's history does not hold.
-      yield* fs.writeFileString(`${server}/trips.md`, "- Lisbon\n");
+      yield* fs.writeFileString(`${server}/trips.md`, "- Berlin\n");
       yield* commitAll(server, "A routine's notes");
       const ahead = yield* head(server);
       const diverged = yield* there.peers

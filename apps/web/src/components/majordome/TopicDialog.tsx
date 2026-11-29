@@ -311,7 +311,7 @@ export function TopicDialog({
                   nativeInput
                   id={`${id}-title`}
                   autoFocus
-                  placeholder="Fitness, Accounting, Moving to Lisbon…"
+                  placeholder="Fitness, Accounting, Moving to Berlin…"
                   value={title}
                   onChange={(event) => {
                     setTitle(event.target.value);

@@ -27,17 +27,17 @@ it("indexes text notes and leaves plumbing, data and binary files out", () => {
 
 it("reads a note's title and headings, counting offsets the way SQLite counts characters", () => {
   const note = readNote(
-    "trips/lisbon.md",
-    "\uFEFFIntro 😀\n# Lisbon ##\n```\n# not a heading\n```\n## Hôtel\ntext",
+    "trips/berlin.md",
+    "\uFEFFIntro 😀\n# Berlin ##\n```\n# not a heading\n```\n## Hôtel\ntext",
   );
-  expect(note?.title).toBe("Lisbon");
+  expect(note?.title).toBe("Berlin");
   // The emoji is two UTF-16 units and one character.
   expect(note?.headings).toEqual([
-    { offset: 8, text: "Lisbon" },
+    { offset: 8, text: "Berlin" },
     { offset: 44, text: "Hôtel" },
   ]);
   expect(headingAt(note?.headings ?? [], 7)).toBeNull();
-  expect(headingAt(note?.headings ?? [], 20)).toBe("Lisbon");
+  expect(headingAt(note?.headings ?? [], 20)).toBe("Berlin");
   expect(headingAt(note?.headings ?? [], 50)).toBe("Hôtel");
   expect(readNote("inbox/Call the bank.txt", "# not markdown")?.title).toBe("Call the bank");
 });
@@ -70,11 +70,11 @@ it("keeps a folder filter inside the vault's own path form", () => {
 
 it("cuts a readable one-line snippet and says where the matches are in it", () => {
   const marked = (text: string) => text.replaceAll("[", MATCH_START).replaceAll("]", MATCH_END);
-  const whole = shapeSnippet(marked("# Trip\n\nBook the **[hôtel]**   in `Lisbon`\n"), {
+  const whole = shapeSnippet(marked("# Trip\n\nBook the **[hôtel]**   in `Berlin`\n"), {
     before: false,
     after: false,
   });
-  expect(whole.snippet).toBe("Trip Book the hôtel in Lisbon");
+  expect(whole.snippet).toBe("Trip Book the hôtel in Berlin");
   expect(whole.highlights.map(({ start, end }) => whole.snippet.slice(start, end))).toEqual([
     "hôtel",
   ]);

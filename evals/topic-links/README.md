@@ -1,6 +1,6 @@
 # Topic links
 
-Checks that an assistant writes a topic's name as its link (`[Lisbon](app://topic/lisbon)`), which the apps draw as a badge that opens the topic. A case passes when the topics the question is about are linked and none is left in plain words; the control asks about no topic and must link none.
+Checks that an assistant writes a topic's name as its link (`[Berlin](app://topic/berlin)`), which the apps draw as a badge that opens the topic. A case passes when the topics the question is about are linked and none is left in plain words; the control asks about no topic and must link none.
 
 The model gets what a topic's conversation starts with, built from source: `topicOpening` ([`vaultTopics.ts`](../../apps/server/src/majordome/vaultTopics.ts)) and `otherTopicsSection` ([`vaultContext.ts`](../../apps/server/src/majordome/vaultContext.ts)).
 

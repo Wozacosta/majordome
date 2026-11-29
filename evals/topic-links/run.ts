@@ -29,11 +29,11 @@ const models = values.model ?? ["claude-haiku-5-5"];
 const selected = values.case ? cases.filter((entry) => values.case!.includes(entry.id)) : cases;
 const samples = Number(values.samples);
 
-/** What a conversation in the topic "Lisbon" starts with, cut down to its topics. */
+/** What a conversation in the topic "Berlin" starts with, cut down to its topics. */
 const CONTEXT = [
   "<vault_context>",
-  topicOpening({ id: "lisbon", title: "Lisbon", folder: "projects/lisbon" }),
-  "<notes>\n- projects/lisbon/log.md (changed 2026-11-22)\n</notes>",
+  topicOpening({ id: "berlin", title: "Berlin", folder: "projects/berlin" }),
+  "<notes>\n- projects/berlin/log.md (changed 2026-11-22)\n</notes>",
   "</topic>",
   "",
   otherTopicsSection({

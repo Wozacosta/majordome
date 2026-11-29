@@ -2,7 +2,7 @@ import { expect } from "e2e";
 
 import { test } from "./first-run.ts";
 
-const ASK = "Help me plan my move to Lisbon";
+const ASK = "Help me plan my move to Berlin";
 
 // No assistant is installed here, so nothing is sent: what the owner typed has to wait for them.
 test("A new owner's name is kept in their notes, and their first ask waits in Today's box", async ({

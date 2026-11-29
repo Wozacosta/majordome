@@ -49,7 +49,7 @@ jobs:
             runs="$(gh run list --repo "$GITHUB_REPOSITORY" --commit "$sha" --limit 50 \
               --json workflowName,status,conclusion)"
             pending=0
-            for workflow in "CI" "First run" "Majordome scenarios"; do
+            for workflow in "CI" "First run" "Majordome scenarios" "Private terms"; do
               state="$(jq -r --arg w "$workflow" \
                 '[.[] | select(.workflowName == $w)] | first | if . == null then "missing" else "\(.status)/\(.conclusion)" end' <<<"$runs")"
               case "$state" in

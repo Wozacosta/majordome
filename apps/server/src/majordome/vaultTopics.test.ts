@@ -47,13 +47,13 @@ describe("topics.json", () => {
           { id: "fitness", title: "Again", folder: "personal/other" },
           { id: "escape", title: "Escape", folder: "../outside" },
           { id: "untitled", folder: "x" },
-          { id: "lisbon", title: "Flat move", folder: "projects/flat-move" },
+          { id: "flat", title: "Flat move", folder: "projects/flat-move" },
         ],
       }),
     );
     assert.deepEqual(topics, [
       { id: "fitness", title: "Fitness", folder: "personal/fitness" },
-      { id: "lisbon", title: "Flat move", folder: "projects/flat-move" },
+      { id: "flat", title: "Flat move", folder: "projects/flat-move" },
     ]);
     // An icon is kept when it is one Majordome knows, and an unknown one keeps the topic.
     const withIcons = parseVaultTopics(

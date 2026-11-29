@@ -14,6 +14,14 @@ can or cannot do: `git fetch origin` and read what landed on `origin/main`, read
 `~/.t3/projects/servo/.plans/` (not in git, so absent from a worktree), and search the other
 threads for your subject. Say which plan or thread your answer builds on.
 
+- **Never the owner's own details.** Examples, tests, fixtures, evals, scenarios, docs, site copy
+  and commit messages use invented people and data (Ana Costa, example.com, a made-up date),
+  never anything from the owner's notes, screenshots or chats: no names, places, folders, dates,
+  ID or account numbers, health or money details, not even masked or partial. When a real case
+  becomes a test, rewrite every detail first. The pre-commit and commit-msg hooks and the
+  "Private terms" check refuse his known details (the list lives outside the repo, in
+  `~/.majordome/private-terms.txt` and the `MAJORDOME_PRIVATE_TERMS` secret); never skip hooks
+  (`--no-verify`, `core.hooksPath`). When he shares a new detail, add it there.
 - **Every AI account, never one.** Each surface offers every AI account Majordome supports
   (Claude, ChatGPT, Gemini, Mistral). Never write "Claude plan" or "Claude only".
 - **Ship it yourself.** Finished user-visible work goes to `main` and out without asking:

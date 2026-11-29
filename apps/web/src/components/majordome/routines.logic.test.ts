@@ -206,7 +206,7 @@ describe("a routine's chats", () => {
       thread("old-run", "Start my day", "system"),
       thread("mine", "Start my day", "user"),
       thread("other-server", "Start my day", "system", mac),
-      thread("chat", "Trip to Lisbon", "user"),
+      thread("chat", "Trip to Berlin", "user"),
     ]);
     expect([...keys].toSorted()).toEqual(
       [

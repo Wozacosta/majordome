@@ -2,7 +2,7 @@ import { expect } from "e2e";
 
 import { test } from "./first-run.ts";
 
-const ASK = "Help me plan my move to Lisbon";
+const ASK = "Help me plan my move to Berlin";
 
 // Run with FIRST_RUN_REPLAY=1: the free replay assistant is ready, as Claude is once signed in.
 test("With an assistant ready, what a new owner wants help with is their first chat", async ({

@@ -1,0 +1,29 @@
+name: Private terms
+
+# Fails when a tracked file holds one of the owner's personal details. The list is the
+# MAJORDOME_PRIVATE_TERMS secret, never a file in the repository; a fork without it skips.
+# The pre-commit and commit-msg hooks run the same check on the owner's Mac.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: No personal details
+    if: github.repository == 'Wozacosta/majordome'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Check every tracked file
+        env:
+          MAJORDOME_PRIVATE_TERMS: ${{ secrets.MAJORDOME_PRIVATE_TERMS }}
+        run: node scripts/check-private-terms.mjs --tree

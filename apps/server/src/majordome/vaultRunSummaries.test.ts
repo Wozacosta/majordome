@@ -11,10 +11,7 @@ import {
 
 describe("replySummary", () => {
   it.each([
-    [
-      "Filed **two** notes into [Flat move](projects/lisbon.md).",
-      "Filed two notes into Flat move.",
-    ],
+    ["Filed **two** notes into [Flat move](projects/flat.md).", "Filed two notes into Flat move."],
     [
       "# Morning brief\n\n## Today\n\nThree meetings, one *deadline*.\n\nMore later.",
       "Three meetings, one deadline.",
@@ -82,6 +79,6 @@ describe("runs", () => {
     expect(routineOf({ scheduledTaskId: undefined, subject: "majordome: Tidy my memory" })).toBe(
       "tidy-my-memory",
     );
-    expect(routineOf({ scheduledTaskId: "other", subject: "majordome: Lisbon" })).toBeNull();
+    expect(routineOf({ scheduledTaskId: "other", subject: "majordome: Flat" })).toBeNull();
   });
 });

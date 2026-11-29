@@ -15,7 +15,7 @@ test(
     });
     const thread = await t3.thread({
       project: notes,
-      title: "Trip to Lisbon",
+      title: "Trip to Berlin",
       messages: ["Where to stay?"],
     });
     await t3.open(thread);

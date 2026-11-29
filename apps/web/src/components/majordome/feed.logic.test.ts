@@ -393,7 +393,7 @@ describe("notes", () => {
   const notes = feedVaultNotes({
     folders: { daily: "Journal", inbox: "Inbox" },
     notes: {
-      "projects/lisbon.md": "Flat move",
+      "projects/flat.md": "Flat move",
       "checklist-2026-03-14.md": null,
       "Journal/2026-11-15.md": "Sunday",
     },
@@ -407,7 +407,7 @@ describe("notes", () => {
         "Journal/2026-11-03.md",
         "Journal/2025-12-31.md",
         "Journal/ideas/2026-11-15.md",
-        "projects/lisbon.md",
+        "projects/flat.md",
         "checklist-2026-03-14.md",
         "projects/big_plan-v2.md",
       ].map((path) => feedNoteTitle(path, notes, NOW)),
@@ -425,7 +425,7 @@ describe("notes", () => {
 
   it("lists notes that still exist first, and only those open", () => {
     const { shown, more } = feedNotes(
-      ["Inbox/scan.pdf", ".majordome/runner", "projects/lisbon.md", "Journal/2026-11-15.md"],
+      ["Inbox/scan.pdf", ".majordome/runner", "projects/flat.md", "Journal/2026-11-15.md"],
       notes,
       NOW,
       2,

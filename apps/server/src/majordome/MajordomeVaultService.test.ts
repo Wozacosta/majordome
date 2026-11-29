@@ -225,12 +225,9 @@ it.layer(testLayer)("MajordomeVaultService", (it) => {
       yield* vault.fs.makeDirectory(`${vault.root}/projects`);
       yield* vault.fs.writeFileString(
         `${vault.root}/daily/2026-11-15.md`,
-        "---\ntags: [daily]\n---\n# Sunday 15 November\n\n- [ ] Call the notary\n- Pack for **Lisbon**\n",
+        "---\ntags: [daily]\n---\n# Sunday 15 November\n\n- [ ] Call the notary\n- Pack for **Flat**\n",
       );
-      yield* vault.fs.writeFileString(
-        `${vault.root}/projects/lisbon.md`,
-        "# Flat move\n\nFlats.\n",
-      );
+      yield* vault.fs.writeFileString(`${vault.root}/projects/flat.md`, "# Flat move\n\nFlats.\n");
       yield* commitVaultRun({
         cwd: vault.root,
         message: vaultCommitMessage({ threadTitle: "Morning", runOrdinal: 2, threadId: "t-day" }),
@@ -268,7 +265,7 @@ it.layer(testLayer)("MajordomeVaultService", (it) => {
             "majordome: Morning",
             "Three meetings; the visa appointment moved to Thursday.",
             "start-my-day",
-            "• Call the notary\n• Pack for Lisbon",
+            "• Call the notary\n• Pack for Flat",
           ],
           ["My first note", null, null, null],
         ],
@@ -277,7 +274,7 @@ it.layer(testLayer)("MajordomeVaultService", (it) => {
       assert.deepEqual(history.notes, {
         "checklist-2026-03-14.md": null,
         "daily/2026-11-15.md": "Sunday 15 November",
-        "projects/lisbon.md": "Flat move",
+        "projects/flat.md": "Flat move",
         "memory.md": null,
       });
     }),

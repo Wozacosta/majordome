@@ -732,7 +732,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("MajordomeTopics"
       const create = (title: string, folder: string) =>
         service.create({ projectId: vaultProject, title, folder, createFolder: false });
       const fitness = yield* create("Fitness", "personal/fitness");
-      const lisbon = yield* create("Lisbon", "projects/flat-move");
+      const flat = yield* create("Flat", "projects/flat-move");
       const { threadId } = yield* service.open({ projectId: vaultProject, topicId: fitness.id });
 
       const renamed = yield* service.update({
@@ -760,10 +760,10 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("MajordomeTopics"
       });
       assert.notProperty(automatic, "icon");
 
-      yield* service.reorder({ projectId: vaultProject, topicIds: [lisbon.id, fitness.id] });
+      yield* service.reorder({ projectId: vaultProject, topicIds: [flat.id, fitness.id] });
       assert.deepEqual(
         (yield* service.list({ projectId: vaultProject })).topics.map((topic) => topic.title),
-        ["Lisbon", "Running"],
+        ["Flat", "Running"],
       );
     }),
   );
@@ -774,7 +774,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("MajordomeTopics"
       const create = (title: string, folder: string) =>
         service.create({ projectId: vaultProject, title, folder, createFolder: false });
       const fitness = yield* create("Fitness", "personal/fitness");
-      const lisbon = yield* create("Lisbon", "projects/flat-move");
+      const flat = yield* create("Flat", "projects/flat-move");
       const { threadId } = yield* service.open({ projectId: vaultProject, topicId: fitness.id });
       const update = (change: { finished?: boolean; title?: string }) =>
         service.update({ projectId: vaultProject, topicId: fitness.id, ...change });
@@ -791,11 +791,11 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("MajordomeTopics"
       // Another change, and a new order that leaves it out, keep it finished.
       assert.equal((yield* update({ title: "Running" })).finishedAt, finished.finishedAt);
       assert.equal((yield* update({ finished: true })).finishedAt, finished.finishedAt);
-      yield* service.reorder({ projectId: vaultProject, topicIds: [lisbon.id] });
+      yield* service.reorder({ projectId: vaultProject, topicIds: [flat.id] });
       assert.deepEqual(
         (yield* listed).map((topic) => [topic.title, topic.finishedAt]),
         [
-          ["Lisbon", undefined],
+          ["Flat", undefined],
           ["Running", finished.finishedAt],
         ],
       );
@@ -872,7 +872,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("MajordomeTopics"
     Effect.gen(function* () {
       const { service } = yield* setUp({ folderAnswer: "Projects/Flat-Move\n" });
       assert.deepEqual(
-        yield* service.suggestFolder({ projectId: vaultProject, title: "Moving to Lisbon" }),
+        yield* service.suggestFolder({ projectId: vaultProject, title: "Moving to Flat" }),
         { folder: "projects/flat-move", existing: true },
       );
     }),
@@ -880,9 +880,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("MajordomeTopics"
 
   it.effect("falls back to the projects folder when the answer cannot be used", () =>
     Effect.gen(function* () {
-      const fallback = { folder: "projects/moving-to-lisbon", existing: false };
-      const input = { projectId: vaultProject, title: "Moving to Lisbon" };
-      const outside = yield* setUp({ folderAnswer: "../elsewhere/lisbon" });
+      const fallback = { folder: "projects/moving-to-flat", existing: false };
+      const input = { projectId: vaultProject, title: "Moving to Flat" };
+      const outside = yield* setUp({ folderAnswer: "../elsewhere/flat" });
       assert.deepEqual(yield* outside.service.suggestFolder(input), fallback);
       const noProvider = yield* setUp();
       assert.deepEqual(yield* noProvider.service.suggestFolder(input), fallback);

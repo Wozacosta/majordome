@@ -377,11 +377,11 @@ it.layer(NodeServices.layer)("readVaultContext", (it) => {
         });
       assert.equal(yield* change(NOW + 1_000), "");
 
-      yield* fs.writeFileString(topicsPath, topicsJson(["Garden", "Lisbon"]));
+      yield* fs.writeFileString(topicsPath, topicsJson(["Garden", "Berlin"]));
       yield* fs.utimes(topicsPath, writtenAt, writtenAt);
       const changed = yield* change(NOW - 1_000);
       assert.include(changed, "changed since the last message here");
-      assert.include(changed, "- [Lisbon](app://topic/lisbon) (folder lisbon)");
+      assert.include(changed, "- [Berlin](app://topic/berlin) (folder berlin)");
       assert.notInclude(changed, "Likes tea");
 
       yield* fs.writeFileString(topicsPath, topicsJson([]));
@@ -410,7 +410,7 @@ it.layer(NodeServices.layer)("readVaultContext", (it) => {
           "- Name: Ana Costa",
           "",
           "## Contact",
-          "- Address: 12 Rua das Flores, Lisboa",
+          "- Address: 12 Rua das Flores, Berlin",
           "- Phone: +351 900 000 001",
           "",
           "## Identity documents",
@@ -425,7 +425,7 @@ it.layer(NodeServices.layer)("readVaultContext", (it) => {
       assert.include(context, '<about_user path="me.md">');
       assert.include(
         context,
-        "## Me\n- Name: Ana Costa\n## Contact\n- Address: 12 Rua das Flores, Lisboa\n- Phone: +351 900 000 001\n",
+        "## Me\n- Name: Ana Costa\n## Contact\n- Address: 12 Rua das Flores, Berlin\n- Phone: +351 900 000 001\n",
       );
       assert.notInclude(context, "Rui");
       assert.notInclude(context, "- Passport: saved key passport-number, expires 2031-04-02\n");

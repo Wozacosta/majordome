@@ -60,14 +60,14 @@ it.layer(testLayer)("syncVault", (it) => {
     Effect.gen(function* () {
       const { root, bare, fs } = yield* makeVault({ remote: true });
       const elsewhere = yield* cloneElsewhere(bare!);
-      yield* fs.writeFileString(`${elsewhere}/trips.md`, "- Lisbon\n");
+      yield* fs.writeFileString(`${elsewhere}/trips.md`, "- Berlin\n");
       yield* commitAll(elsewhere, "Your edits");
       yield* gitIn(elsewhere, ["push", "--quiet"]);
       yield* fs.writeFileString(`${root}/memory.md`, "- Likes tea\n- Reads at night\n");
       yield* commitAll(root, "Your edits");
 
       assert.deepStrictEqual(yield* sync(root), { status: "synced", pushed: true, keptBoth: [] });
-      assert.equal(yield* fs.readFileString(`${root}/trips.md`), "- Lisbon\n");
+      assert.equal(yield* fs.readFileString(`${root}/trips.md`), "- Berlin\n");
       assert.equal(yield* gitIn(root, ["rev-list", "--count", "--merges", "HEAD"]), "0");
       assert.equal(yield* remoteMain(bare!), yield* gitIn(root, ["rev-parse", "HEAD"]));
     }),
@@ -84,7 +84,7 @@ it.layer(testLayer)("syncVault", (it) => {
       yield* fs.writeFileString(`${root}/memory.md`, "- Likes green tea\n");
       yield* commitAll(root, "Your edits");
       yield* fs.writeFileString(`${root}/memory.md`, "- Likes green tea\n- Reads at night\n");
-      yield* fs.writeFileString(`${root}/trips.md`, "- Lisbon\n");
+      yield* fs.writeFileString(`${root}/trips.md`, "- Berlin\n");
       yield* commitAll(root, "Your edits");
 
       const copy = "memory (version from Mac, 2026-11-17).md";
@@ -98,7 +98,7 @@ it.layer(testLayer)("syncVault", (it) => {
         yield* fs.readFileString(`${root}/${copy}`),
         "- Likes green tea\n- Reads at night\n",
       );
-      assert.equal(yield* fs.readFileString(`${root}/trips.md`), "- Lisbon\n");
+      assert.equal(yield* fs.readFileString(`${root}/trips.md`), "- Berlin\n");
       assert.equal(yield* gitIn(root, ["status", "--porcelain"]), "");
       assert.isFalse(yield* fs.exists(`${root}/.git/rebase-merge`));
       assert.equal(yield* gitIn(root, ["rev-list", "--count", "--merges", "HEAD"]), "0");
@@ -148,12 +148,12 @@ it.layer(testLayer)("syncVault", (it) => {
   it.effect("an edit wins over a delete, whichever machine made it", () =>
     Effect.gen(function* () {
       const { root, bare, fs } = yield* makeVault({ remote: true });
-      yield* fs.writeFileString(`${root}/trips.md`, "- Lisbon\n");
+      yield* fs.writeFileString(`${root}/trips.md`, "- Berlin\n");
       yield* commitAll(root, "Your edits");
       yield* gitIn(root, ["push", "--quiet"]);
       const elsewhere = yield* cloneElsewhere(bare!);
       yield* fs.remove(`${elsewhere}/memory.md`);
-      yield* fs.writeFileString(`${elsewhere}/trips.md`, "- Lisbon\n- Porto\n");
+      yield* fs.writeFileString(`${elsewhere}/trips.md`, "- Berlin\n- Porto\n");
       yield* commitAll(elsewhere, "Your edits");
       yield* gitIn(elsewhere, ["push", "--quiet"]);
       yield* fs.writeFileString(`${root}/memory.md`, "- Likes green tea\n");
@@ -162,7 +162,7 @@ it.layer(testLayer)("syncVault", (it) => {
 
       assert.deepStrictEqual(yield* sync(root), { status: "synced", pushed: true, keptBoth: [] });
       assert.equal(yield* fs.readFileString(`${root}/memory.md`), "- Likes green tea\n");
-      assert.equal(yield* fs.readFileString(`${root}/trips.md`), "- Lisbon\n- Porto\n");
+      assert.equal(yield* fs.readFileString(`${root}/trips.md`), "- Berlin\n- Porto\n");
       assert.equal(yield* gitIn(root, ["status", "--porcelain"]), "");
       assert.equal(yield* remoteMain(bare!), yield* gitIn(root, ["rev-parse", "HEAD"]));
     }),
@@ -210,7 +210,7 @@ it.layer(testLayer)("syncVault", (it) => {
         pushed: true,
         keptBoth: [],
       });
-      yield* fs.writeFileString(`${root}/trips.md`, "- Lisbon\n");
+      yield* fs.writeFileString(`${root}/trips.md`, "- Berlin\n");
       yield* commitAll(root, "Your edits");
       assert.deepStrictEqual(yield* sync(root, gitleaks), {
         status: "synced",

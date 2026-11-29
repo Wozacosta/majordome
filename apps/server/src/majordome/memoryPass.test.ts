@@ -139,7 +139,7 @@ it.layer(testLayer)("planMemoryPass", (it) => {
       assert.deepEqual(overLimit?.brief.files, []);
       assert.equal(overLimit?.brief.memoryChars, MEMORY_CHAR_LIMIT + 1);
 
-      yield* write("daily/2026-11-15.md", "- Moved to Lisbon");
+      yield* write("daily/2026-11-15.md", "- Moved to Berlin");
       yield* commitAll(root, "Your edits");
       const first = yield* plan({ first: true });
       assert.deepEqual(first?.brief.files, ["daily/2026-11-15.md"]);

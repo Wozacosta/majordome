@@ -3,7 +3,7 @@ import { defaultTopicFolder } from "./topicFolder.ts";
 
 describe("defaultTopicFolder", () => {
   it.each([
-    ["projects", "Moving to Lisbon", "projects/moving-to-lisbon"],
+    ["projects", "Moving to Berlin", "projects/moving-to-berlin"],
     ["1. Projects/", "Café", "1. Projects/cafe"],
     ["projects", "", "projects"],
   ])("puts %s + %s at %s", (projectsFolder, title, folder) => {
