@@ -46,6 +46,37 @@ describe("getOnboardingProviderState", () => {
     ).toBe("attention");
   });
 
+  it("waits for an ACP agent's first session before calling it ready", () => {
+    const vibe: ServerProvider = {
+      ...readyCodex,
+      instanceId: ProviderInstanceId.make("mistral"),
+      driver: ProviderDriverKind.make("acpRegistry"),
+      registryAgentId: "mistral-vibe",
+      models: [{ slug: "default", name: "Default", isCustom: false, capabilities: null }],
+    };
+    expect(getOnboardingProviderState(vibe)).toBe("checking");
+    expect(getOnboardingProviderState({ ...vibe, models: [] })).toBe("checking");
+    expect(getOnboardingProviderState({ ...vibe, auth: { status: "unauthenticated" } })).toBe(
+      "signIn",
+    );
+    expect(getOnboardingProviderState({ ...vibe, auth: { status: "authenticated" } })).toBe(
+      "ready",
+    );
+    expect(
+      getOnboardingProviderState({
+        ...vibe,
+        models: [
+          {
+            slug: "mistral-medium-3.5",
+            name: "Mistral Medium",
+            isCustom: false,
+            capabilities: null,
+          },
+        ],
+      }),
+    ).toBe("ready");
+  });
+
   it("offers sign-in only when the server reports an authentication failure", () => {
     expect(
       getOnboardingProviderState({
