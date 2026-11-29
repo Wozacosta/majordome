@@ -23,7 +23,7 @@ import { SymbolView, type AppSymbolName } from "../components/ui/AppSymbol";
 import { AppText as Text } from "../components/ui/AppText";
 import { Button } from "../components/ui/Button";
 import { useAtomCommand } from "../state/use-atom-command";
-import { AskingButlerCat } from "./ButlerCat";
+import { AskingButlerCat, type CatReaction, catReacts } from "./ButlerCat";
 import { majordomeEnvironment } from "./state";
 
 const SYMBOLS: Readonly<Record<OwnerRequestKind, AppSymbolName>> = {
@@ -54,6 +54,7 @@ export function OwnerRequestCard(props: {
   readonly iconColor: ColorValue;
 }) {
   const { item, visibility } = props.projectedItem;
+  const [reaction, setReaction] = useState<CatReaction>(null);
   if (item.type !== "secret_request") return null;
   const view = ownerRequestView(props.kind, item, visibility);
   if (view.state === "settled") {
@@ -77,7 +78,7 @@ export function OwnerRequestCard(props: {
     <View className="mb-3 gap-3 rounded-[20px] border border-border bg-card-alt p-4">
       <View className="gap-1">
         <View className="flex-row items-center gap-3">
-          <AskingButlerCat requestKey={item.id} size={44} />
+          <AskingButlerCat requestKey={item.id} size={44} reaction={reaction} />
           <Text
             accessibilityRole="header"
             className="flex-1 font-t3-bold text-base text-foreground"
@@ -91,7 +92,12 @@ export function OwnerRequestCard(props: {
           </Text>
         ) : null}
       </View>
-      <Answers environmentId={props.environmentId} threadId={item.threadId} turnItemId={item.id} />
+      <Answers
+        environmentId={props.environmentId}
+        threadId={item.threadId}
+        turnItemId={item.id}
+        onReact={setReaction}
+      />
       <Text className="font-sans text-xs text-foreground-muted">{view.note}</Text>
     </View>
   );
@@ -101,6 +107,7 @@ interface AnswersProps {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
   readonly turnItemId: TurnItemId;
+  readonly onReact: (reaction: CatReaction) => void;
 }
 
 function SettingChangeAnswers(props: AnswersProps) {
@@ -143,14 +150,17 @@ function AnswerButtons(
   const send = async (allow: boolean) => {
     if (inFlight.current) return;
     inFlight.current = true;
+    props.onReact(allow ? "accept" : "decline");
     setSending(allow ? "allow" : "deny");
     setError(null);
+    await catReacts(allow ? "accept" : "decline");
     const result = await props.answer({
       environmentId: props.environmentId,
       input: { threadId: props.threadId, turnItemId: props.turnItemId, allow },
     });
     inFlight.current = false;
     setSending(null);
+    if (result._tag === "Failure") props.onReact(null);
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
       setError(ownerRequestFailureMessage(props.kind, squashAtomCommandFailure(result)));
     }

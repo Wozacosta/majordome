@@ -14,7 +14,7 @@ import { relativeTime } from "../lib/time";
 import { useEnvironmentScope } from "../state/session";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
 import { useAtomCommand } from "../state/use-atom-command";
-import { AskingButlerCat } from "./ButlerCat";
+import { AskingButlerCat, type CatReaction, catReacts } from "./ButlerCat";
 import { chatRowLabel, chatTitle } from "./chat.logic";
 import { TopicSymbolView } from "./ChatRow";
 import { approvalQuestion } from "./conversation.logic";
@@ -79,6 +79,7 @@ export const HomeNeedsCard = memo(function HomeNeedsCard(props: {
   const respond = useAtomCommand(threadEnvironment.respondToApproval, { reportFailure: false });
   const [sent, setSent] = useState<ProviderApprovalDecision | null>(null);
   const [failed, setFailed] = useState(false);
+  const [reaction, setReaction] = useState<CatReaction>(null);
   const only =
     requests?.approvals.length === 1 && requests.userInputs.length === 0
       ? (requests.approvals[0] ?? null)
@@ -92,14 +93,20 @@ export const HomeNeedsCard = memo(function HomeNeedsCard(props: {
   );
   const answer = async (decision: ProviderApprovalDecision) => {
     if (approval === null || sent !== null) return;
+    const said = decision === "accept" ? "accept" : "decline";
+    setReaction(said);
     setSent(decision);
     setFailed(false);
+    await catReacts(said);
     const result = await respond({
       environmentId: thread.environmentId,
       input: { threadId: thread.id, requestId: approval.requestId, decision },
     });
     setSent(null);
-    if (result._tag !== "Success") setFailed(true);
+    if (result._tag !== "Success") {
+      setFailed(true);
+      setReaction(null);
+    }
   };
 
   return (
@@ -135,7 +142,7 @@ export const HomeNeedsCard = memo(function HomeNeedsCard(props: {
           <Text className="text-xs tabular-nums text-foreground-tertiary">{time}</Text>
         </View>
         <View className="flex-row items-center gap-3">
-          <AskingButlerCat requestKey={thread.id} size={40} />
+          <AskingButlerCat requestKey={thread.id} size={40} reaction={reaction} />
           <View className="min-w-0 flex-1 gap-0.5">
             <Text numberOfLines={2} className="text-base text-foreground">
               {words}

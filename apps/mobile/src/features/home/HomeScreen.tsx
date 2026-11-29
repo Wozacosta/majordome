@@ -906,18 +906,16 @@ export function HomeScreen(props: HomeScreenProps) {
         >
           <HomeListTop home={home} />
           <View className="grow items-center justify-center px-8">
-            <View className="w-full max-w-[430px]">
+            <View className="w-full max-w-[430px] gap-4">
+              <AsleepButlerCats />
               {offersFirstChat && chatTopics.ready.length > 0 ? (
                 <MajordomeFirstTopics topics={chatTopics} />
               ) : (
-                <View className="gap-4">
-                  <AsleepButlerCats />
-                  <EmptyState
-                    title={NO_CHATS_YET.title}
-                    detail={NO_CHATS_YET.detail}
-                    variant="plain"
-                  />
-                </View>
+                <EmptyState
+                  title={NO_CHATS_YET.title}
+                  detail={NO_CHATS_YET.detail}
+                  variant="plain"
+                />
               )}
             </View>
           </View>

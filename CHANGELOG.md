@@ -15,10 +15,15 @@ The section for a version is also the text of its release on GitHub.
   subscriptions page. Cancel there, in the Play Store app under your profile, then Payments &
   subscriptions. The Android app from GitHub still pays on majord.me. Deleting your account stops
   a Google Play subscription from renewing.
+- **The butler cats move on the phone.** The cat bringing a request pops up with its letter and
+  blinks now and then. Press OK and it hops, happy; press Not now and it shakes its head. With no
+  chats yet, both cats sleep above Start a topic, and a tap wakes one for a moment. Each move is
+  short, with a light vibration, and none of them loops.
 
 **Try this**
 
 - In the Android app from Google Play, open Get a Majordome server and press Subscribe.
+- On the phone with no chats yet, tap one of the sleeping cats.
 
 ## 0.10.106
 
