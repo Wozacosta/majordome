@@ -634,3 +634,52 @@ it("finds the Mistral key's line in Vibe's .env", () => {
   assert.strictEqual(withoutVibeKey("export MISTRAL_API_KEY = x\n"), "");
   assert.isNull(withoutVibeKey("MISTRAL_API_KEY_OLD=x\n"));
 });
+
+it.effect("offers sign-in again after signing out when the first look at the agent failed", () =>
+  Effect.gen(function* () {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const vibeHome = yield* fileSystem.makeTempDirectoryScoped();
+    let looks = 0;
+    const controller = yield* makeAcpRegistryAuth({
+      instanceId,
+      settings: decodeSettings({ agentId: "mistral-vibe" }),
+      cwd: "/workspace",
+      environment: { PATH: "/tools", VIBE_HOME: vibeHome },
+      onChanged: () => Effect.void,
+      makeRuntime: () =>
+        Effect.succeed({
+          initialize: () =>
+            ++looks === 1
+              ? Effect.fail(
+                  new AcpRequestError({ method: "initialize", code: -32000, errorMessage: "busy" }),
+                )
+              : Effect.succeed({
+                  protocolVersion: 2,
+                  agentCapabilities: {},
+                  authMethods: [{ id: "browser-auth", name: "Sign in through Mistral AI Studio" }],
+                }),
+          handleElicitation: () => Effect.void,
+          authenticate: () => Effect.succeed({}),
+          start: () => Effect.die("unused"),
+          logout: Effect.succeed({}),
+        }),
+    }).pipe(Effect.provideService(AcpRegistrySupport.AcpRegistryCatalog, catalog));
+    const methods = (predicate: (count: number) => boolean) =>
+      controller.subscribe("owner").pipe(
+        Stream.filter((state) => state.methods !== undefined && predicate(state.methods.length)),
+        Stream.runHead,
+        Effect.map(Option.getOrThrow),
+      );
+    yield* methods((count) => count === 0);
+    yield* controller.logout(Effect.void);
+    const after = yield* methods((count) => count > 0);
+    assert.deepEqual(
+      after.methods?.map((method) => method.id),
+      ["browser-auth"],
+    );
+  }).pipe(
+    Effect.scoped,
+    Effect.provideService(HostProcess.Platform, "linux"),
+    Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+  ),
+);

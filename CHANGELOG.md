@@ -3,6 +3,12 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **Add an AI account offers Mistral third,** after Codex and Claude.
+
 ## 0.10.105
 
 **New**

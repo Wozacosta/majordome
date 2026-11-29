@@ -8,7 +8,7 @@ import { GeminiRiskAlert } from "../majordome/GeminiSetup";
 
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import type { MessageResolver } from "../../i18n/messages";
 import {
@@ -101,12 +101,14 @@ function ProviderOptionGrid({
   value,
   disabled,
   onValueChange,
-  leading,
+  extra,
+  extraAt = 0,
   ...labelProps
 }: {
   readonly options: ReadonlyArray<ProviderClientDefinition>;
-  /** A tile placed before the options, in the same grid. */
-  readonly leading?: ReactNode;
+  /** A tile placed among the options, in the same grid, after the first `extraAt` of them. */
+  readonly extra?: ReactNode;
+  readonly extraAt?: number;
   readonly value: ProviderDriverKind;
   readonly disabled: boolean;
   readonly onValueChange: (value: string) => void;
@@ -121,8 +123,8 @@ function ProviderOptionGrid({
       onValueChange={onValueChange}
       className="grid grid-cols-1 sm:grid-cols-2"
     >
-      {leading}
-      {options.map((option) => (
+      {options.map((option, index) => [
+        index === extraAt ? <Fragment key="extra">{extra}</Fragment> : null,
         <RadioPrimitive.Root
           key={option.driverKind}
           value={option.driverKind}
@@ -151,8 +153,9 @@ function ProviderOptionGrid({
               {option.badgeLabel}
             </Badge>
           ) : null}
-        </RadioPrimitive.Root>
-      ))}
+        </RadioPrimitive.Root>,
+      ])}
+      {extraAt >= options.length ? extra : null}
     </RadioGroup>
   );
 }
@@ -519,7 +522,8 @@ export function AddProviderInstanceDialog({
                 </div>
                 <ProviderOptionGrid
                   options={featuredDriverOptions}
-                  leading={
+                  extraAt={2}
+                  extra={
                     isMajordome && mistral ? (
                       <button
                         type="button"

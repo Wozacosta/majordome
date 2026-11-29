@@ -190,7 +190,7 @@ describe("AddProviderInstanceDialog environment routing", () => {
     });
   });
 
-  it("offers Mistral first and sets up its account when chosen", async () => {
+  it("offers Mistral third, after Codex and Claude, and sets up its account when chosen", async () => {
     setup();
     const onSetUp = vi.fn();
     const mistral = {
@@ -213,7 +213,9 @@ describe("AddProviderInstanceDialog environment routing", () => {
     const choices = [...document.querySelectorAll("button, [role='radio']")].map((element) =>
       element.textContent?.trim(),
     );
-    expect(choices.indexOf("Mistral")).toBeLessThan(choices.indexOf("Codex"));
+    expect(choices.indexOf("Mistral")).toBeGreaterThan(choices.indexOf("Claude"));
+    expect(choices.indexOf("Claude")).toBeGreaterThan(choices.indexOf("Codex"));
+    expect(choices.indexOf("Mistral")).toBeLessThan(choices.indexOf("Cursor"));
 
     await click("Mistral");
     expect(onSetUp).toHaveBeenCalledOnce();
