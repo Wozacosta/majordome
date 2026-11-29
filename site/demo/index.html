@@ -190,9 +190,7 @@
         <a class="quiet" id="in-browser" href="#">Use it in this browser</a>
       </div>
       <p class="problem" id="problem" role="alert" hidden></p>
-      <p class="note muted" id="once" hidden>
-        The link works once, within the hour. For another device, come back here.
-      </p>
+      <p class="note muted" id="once" hidden>The link works once, within the hour.</p>
     </main>
     <script type="module">
       const BROKER = "https://broker.majord.link";
@@ -227,6 +225,18 @@
         $("links").hidden = false;
         $("once").hidden = false;
       });
+
+      // A link pairs one device once: after it is opened, only a new one can work.
+      const spend = () =>
+        setTimeout(() => {
+          $("links").hidden = true;
+          $("once").hidden = true;
+          $("get").disabled = false;
+          $("get").textContent = "Get a new link";
+          $("ask").hidden = false;
+        }, 500);
+      $("in-app").addEventListener("click", spend);
+      $("in-browser").addEventListener("click", spend);
     </script>
   </body>
 </html>
