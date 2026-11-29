@@ -62,7 +62,8 @@ that machine.
 To sign in with a token instead, run `claude setup-token` on a computer where you use Claude, and
 paste the token into **Claude sign-in token**. It is stored as a secret on that server. A token
 does not bring your connectors, and it wins over a full sign-in while it is set: **Sign in to
-Claude** removes a saved token for that reason.
+Claude** removes a saved token for that reason. A Majordome server, which Majordome runs for you,
+does not take a token, as Anthropic does not let a service keep one: use **Sign in to Claude**.
 
 Without a Claude plan, paste a key from the Claude Console into **Claude API key**. Every message
 is then billed by use, including the ones routines send on their own, and connectors are left out.

@@ -11,7 +11,7 @@ import {
 import * as NodeUtil from "node:util";
 
 import * as HostProcess from "@t3tools/shared/HostProcess";
-import { MISTRAL_AI } from "@t3tools/shared/majordome";
+import { isOfferedOn, MISTRAL_AI } from "@t3tools/shared/majordome";
 import type * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -119,6 +119,13 @@ export const deriveProviderInstanceConfigMap = (
           : {}),
       };
     }
+  }
+
+  // An AI this server does not offer is never built, so it is neither reported nor run.
+  for (const [id, instance] of Object.entries(merged)) {
+    const config = instance.config as { readonly agentId?: unknown } | undefined;
+    const registryAgentId = typeof config?.agentId === "string" ? config.agentId : undefined;
+    if (!isOfferedOn(environment, { driver: instance.driver, registryAgentId })) delete merged[id];
   }
 
   return merged as ProviderInstanceConfigMap;

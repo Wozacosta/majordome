@@ -118,12 +118,14 @@ function setup(options: { readonly maxServers?: number; readonly invited?: numbe
   const accounts = makeAccounts();
   const machines = new Map<string, "started" | "stopped">();
   const made: Array<string> = [];
+  const kinds: Array<string | undefined> = [];
   const deleted: Array<string> = [];
   const fail = { create: false };
   const host: HostClient = {
     createServer: async ({ name, env }) => {
       if (fail.create) throw new HostError(422, "no capacity");
       made.push(`${name}:${env.MAJORDOME_OWNER_ACCOUNT}`);
+      kinds.push(env.MAJORDOME_HOSTED_KIND);
       machines.set(name, "started");
       return { url: `https://${name}.example` };
     },
@@ -245,6 +247,7 @@ function setup(options: { readonly maxServers?: number; readonly invited?: numbe
     clock,
     machines,
     made,
+    kinds,
     deleted,
     fail,
     checkouts,
@@ -277,6 +280,8 @@ describe("paying on the website", () => {
       await t.subscriptionNotice("evt_2", "created");
 
       expect(t.made).toEqual([`${again.name}:${ACCOUNT}`]);
+      // A paid server offers only the AIs whose makers allow it on a server someone else sells.
+      expect(t.kinds).toEqual(["paid"]);
       expect(t.row()).toMatchObject({ state: "active", source: "web", customerId: "cus_1" });
       expect(t.purchases).toEqual([
         expect.objectContaining({ subscriptionId: "sub_1", source: "web", startedOn: "computer" }),
@@ -618,6 +623,7 @@ describe("paying in the iPhone app", () => {
     expect(await t.buy()).toMatchObject({ name: server.name });
     expect(await t.buy("2000000222")).toMatchObject({ name: server.name });
     expect(t.made).toHaveLength(1);
+    expect(t.kinds).toEqual(["paid"]);
     expect(t.purchases).toEqual([expect.objectContaining({ source: "apple", startedOn: "phone" })]);
     await expect(
       t.billing.checkout({ accountId: ACCOUNT, email: null, startedOn: "computer" }),

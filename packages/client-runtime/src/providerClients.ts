@@ -27,6 +27,9 @@ export const openRouterIcon: ProviderIcon = {
   ],
 };
 
+/** Claude's sign-in token field. A server Majordome hosts does not keep one, so it is not offered there. */
+export const CLAUDE_SIGN_IN_TOKEN_FIELD = "CLAUDE_CODE_OAUTH_TOKEN";
+
 export const providerClients = makeProviderClientRegistry([
   {
     driverKind: ProviderDriverKind.make("codex"),
@@ -44,7 +47,7 @@ export const providerClients = makeProviderClientRegistry([
     // The fallback to "Sign in to Claude": a token signs Claude in but leaves the account's connectors out.
     environmentFields: [
       {
-        name: "CLAUDE_CODE_OAUTH_TOKEN",
+        name: CLAUDE_SIGN_IN_TOKEN_FIELD,
         // oxlint-disable-next-line t3code/no-untranslated-copy -- Majordome's own field, English only for now
         label: "Claude sign-in token",
         description:

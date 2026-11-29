@@ -52,6 +52,10 @@ import { ManagedControl, ManagedNotice } from "../ManagedPolicy";
 import { managedInstanceLocks, useManagedPolicy } from "../../state/managedPolicy";
 import { disallowedProviderMessage, isManagedDriverAllowed } from "@t3tools/contracts";
 import { GEMINI_RISK, majordomeAiOf } from "@t3tools/shared/majordome";
+import { isMajordome } from "../../env";
+import { isHostedServer } from "../majordome/brains.logic";
+import { useMachineNames } from "../majordome/useMachineNames";
+import { CLAUDE_SIGN_IN_TOKEN_FIELD } from "./providerDriverMeta";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import type {
@@ -963,7 +967,16 @@ export function ProviderInstanceCard({
         : (rest as ProviderInstanceConfig),
     );
   };
-  const environmentFields = driverOption?.environmentFields ?? [];
+  const { machineOf } = useMachineNames();
+  // A server Majordome hosts keeps no pasted Claude token: one saved before can still be removed.
+  const takesNoClaudeToken =
+    isMajordome && environmentId !== undefined && isHostedServer(machineOf(environmentId));
+  const environmentFields = (driverOption?.environmentFields ?? []).filter(
+    (field) =>
+      !takesNoClaudeToken ||
+      field.name !== CLAUDE_SIGN_IN_TOKEN_FIELD ||
+      readProviderEnvironmentVariable(instance.environment, field.name) !== undefined,
+  );
   const environmentFieldNames = new Set(environmentFields.map((field) => field.name));
   const genericEnvironment = providerEnvironmentWithoutNames(
     instance.environment,

@@ -6,7 +6,8 @@ Majordome opens on a short conversation the first time. It asks one thing at a t
 
 1. **Your name.** Type what Majordome should call you, or press **Skip**.
 2. **The AI it thinks with.** Claude, ChatGPT, Gemini or Mistral: press **Install**, **Sign in**
-   or **Set up** next to the one you pay for and follow what it shows. One is enough.
+   or **Set up** next to the one you pay for and follow what it shows. One is enough. A
+   Majordome server you pay for lists Claude and Mistral only.
    **Continue without the assistant** leaves it for later; the answer then reads **Later**, and
    pressing it brings the choices back.
 3. **Your notes.** Press **Start new notes** for a new folder called Majordome in your home

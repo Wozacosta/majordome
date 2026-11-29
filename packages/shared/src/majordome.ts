@@ -110,6 +110,83 @@ export function hostedServerName(
   return flag === "1" || flag === "true" ? HOSTED_SERVER_NAME : null;
 }
 
+/** The variable the broker sets on a server it makes: `paid` for a subscription, else `invite`. */
+export const HOSTED_KIND_VARIABLE = "MAJORDOME_HOSTED_KIND";
+
+/**
+ * How a server Majordome hosts was made, or null for one the owner runs. One made before the
+ * variable existed has none and counts as an invite; any value but `invite` counts as paid.
+ */
+export function hostedServerKind(
+  environment: Readonly<Record<string, string | undefined>>,
+): "paid" | "invite" | null {
+  if (hostedServerName(environment) === null) return null;
+  const kind = environment[HOSTED_KIND_VARIABLE]?.trim().toLowerCase() ?? "";
+  return kind === "" || kind === "invite" ? "invite" : "paid";
+}
+
+/**
+ * The AIs a server offers. One sold to a customer offers only those whose makers allow use on a
+ * server someone else sells: Claude and Mistral. OpenAI asks for approval first, and Gemini is
+ * left out. A server the owner runs, or one made from an invite, offers them all.
+ */
+export function majordomeAisOn(
+  environment: Readonly<Record<string, string | undefined>>,
+): ReadonlyArray<MajordomeAi> {
+  return hostedServerKind(environment) === "paid"
+    ? MAJORDOME_AIS.filter((ai) => ai.driver === "claudeAgent" || ai === MISTRAL_AI)
+    : MAJORDOME_AIS;
+}
+
+/**
+ * Whether this server offers an account. One that leaves out any of Majordome's AIs offers
+ * nothing beyond the ones it keeps either: no Cursor, and no ChatGPT through the ACP Registry.
+ */
+export function isOfferedOn(
+  environment: Readonly<Record<string, string | undefined>>,
+  provider: Parameters<typeof majordomeAiOf>[0],
+): boolean {
+  const offered = majordomeAisOn(environment);
+  if (offered.length === MAJORDOME_AIS.length) return true;
+  const ai = majordomeAiOf(provider);
+  return ai !== undefined && offered.includes(ai);
+}
+
+/** Whether any account of `driver` can be offered here: what picks an AI for short texts asks. */
+export function isDriverOfferedOn(
+  environment: Readonly<Record<string, string | undefined>>,
+  driver: string,
+): boolean {
+  const offered = majordomeAisOn(environment);
+  return offered.length === MAJORDOME_AIS.length || offered.some((ai) => ai.driver === driver);
+}
+
+/**
+ * Majordome's AIs a server leaves out, told by the accounts it reports. Every server reports a
+ * ChatGPT and a Gemini account, off or on, unless it limits its AIs; one that limits them reports
+ * only those it offers. An older server with no Mistral yet limits nothing. Empty until it reports.
+ */
+export function majordomeAisLeftOut(
+  providers: ReadonlyArray<Parameters<typeof majordomeAiOf>[0]>,
+): ReadonlySet<MajordomeAi> {
+  const reported = new Set(providers.map((provider) => majordomeAiOf(provider)?.driver));
+  if (providers.length === 0 || reported.has("codex") || reported.has("antigravity")) {
+    return new Set();
+  }
+  return new Set(MAJORDOME_AIS.filter((ai) => !reported.has(ai.driver)));
+}
+
+/**
+ * Whether the server keeps a Claude sign-in token pasted into its settings: not one Majordome
+ * hosts, as Anthropic does not let a platform collect or store them. Sign in to Claude, which
+ * completes on Claude's own page, works everywhere.
+ */
+export function keepsClaudeSignInToken(
+  environment: Readonly<Record<string, string | undefined>>,
+): boolean {
+  return hostedServerName(environment) === null;
+}
+
 /**
  * What a Majordome server is drawn as: a cloud for one Majordome hosts, a server for one the
  * owner runs. What the machine looks like from inside says the opposite as often as not: a

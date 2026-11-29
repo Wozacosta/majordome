@@ -91,6 +91,14 @@ Machine (2 shared CPUs, 1 GB with 1 GB of swap, in `HOSTED_REGION`; servers made
 address is the app's `fly.dev` address, over HTTPS only. An invite makes one server; if Fly
 refuses, what was made is removed and the invite is given back.
 
+`MAJORDOME_HOSTED_KIND` says how the server was got: `invite`, or `paid` for one made for a
+subscription. A paid server offers only Claude and Mistral, whose makers allow use on a server
+someone else sells; an invite server offers every AI. A server with no kind, made before
+2026-11-29, counts as an invite. A paid server made before then needs it set by hand:
+`fly machine update <machine id> -a <app> --env MAJORDOME_HOSTED_KIND=paid --yes`.
+A subscription never turns an invite server into a paid one: it makes the account a server of
+its own.
+
 Each app is made with a private network of its own (named after the app), so one customer's
 server cannot reach another's over Fly's private networking. An app's network is set when it
 is made and cannot be changed: a server made before this still sits on the organization's

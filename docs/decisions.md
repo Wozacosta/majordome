@@ -177,7 +177,18 @@ light; the wordmark can show the daemon inside the name: **majord**ome.
   believing a notice or the phone. One live subscription and one server per account. A server
   no longer paid for is stopped and its notes kept 30 days before it is deleted. Invites stay,
   for people let in for free. The phone app never points to the website to buy. No feature
-  depends on having paid: a hosted server and one on the owner's own Mac do the same things.
+  depends on having paid: a hosted server and one on the owner's own Mac do the same things,
+  except for the AIs below.
+- **Which AIs a hosted server offers (2026-11-29).** A paid server offers only the AIs whose
+  makers clearly allow use on a server someone else sells: Claude and Mistral. OpenAI asks for
+  approval before a paid or remotely hosted app uses ChatGPT, and Gemini is left out. Nothing else
+  either: no Cursor, and no agent from the ACP Registry, which could be ChatGPT again. A server made
+  from an invite, and one the owner runs, offer all four. The broker sets `MAJORDOME_HOSTED_KIND`
+  (`paid` or `invite`) when it makes the server; one with none, made before, counts as an invite.
+  The server reports no account of an AI it does not offer, so every client follows without a
+  rule of its own. No hosted server keeps a Claude token pasted from `claude setup-token`:
+  Anthropic does not let a platform collect or store Claude sign-in tokens. Sign in to Claude,
+  which completes on Claude's own page, stays.
 - **What a server is called (2026-11-23).** One the owner runs is "Your server" ("your server"
   in a sentence), not "Always-on server". One Majordome hosts is "Majordome server" ("your
   Majordome server"), drawn with a cloud. The host's name (Fly, or any other) is never shown, and

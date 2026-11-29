@@ -96,6 +96,8 @@ describe("hosted servers", () => {
     expect(server.url).toBe(`https://${name}.example`);
     expect(server.name).toBe(name);
     expect(env.MAJORDOME_HOSTED).toBe("1");
+    // An invite server offers every AI; a paid one only some (billing.test.ts).
+    expect(env.MAJORDOME_HOSTED_KIND).toBe("invite");
     // The server reads this format: `mjsetup-<expiry seconds>-<43 base64url characters>`.
     expect(env.MAJORDOME_SETUP_SECRET).toMatch(/^mjsetup-(\d{1,12})-[A-Za-z0-9_-]{43}$/u);
     expect(env.MAJORDOME_SETUP_SECRET).toContain(`-${START / 1000 + 24 * 60 * 60}-`);

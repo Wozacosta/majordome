@@ -47,7 +47,12 @@ import { m as resolveNow, type MessageResolver } from "../../i18n/messages";
 
 import { isDesktopLocalConnectionTarget } from "../../connection/desktopLocal";
 import { isMajordome } from "../../env";
-import { MAJORDOME_AIS, MISTRAL_AI, majordomeAiOf } from "@t3tools/shared/majordome";
+import {
+  MAJORDOME_AIS,
+  MISTRAL_AI,
+  majordomeAiOf,
+  majordomeAisLeftOut,
+} from "@t3tools/shared/majordome";
 import {
   majordomeAiOfAccount,
   majordomeAisToSetUp,
@@ -776,7 +781,7 @@ export function EnvironmentProviderSettings({
     ),
   );
 
-  const rows: InstanceRow[] = [];
+  let rows: InstanceRow[] = [];
   const liveOf = (row: InstanceRow) =>
     serverProviders.find((candidate) => candidate.instanceId === row.instanceId);
   const visibleDriverKinds = new Set<ProviderDriverKind>(
@@ -827,6 +832,7 @@ export function EnvironmentProviderSettings({
     }
   }
 
+  const leftOutAis = majordomeAisLeftOut(serverProviders);
   // Majordome lists each AI it offers, first and in its order, even before it is set up.
   if (isMajordome) {
     const listed = rows.map((row) => row.instanceId);
@@ -838,11 +844,20 @@ export function EnvironmentProviderSettings({
         isDefault: true,
       });
     }
+    const aiOf = (row: InstanceRow) =>
+      majordomeAiOfAccount(row.explicitInstance ?? { driver: row.driver }, liveOf(row));
     const order = (row: InstanceRow) => {
-      const ai = majordomeAiOfAccount(row.explicitInstance ?? { driver: row.driver }, liveOf(row));
+      const ai = aiOf(row);
       return ai === undefined ? MAJORDOME_AIS.length : MAJORDOME_AIS.indexOf(ai);
     };
     rows.sort((left, right) => order(left) - order(right));
+    // An AI this server does not offer, such as ChatGPT on a paid server, gets no row. Such a
+    // server offers only what it reports, so a saved account it does not run has none either.
+    rows = rows.filter((row) => {
+      const ai = aiOf(row);
+      if (ai !== undefined) return !leftOutAis.has(ai);
+      return leftOutAis.size === 0 || liveOf(row) !== undefined;
+    });
   }
   const mistralProvider = isMajordome
     ? serverProviders.find(
@@ -1341,6 +1356,11 @@ export function EnvironmentProviderSettings({
           environmentLabel={environmentLabel}
           onOpenChange={setIsAddInstanceDialogOpen}
           onCreated={setSelectedInstanceId}
+          offeredDrivers={
+            leftOutAis.size > 0
+              ? new Set(serverProviders.map((provider) => provider.driver))
+              : undefined
+          }
           {...(mistralProvider
             ? {
                 mistral: {
