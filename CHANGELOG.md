@@ -16,6 +16,12 @@ The section for a version is also the text of its release on GitHub.
 **Fixed**
 
 - **Add an AI account offers Mistral third,** after Codex and Claude.
+- **After signing out of Mistral, Sign in comes back.** The card could say "This AI account can't
+  be signed in to from here" instead.
+
+**Try this**
+
+- Sign out of Mistral in AI accounts, then press Sign in on its card.
 
 **Try this**
 
