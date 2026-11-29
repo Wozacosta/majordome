@@ -1,0 +1,56 @@
+name: Majordome upstream watch
+
+# Majordome only. Each morning, lists what happened in upstream T3 Code the day before that the
+# fork may need: reports of banned accounts, security or lost data, fixes for them, and news on
+# the issues in scripts/upstream-watch.txt. Posts it to one open issue. Nothing is merged.
+
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Start of the window, ISO 8601 (default: 25 hours ago)"
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    name: List upstream changes to look at
+    if: github.repository == 'Wozacosta/majordome'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: List upstream changes
+        id: watch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SINCE: ${{ inputs.since }}
+        run: |
+          set +e
+          scripts/upstream-watch.sh ${SINCE:+"$SINCE"} > "$RUNNER_TEMP/report.md"
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/report.md"
+
+      - name: Open or update the issue
+        if: steps.watch.outputs.status == '3'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Upstream T3 Code to look at
+        run: |
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/report.md"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file "$RUNNER_TEMP/report.md"
+          fi
+
+      - name: Fail when the watch itself broke
+        if: steps.watch.outputs.status != '0' && steps.watch.outputs.status != '3'
+        run: exit 1
