@@ -20,7 +20,8 @@ The section for a version is also the text of its release on GitHub.
   email Majordome did not know said "Couldn't find your account". It now makes the account and
   carries on to the server.
 - **An invite link shows only the invite.** The price and "Start my free trial" no longer come
-  first for someone who was given a server.
+  first for someone who was given a server. A line under **Make my server** links the terms and
+  what the publisher of Majordome can see on a hosted server.
 - **majord.me/start says where servers are and which AIs they work with:** Amsterdam, not Paris,
   and Claude, ChatGPT, Gemini or Mistral.
 - **A limit on one model no longer reads as your whole AI used up.** Claude limits some models,

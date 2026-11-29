@@ -159,6 +159,9 @@
       form {
         margin-top: 28px;
       }
+      form .small {
+        margin-top: 16px;
+      }
       label {
         display: block;
         font-weight: 600;
@@ -380,6 +383,11 @@
           required
         />
         <button class="button" id="go" type="submit">Make my server</button>
+        <p class="muted small">
+          By making it you accept the <a href="/terms">terms</a>. Majordome's publisher runs this
+          server and could technically get into it:
+          <a href="/trust">what he can see, what he promises</a>.
+        </p>
       </form>
       <ol class="card" id="steps" hidden>
         <li data-step="made">Making your server</li>
