@@ -37,13 +37,11 @@ Not released yet.
 **Fixed**
 
 - **Majordome now reaches Anthropic only through Claude Code.** It no longer looks up your
-  reset credits on its own.
-  Claude now only talks to Anthropic through Claude
-  Code. The reset credits Claude sometimes offers are no longer shown or redeemed in Majordome;
-  redeem them in Claude itself.
+  reset credits on its own. The reset credits Claude sometimes offers are no longer shown or
+  redeemed in Majordome; redeem them in Claude itself.
 - **Usage now shows Gemini's tokens and cost from what is on your computer.** It no longer
-  asks Google for your Gemini allowances.
-  Older versions of Google's Gemini program are now refused, with a prompt to update.
+  asks Google for your Gemini allowances. Older versions of Google's Gemini program are now
+  refused, with a prompt to update.
 - **Signing in to ChatGPT from an Android phone no longer stays on "Signing in…".** You came
   back to the app after approving, but the phone was reconnecting at that moment and the
   computer never heard the sign-in had finished. The phone now sends it again until it is heard.

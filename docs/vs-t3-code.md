@@ -211,7 +211,6 @@ Coding stays in T3 Code. The code is still there, hidden, so that upstream chang
 - About 27 settings that only matter when writing code are hidden.
 - No T3 account, T3 Connect, or T3's phone apps. Adding a computer over SSH is not offered.
 - Sharing a chat with a guest is not offered: T3 Code's guest links travel through T3 Connect.
-  A Majordome version is noted in [whatsnext.md](whatsnext.md#sharing-a-chat-with-a-guest).
 - An iPhone app of Majordome's own is being built from upstream's (not in the App Store yet):
   no tab bar but one list of topics and chats with what needs you on top, Today as a page of
   reminders, to-dos and routines with the day's note one tap away to read and write in, nine plain rows of Settings with a chat about your set-up, notifications of its own,

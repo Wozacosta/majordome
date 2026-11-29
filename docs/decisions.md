@@ -168,9 +168,8 @@ light; the wordmark can show the daemon inside the name: **majord**ome.
   server starts with that account as its owner, so a customer who loses every paired device
   signs in again. Making a server sits behind a small interface (create, delete, address) with Fly.io as the first host.
 - **How a hosted server is paid for (2026-11-24).** Two ways, one record: by card on
-  `majord.me/start` through Stripe (Managed Payments, so Stripe
-  is the seller and handles tax), and in the iPhone
-  app through Apple's In-App Purchase, talking to StoreKit directly with no RevenueCat between.
+  `majord.me/start` through Stripe (Managed Payments, so Stripe is the seller and handles tax),
+  and in the iPhone app through Apple's In-App Purchase, talking to StoreKit directly with no RevenueCat between.
   One monthly price, the same on both, with a free trial once per account. The broker keeps who
   has paid in its own database and only ever asks a provider how a subscription stands, never
   believing a notice or the phone. One live subscription and one server per account. A server
@@ -455,8 +454,7 @@ takes over.
      that can be ticked, and a box that adds a line to the note. A line typed with no connection is kept on the phone, shown as
      waiting, and sent when the server answers; the app reopens offline on the note it last saw.
      Requests typed offline use upstream's own message outbox. Not done: a TestFlight build, a
-     run on a real phone, and the long tail of coding words on the chat screens. How it is put
-     together is in `docs/whatsnext.md` ("The iPhone app").
+     run on a real phone, and the long tail of coding words on the chat screens.
    - **Then:** push sent by the owner's server with the owner's own Apple push key (the same four
      kinds as web push), share-sheet "Send to Majordome", and the remaining screens (topics, feed,
      routines, notes). The share sheet is also how a link reaches the reading list from the
@@ -480,8 +478,7 @@ takes over.
      service, or an organization's policy against outside connections, sends no native push and
      the phone says so.
 10. **Next, ahead of M8 (2026-11-23).** Hosted Majordome, a paid choice at install, with the customer's own Claude plan (see
-    Servers and sync). Fly.io first, always on, with UpCloud as the fallback (2026-11-23; the
-    reasons and the deciding test are in `docs/whatsnext.md`). No single host: in 2026 Hetzner rationed new cloud servers
+    Servers and sync). Fly.io first, always on, with UpCloud as the fallback (2026-11-23). No single host: in 2026 Hetzner rationed new cloud servers
     and every host raised prices as memory got dearer, so creating a server goes behind one small
     interface (what is on offer and its price, create with a start-up script, status, delete)
     with Hetzner, already built, as the first of several. The start-up script and everything

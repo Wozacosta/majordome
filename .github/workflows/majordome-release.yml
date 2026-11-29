@@ -95,8 +95,7 @@ jobs:
         include:
           - arch: arm64
             rust_target: aarch64-apple-darwin
-          # Intel is off while Majordome has one user, to halve the build. Put these two lines
-          # back before going public: docs/whatsnext.md, "Before going live".
+          # Intel is off for now, to halve the build. Put these two lines back to ship it.
           # - arch: x64
           #   rust_target: x86_64-apple-darwin
     steps:
