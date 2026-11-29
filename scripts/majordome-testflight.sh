@@ -22,6 +22,7 @@ TEAM_ID="5RDKJ8PDGZ"
 BUNDLE_ID="io.github.wozacosta.majordome.ios"
 # What over-the-air updates must match to reach this build (scripts/majordome-mobile-ship.sh).
 FINGERPRINT="$(majordome_fingerprint ios)"
+export MAJORDOME_RUNTIME_VERSION="$FINGERPRINT"
 
 if [ "${1:-}" != "--skip-prebuild" ]; then
   echo "Preparing the iOS project..."
@@ -73,6 +74,5 @@ xcodebuild -exportArchive -archivePath "$WORK/Majordome.xcarchive" -exportPath "
   -exportOptionsPlist "$WORK/ExportOptions.plist" "${AUTH[@]}" >"$WORK/export.log" 2>&1 ||
   { grep -E 'error' "$WORK/export.log" | sort -u | tail -20 >&2; exit 1; }
 
-mkdir -p "$(dirname "$(majordome_shipped_fingerprint_file ios)")"
-echo "$FINGERPRINT" >"$(majordome_shipped_fingerprint_file ios)"
+majordome_record_shipped ios "$FINGERPRINT"
 echo "Uploaded build $NEXT_BUILD. Apple takes a few minutes to process it; then it is in TestFlight."

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gets this checkout's phone app onto phones the fastest way that works.
 #
-# Usage: vp run mobile:ship [--build]
+# Usage: vp run mobile:ship [--build | --dry-run]
 #
 # A change to the app's JavaScript alone goes over the air: phones download it the next time the
 # app opens, in about a minute, with no build. A change to anything native (a module, a
@@ -18,15 +18,22 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 changed=""
 [ "${1:-}" = "--build" ] && changed="asked"
+dry=""
+[ "${1:-}" = "--dry-run" ] && dry=1
 if [ -z "$changed" ]; then
   for platform in ios android; do
     shipped="$(cat "$(majordome_shipped_fingerprint_file "$platform")" 2>/dev/null || true)"
     now="$(majordome_mobile_env "$platform" && majordome_fingerprint "$platform")"
     if [ "$shipped" != "$now" ]; then
       changed="$platform"
-      echo "The $platform app's native side changed since its last build (or has none)."
+      echo "The $platform app's native side changed since its last build (or has none): ${shipped:-none} then ${now:-unreadable}."
     fi
   done
+fi
+
+if [ -n "$dry" ]; then
+  [ -z "$changed" ] && echo "Would send over the air." || echo "Would build."
+  exit 0
 fi
 
 if [ -z "$changed" ]; then
@@ -36,7 +43,9 @@ if [ -z "$changed" ]; then
   message="$(git -C "$ROOT" log -1 --format=%s)"
   echo "Nothing native changed: sending the update over the air..."
   for platform in ios android; do
-    (majordome_mobile_env "$platform" && cd "$ROOT/apps/mobile" &&
+    runtime="$(cat "$(majordome_shipped_runtime_file "$platform")")"
+    (majordome_mobile_env "$platform" && export MAJORDOME_RUNTIME_VERSION="$runtime" &&
+      cd "$ROOT/apps/mobile" &&
       npx --yes eas-cli@latest update --channel production --platform "$platform" \
         --message "$message" --non-interactive) | tail -12
   done

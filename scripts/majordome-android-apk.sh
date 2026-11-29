@@ -23,6 +23,7 @@ MOBILE="$ROOT/apps/mobile"
 LOG="$(mktemp -d "${TMPDIR:-/tmp}/majordome-apk.XXXXXX")"
 # What over-the-air updates must match to reach this build (scripts/majordome-mobile-ship.sh).
 FINGERPRINT="$(majordome_fingerprint android)"
+export MAJORDOME_RUNTIME_VERSION="$FINGERPRINT"
 
 echo "Preparing the Android project..."
 (cd "$MOBILE" && vp exec expo prebuild --clean --platform android >"$LOG/prebuild.log" 2>&1) ||
@@ -36,8 +37,7 @@ echo "Building $T3CODE_MOBILE_VERSION ($MAJORDOME_ANDROID_VERSION_CODE), about t
 OUT="$ROOT/release/Majordome.apk"
 mkdir -p "$(dirname "$OUT")"
 cp "$MOBILE/android/app/build/outputs/apk/release/app-release.apk" "$OUT"
-mkdir -p "$(dirname "$(majordome_shipped_fingerprint_file android)")"
-echo "$FINGERPRINT" >"$(majordome_shipped_fingerprint_file android)"
+majordome_record_shipped android "$FINGERPRINT"
 echo "Built $OUT"
 
 if [ -n "$RELEASE" ]; then

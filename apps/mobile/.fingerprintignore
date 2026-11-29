@@ -22,3 +22,9 @@ web-build/
 
 # TypeScript
 *.tsbuildinfo
+
+# What a build leaves inside the local modules. Git ignores these, the fingerprint would not,
+# and a fresh checkout must fingerprint like one that has been built.
+modules/*/android/build/
+modules/*/android/.cxx/
+modules/majordome-speech/Vendor/

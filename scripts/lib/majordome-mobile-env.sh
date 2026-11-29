@@ -5,6 +5,8 @@
 #   majordome_mobile_env ios|android     exports that platform's environment
 #   majordome_fingerprint ios|android    prints the native fingerprint of this checkout
 #   majordome_shipped_fingerprint_file ios|android   where the last build's fingerprint is kept
+#   majordome_shipped_runtime_file ios|android       where the last build's runtime version is kept
+#   majordome_record_shipped ios|android <fingerprint>   writes both after a build
 
 majordome_mobile_env() {
   export PATH="$HOME/.local/share/vite-plus/bin:$PATH"
@@ -49,10 +51,24 @@ majordome_mobile_env() {
 majordome_fingerprint() {
   local root
   root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-  (cd "$root/apps/mobile" && vp exec expo-updates fingerprint:generate --platform "$1" 2>/dev/null) |
+  # Taken without the runtime version a build or an update names, which would change it.
+  (cd "$root/apps/mobile" && env -u MAJORDOME_RUNTIME_VERSION \
+    vp exec expo-updates fingerprint:generate --platform "$1" 2>/dev/null) |
     node -e 'let s="";process.stdin.on("data",(d)=>(s+=d)).on("end",()=>{const h=JSON.parse(s).hash;if(!h)process.exit(1);console.log(h)})'
 }
 
 majordome_shipped_fingerprint_file() {
   echo "${MAJORDOME_OTA_STATE:-$HOME/.majordome/ota}/$1.fingerprint"
+}
+
+# The runtime version inside the last build of a platform, which its updates must carry.
+majordome_shipped_runtime_file() {
+  echo "${MAJORDOME_OTA_STATE:-$HOME/.majordome/ota}/$1.runtime"
+}
+
+# Call once a build is out: what it was made from, and the runtime version inside it.
+majordome_record_shipped() {
+  mkdir -p "$(dirname "$(majordome_shipped_fingerprint_file "$1")")"
+  echo "$2" >"$(majordome_shipped_fingerprint_file "$1")"
+  echo "$2" >"$(majordome_shipped_runtime_file "$1")"
 }

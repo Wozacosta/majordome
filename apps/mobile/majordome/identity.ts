@@ -140,9 +140,13 @@ export function withMajordomeIdentity(config: ExpoConfig): ExpoConfig {
             ? renamed.scheme.map(majordomeScheme)
             : majordomeScheme(renamed.scheme),
         }),
-    // Changes to the app's JavaScript reach phones from Majordome's own Expo project, without a
-    // new build (scripts/majordome-mobile-ship.sh). A local build has no build profile to name
-    // its channel, so the header does.
+    // The build scripts pin the runtime version to the fingerprint they took before building,
+    // which an update must carry to reach that build.
+    ...(process.env.MAJORDOME_RUNTIME_VERSION
+      ? { runtimeVersion: process.env.MAJORDOME_RUNTIME_VERSION }
+      : {}),
+    // JavaScript changes reach phones from Majordome's own Expo project without a new build
+    // (scripts/majordome-mobile-ship.sh). A local build names its channel in the header.
     updates: {
       ...renamed.updates,
       url: `https://u.expo.dev/${MAJORDOME_EXPO_PROJECT_ID}`,
