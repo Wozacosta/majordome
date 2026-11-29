@@ -3,6 +3,19 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **An invitation works for someone without an account.** Signing in on majord.me/start with an
+  email Majordome did not know said "Couldn't find your account". It now makes the account and
+  carries on to the server.
+
+**Try this**
+
+- Open an invite link in a private window and sign in with a new email: the invite code is
+  already filled in.
+
 ## 0.10.104
 
 **Fixed**
