@@ -7,11 +7,23 @@ The section for a version is also the text of its release on GitHub.
 
 Not released yet.
 
+**Changed**
+
+- **On the phone, "Which AI" starts with the AI.** The top row names the AI that answers in this
+  chat; tap it for a menu of your other AIs. Under it are that AI's Quick, Everyday and Powerful,
+  and **Other models** now lists only that AI's models instead of every model of every AI.
+  Switching AI keeps the chat's level.
+
 **Fixed**
 
 - **Signing in to ChatGPT from an Android phone no longer stays on "Signing in…".** You came
   back to the app after approving, but the phone was reconnecting at that moment and the
   computer never heard the sign-in had finished. The phone now sends it again until it is heard.
+
+**Try this**
+
+- In a new chat on the phone, tap the AI button beside the message box, then the top row, and
+  pick another AI.
 
 ## 0.10.99
 

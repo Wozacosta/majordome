@@ -7,9 +7,13 @@ import {
 import type { ModelLevelTable, ModelSelection } from "@t3tools/contracts";
 import { View } from "react-native";
 
+import { ProviderIcon } from "../components/ProviderIcon";
+import { SymbolView } from "../components/ui/AppSymbol";
 import { AppText as Text } from "../components/ui/AppText";
+import { Menu } from "../components/ui/Menu";
 import { ChoiceRow } from "../features/threads/ThreadSettingsRows";
 import type { ModelOption } from "../lib/modelOptions";
+import type { AiPickerEntry } from "./aiPicker.logic";
 
 /**
  * The top of "Which AI": the three levels of the chat's AI account, in the owner's words. Which
@@ -76,5 +80,50 @@ export function ModelLevelRows(
         ))}
       </View>
     </View>
+  );
+}
+
+/**
+ * The first choice in "Which AI": the AI that answers, as a menu of the accounts that can. With
+ * one account there is nothing to choose and nothing is drawn.
+ */
+export function AiPickerRow(props: {
+  readonly entries: ReadonlyArray<AiPickerEntry>;
+  readonly selectedInstanceId: string | undefined;
+  readonly onPick: (entry: AiPickerEntry) => void;
+}) {
+  if (props.entries.length < 2) return null;
+  const current = props.entries.find((entry) => entry.instanceId === props.selectedInstanceId);
+  return (
+    <Menu
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={current?.name ?? "AI"}
+      actions={props.entries.map((entry) => ({
+        id: entry.instanceId,
+        title: entry.name,
+        state: entry.instanceId === props.selectedInstanceId ? "on" : "off",
+      }))}
+      onPressAction={({ nativeEvent }) => {
+        const picked = props.entries.find((entry) => entry.instanceId === nativeEvent.event);
+        if (picked !== undefined && picked.instanceId !== props.selectedInstanceId) {
+          props.onPick(picked);
+        }
+      }}
+    >
+      <View className="mx-4 mb-3 mt-1 min-h-12 flex-row items-center gap-3 rounded-2xl bg-grouped-card px-4">
+        {current ? (
+          <ProviderIcon
+            provider={current.account.driver}
+            iconUrl={current.account.iconUrl}
+            size={20}
+          />
+        ) : null}
+        <Text className="flex-1 text-base font-t3-medium text-foreground" numberOfLines={1}>
+          {current?.name ?? "Choose an AI"}
+        </Text>
+        <SymbolView name="chevron.down" size={13} tintColorClassName="accent-foreground-muted" />
+      </View>
+    </Menu>
   );
 }

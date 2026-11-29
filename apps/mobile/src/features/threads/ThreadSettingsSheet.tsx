@@ -112,7 +112,8 @@ import type { AppBarMenu } from "../../components/ui/AppBar.types";
 import { ModelRow, ChoiceRow } from "./ThreadSettingsRows";
 import { MODEL_PICKER_WORDS } from "../../majordome/conversation.logic";
 import { isMajordome } from "../../majordome/env";
-import { ModelLevelRows, modelLevelRows } from "../../majordome/ModelLevelRows";
+import { aiPickerEntries, modelOnAi } from "../../majordome/aiPicker.logic";
+import { AiPickerRow, ModelLevelRows, modelLevelRows } from "../../majordome/ModelLevelRows";
 import {
   compatibleRuntimeModeForChoices,
   runtimeModeChoicesForSupportedModes,
@@ -1090,15 +1091,32 @@ function ThreadSettingsLevelsItem() {
   const config = session.environmentId ? configs.get(session.environmentId) : undefined;
   if (!config) return null;
   const instanceId = session.displayedModelSelection?.instanceId ?? session.providerInstanceId;
+  const account = config.providers.find((provider) => provider.instanceId === instanceId) ?? null;
+  const model = session.displayedModelSelection?.model;
   return (
-    <ModelLevelRows
-      account={config.providers.find((provider) => provider.instanceId === instanceId) ?? null}
-      settings={config.settings}
-      table={config.modelLevelTable}
-      options={session.providerGroups.flatMap((group) => group.models)}
-      selected={session.displayedModelSelection}
-      onPress={session.pressModel}
-    />
+    <View>
+      <AiPickerRow
+        entries={aiPickerEntries({ providers: config.providers, groups: session.providerGroups })}
+        selectedInstanceId={instanceId}
+        onPick={(to) => {
+          const option = modelOnAi({
+            to,
+            from: account === null || model === undefined ? null : { account, model },
+            settings: config.settings,
+            table: config.modelLevelTable,
+          });
+          if (option !== null) session.pressModel(option);
+        }}
+      />
+      <ModelLevelRows
+        account={account}
+        settings={config.settings}
+        table={config.modelLevelTable}
+        options={session.providerGroups.flatMap((group) => group.models)}
+        selected={session.displayedModelSelection}
+        onPress={session.pressModel}
+      />
+    </View>
   );
 }
 
@@ -1156,11 +1174,22 @@ function ThreadSettingsMainContent(props: {
   const reducedMotion = useReducedMotion();
   const reduceMotionEnabled = useReduceMotionEnabled();
   const animationsReady = listLoaded && !reducedMotion && !reduceMotionEnabled;
-  const catalogItems = buildThreadSettingsCatalogItems(session, m, locale);
   const hasActiveCatalogFilter =
     session.favoritesOnly ||
     session.providerFilter !== null ||
     session.searchQuery.trim().length > 0;
+  // Majordome's menu at the top has chosen the AI, so its other models are that AI's alone,
+  // under no heading. A search still looks through every AI.
+  const pickedInstanceId =
+    session.displayedModelSelection?.instanceId ?? session.providerInstanceId;
+  const pickedAiOnly = isMajordome && !hasActiveCatalogFilter && pickedInstanceId !== undefined;
+  const catalogItems = pickedAiOnly
+    ? buildThreadSettingsCatalogItems(
+        { ...session, providerFilter: pickedInstanceId },
+        m,
+        locale,
+      ).filter((item) => item.kind !== "provider")
+    : buildThreadSettingsCatalogItems(session, m, locale);
   // Majordome shows its three levels alone: every model and its options wait behind one row,
   // or a search.
   const [showsEveryModel, setShowsEveryModel] = useState(false);
