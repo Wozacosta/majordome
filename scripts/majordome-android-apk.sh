@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Builds the Majordome Android app as a signed APK on this Mac.
+# Builds the Majordome Android app on this Mac, signed with Majordome's key.
 #
-# Usage: vp run mobile:apk [--release v1.2.3]
+# Usage: vp run mobile:apk [--release v1.2.3]    the APK people install from GitHub
+#        vp run mobile:aab                        the bundle uploaded to Google Play
 #   --release attaches the APK to that GitHub Release as Majordome.apk.
+#   --play builds the Play bundle instead: its own update channel, "play", tells the app it was
+#     installed from Play and may not sell a server on the web (apps/mobile/src/majordome/hostedSignup.ts).
 #
 # Reads ~/.majordome/android.env (see docs/operations/majordome-android.md):
 #   ANDROID_KEYSTORE, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS   the signing key
@@ -12,12 +15,24 @@
 set -euo pipefail
 
 RELEASE=""
-[ "${1:-}" = "--release" ] && RELEASE="${2:?--release needs a tag such as v1.2.3}"
+PLAY=""
+case "${1:-}" in
+  --release) RELEASE="${2:?--release needs a tag such as v1.2.3}" ;;
+  --play) PLAY=1 ;;
+esac
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 [ -n "$RELEASE" ] && export MAJORDOME_RELEASE_TAG="$RELEASE"
 . "$ROOT/scripts/lib/majordome-mobile-env.sh"
 majordome_mobile_env android
+if [ -n "$PLAY" ]; then
+  export MAJORDOME_UPDATE_CHANNEL=play
+  TASK=bundleRelease OUTPUT=bundle/release/app-release.aab OUT="$ROOT/release/Majordome.aab"
+  SHIPPED=android-play
+else
+  TASK=assembleRelease OUTPUT=apk/release/app-release.apk OUT="$ROOT/release/Majordome.apk"
+  SHIPPED=android
+fi
 
 MOBILE="$ROOT/apps/mobile"
 LOG="$(mktemp -d "${TMPDIR:-/tmp}/majordome-apk.XXXXXX")"
@@ -30,14 +45,13 @@ echo "Preparing the Android project..."
   { tail -20 "$LOG/prebuild.log" >&2; exit 1; }
 
 echo "Building $T3CODE_MOBILE_VERSION ($MAJORDOME_ANDROID_VERSION_CODE), about ten minutes..."
-(cd "$MOBILE/android" && ./gradlew app:assembleRelease \
+(cd "$MOBILE/android" && ./gradlew "app:$TASK" \
   -PreactNativeArchitectures=arm64-v8a,armeabi-v7a >"$LOG/build.log" 2>&1) ||
   { grep -E '^e: |What went wrong' -A4 "$LOG/build.log" | tail -30 >&2; echo "Log: $LOG/build.log" >&2; exit 1; }
 
-OUT="$ROOT/release/Majordome.apk"
 mkdir -p "$(dirname "$OUT")"
-cp "$MOBILE/android/app/build/outputs/apk/release/app-release.apk" "$OUT"
-majordome_record_shipped android "$FINGERPRINT"
+cp "$MOBILE/android/app/build/outputs/$OUTPUT" "$OUT"
+majordome_record_shipped "$SHIPPED" "$FINGERPRINT"
 echo "Built $OUT"
 
 if [ -n "$RELEASE" ]; then

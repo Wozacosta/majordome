@@ -1,15 +1,38 @@
 # Majordome on Android
 
-`scripts/majordome-android-apk.sh` builds the Android app from this checkout as a signed APK. It
-runs on the owner's Mac, not in CI: the signing key is kept there.
+`scripts/majordome-android-apk.sh` builds the Android app from this checkout, signed with
+Majordome's key. It runs on the owner's Mac, not in CI: the key is kept there.
 
 ```sh
-vp run mobile:apk                       # builds release/Majordome.apk
+vp run mobile:apk                       # builds release/Majordome.apk, installed from GitHub
 vp run mobile:apk --release v1.2.3      # also attaches it to that GitHub Release
+vp run mobile:aab                       # builds release/Majordome.aab, uploaded to Google Play
 ```
 
 The version shown is the newest release tag. The number Android compares is the commit count, so
-a later build always installs over an earlier one.
+a later build always installs over an earlier one. Play refuses a bundle whose number it already
+has: build from a later commit than the last upload.
+
+## The Google Play build
+
+Play takes the bundle, not the APK. In Play Console, open the app, then Test and release, a
+track (the closed test first), Create new release, and drop `release/Majordome.aab` there. The
+first upload asks about Play App Signing: choose to use the app's existing key, export it with
+Play's `pepk` tool from `release.jks`, and upload what it makes. With a key Play makes itself, a
+phone that has the GitHub APK must remove it before installing from Play.
+
+The bundle differs from the APK in one setting: its update channel is `play`, not
+`production`. The app reads it from the binary (`PLAY_BUILD` in
+`apps/mobile/src/majordome/hostedSignup.ts`), and since the channel is native, an over-the-air
+update cannot change it. Play's Payments policy wants a subscription used in the app paid through
+Play Billing and forbids pointing to another way to pay, so the Play build sells nothing: no
+server offer, no price, no Manage subscription, no Subscribe again on a server whose subscription
+ended. An account that has a server still signs in and connects to it. Play Billing, once built,
+takes `PLAY_BUILD`'s place.
+
+`vp run mobile:ship` sends an over-the-air update to the `play` channel as well, while the Play
+build's native side still matches the checkout. When it does not, it says to build and upload a
+new bundle.
 
 ## What it needs on the Mac
 
@@ -45,17 +68,16 @@ APK ships are kept; an x86 emulator has no voice and the app hides it there.
 - Opening a `majord.link` address in the app. It needs the broker to serve
   `/.well-known/assetlinks.json` with the release key's SHA-256, and an intent filter in
   `apps/mobile/majordome/identity.ts`.
-- A store listing. The APK is installed by hand.
+- A public store listing. Play needs a closed test of 12 testers for 14 days first.
 
 ## Buying a server
 
-Google's billing only runs in an app installed from the Play Store, so the Android app sells
+Google's billing only runs in an app installed from the Play Store, so the APK sells
 the server on Majordome's own page: it asks the broker for the account's Stripe checkout
 (`/v1/billing/checkout`, `startedOn: "phone"`), opens it in a browser tab, and when the person
 comes back asks the broker whether the payment is in before making the server
 (`buyOnWeb` in `apps/mobile/src/majordome/hostedSignup.ts`). Google Pay shows on that page when
-it is on in the Stripe account and the phone has a card. If the app is ever listed on the Play
-Store, check Google's rules on outside payment first.
+it is on in the Stripe account and the phone has a card. The Play build does not (above).
 
 ## Looking at a change
 

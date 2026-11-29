@@ -11,7 +11,9 @@ const MAJORDOME_APPLE_TEAM_ID = "5RDKJ8PDGZ";
 // Majordome's project at expo.dev, which serves the app's over-the-air updates.
 const MAJORDOME_EXPO_OWNER = "majordome-app";
 const MAJORDOME_EXPO_PROJECT_ID = "6c8fe492-5c82-401f-83e5-f05bec352fa8";
-export const MAJORDOME_UPDATE_CHANNEL = "production";
+// The Google Play build has its own channel (scripts/majordome-android-apk.sh --play): the app
+// reads it from the binary to know it may not sell on the web, which no update can change.
+const MAJORDOME_UPDATE_CHANNEL = process.env.MAJORDOME_UPDATE_CHANNEL ?? "production";
 // The Android name has no platform in it; the suffix a variant adds (.dev, .preview) stays.
 const androidPackage = (iosBundleId: string) => iosBundleId.replace(".ios", "");
 

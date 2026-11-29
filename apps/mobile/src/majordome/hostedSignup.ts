@@ -12,6 +12,7 @@ import {
   signInToAccountServer,
 } from "@t3tools/shared/majordomeAccount";
 import { AsyncResult, Atom } from "effect/reactivity";
+import * as Updates from "expo-updates";
 import { AppState, Platform } from "react-native";
 
 import { hasAccountPublicConfig, resolveCloudPublicConfig } from "../features/cloud/publicConfig";
@@ -84,10 +85,17 @@ const PRODUCT_ID = serverProductId(process.env.EXPO_PUBLIC_MAJORDOME_SERVER_PROD
 const SOLD_HERE =
   isMajordome && Platform.OS === "ios" && majordomeStore !== null && hasAccountPublicConfig();
 /**
- * On Android the server is paid for on Majordome's own page, opened from the app: Google's
- * billing only runs in an app installed from its store, which this one is not.
+ * The Google Play build, told apart by the update channel written into it, which no update can
+ * change. Play lets it sell a server only through Play Billing, which it does not have yet, and
+ * forbids pointing to another way to pay: it sells nothing, and an account's server still connects.
  */
-export const SOLD_ON_WEB = isMajordome && Platform.OS === "android" && hasAccountPublicConfig();
+const PLAY_BUILD = Platform.OS === "android" && Updates.channel === "play";
+/**
+ * The Android app installed from GitHub pays for the server on Majordome's own page, opened from
+ * the app: Google's billing only runs in an app installed from its store.
+ */
+export const SOLD_ON_WEB =
+  isMajordome && Platform.OS === "android" && !PLAY_BUILD && hasAccountPublicConfig();
 const FILE_NAME = "majordome-hosted-signup.json";
 // The link makes its holder the server's owner, so it stays out of the file, which backups copy.
 const PAIRING_URL_KEY = "majordome.hosted-signup.pairing-url";
@@ -300,6 +308,7 @@ async function settleUnfinished(): Promise<void> {
  */
 export function installServerPurchases(): () => void {
   if (SOLD_ON_WEB) return installWebOffer();
+  if (PLAY_BUILD && isMajordome && hasAccountPublicConfig()) return watchAccount(readAccountStatus);
   const store = majordomeStore;
   if (!SOLD_HERE || store === null) return () => undefined;
   let signedInAs: string | null = null;
@@ -350,7 +359,8 @@ async function readAccountStatus(): Promise<BillingStatusResult | null> {
   const { live, hasServer, endedServer } = read.status;
   const back = serverBack(appAtomRegistry.get(endedServerAtom), read.status);
   appAtomRegistry.set(accountHasServerAtom, live || (hasServer && endedServer === null));
-  appAtomRegistry.set(endedServerAtom, endedServer);
+  // An ended server is offered again for money, which the Play build cannot ask for.
+  appAtomRegistry.set(endedServerAtom, PLAY_BUILD ? null : endedServer);
   if (back !== null) void reconnectTo(back);
   return read;
 }
@@ -391,23 +401,32 @@ function watchAccountStatus(): () => void {
   };
 }
 
+/** Keeps what the signed-in account has up to date, running `signedIn` at each sign-in. */
+function watchAccount(signedIn: () => Promise<unknown>): () => void {
+  let signedInAs: string | null = null;
+  const stopWatchingAccount = account()?.addListener(({ session }) => {
+    const id = session?.id ?? null;
+    if (id === signedInAs) return;
+    signedInAs = id;
+    if (id === null) forgetAccountStatus();
+    else void signedIn();
+  });
+  const stopWatchingStatus = watchAccountStatus();
+  return () => {
+    stopWatchingAccount?.();
+    stopWatchingStatus();
+  };
+}
+
 /** Shows the website's offer, with its price once someone is signed in. */
 function installWebOffer(): () => void {
-  let signedInAs: string | null = null;
   const showPrice = async () => {
     const read = await readAccountStatus();
     if (read?.kind === "status" && read.status.web !== null) {
       appAtomRegistry.set(serverOfferAtom, webServerOffer(read.status.web));
     }
   };
-  const stopWatchingAccount = account()?.addListener(({ session }) => {
-    const id = session?.id ?? null;
-    if (id === signedInAs) return;
-    signedInAs = id;
-    if (id === null) forgetAccountStatus();
-    else void showPrice();
-  });
-  const stopWatchingStatus = watchAccountStatus();
+  const stopWatching = watchAccount(showPrice);
   void (async () => {
     if (!(await webPayingOffered(fetch, BROKER_URL))) return;
     if (appAtomRegistry.get(serverOfferAtom) === null) {
@@ -415,10 +434,7 @@ function installWebOffer(): () => void {
     }
     await showPrice();
   })();
-  return () => {
-    stopWatchingAccount?.();
-    stopWatchingStatus();
-  };
+  return stopWatching;
 }
 
 /** Resolves when the person is back in the app after leaving it for the payment page. */
