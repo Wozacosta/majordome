@@ -12,6 +12,7 @@ import {
   paceRemainingPercent,
   remainingPercent,
 } from "@t3tools/shared/usageLimits";
+import { majordomeAiProviderName } from "@t3tools/shared/majordome";
 import { formatDuration, limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 import { Link } from "@tanstack/react-router";
 import { msg, useGT, useLocale, useMessages } from "gt-react";
@@ -56,7 +57,7 @@ function limitTone(left: number): UsageTone {
   return null;
 }
 
-/** Majordome's one plain line about the AI plan, shown only once a limit window runs low. */
+/** Majordome's one plain line about a limit the chat counts against, shown once it runs low. */
 export function ThreadDetailsLowUsage({
   providerInstanceId,
   model,
@@ -65,7 +66,14 @@ export function ThreadDetailsLowUsage({
 }: Omit<ThreadDetailsUsageInput, "contextWindow">) {
   const now = Date.parse(`${useNowMinute()}:00Z`);
   const resolved = resolveThreadDetailsLimits(providerInstanceId, model, providers, sources, now);
-  const line = resolved?.kind === "instance" ? lowUsageLine(resolved.limits.windows, now) : null;
+  const provider = providers.find((entry) => entry.instanceId === providerInstanceId);
+  const line =
+    resolved?.kind === "instance" && provider
+      ? lowUsageLine(resolved.limits.windows, now, {
+          aiName: majordomeAiProviderName(provider, provider.displayName ?? "Your AI"),
+          model,
+        })
+      : null;
   const gt = useGT();
   if (line === null) return null;
   return (

@@ -24,6 +24,36 @@ import { isLocalLoopbackHost, isWildcardHost } from "./hostClassification.ts";
 
 const MINUTE = 60_000;
 
+// Claude names a model's own weekly allowance only in its window id (`seven_day_fable`).
+const CLAUDE_MODEL_SCOPED_PREFIX = "seven_day_";
+const claudeModelScopeToken = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+
+export function claudeModelScopedWindowId(displayName: string): string {
+  return `${CLAUDE_MODEL_SCOPED_PREFIX}${claudeModelScopeToken(displayName)}`;
+}
+
+/** True for a window that limits only some models, not the whole plan. */
+export function isModelScopedUsageWindow(
+  window: Pick<ServerProviderUsageWindow, "id" | "modelIds">,
+): boolean {
+  return window.modelIds !== undefined || window.id.startsWith(CLAUDE_MODEL_SCOPED_PREFIX);
+}
+
+/** Whether a window limits `model`. Claude's per-model allowance never limits an unknown model. */
+export function usageWindowLimitsModel(
+  window: Pick<ServerProviderUsageWindow, "id" | "modelIds">,
+  model: string | null | undefined,
+): boolean {
+  if (window.id.startsWith(CLAUDE_MODEL_SCOPED_PREFIX)) {
+    return (
+      model !== null &&
+      model !== undefined &&
+      claudeModelScopeToken(model).includes(window.id.slice(CLAUDE_MODEL_SCOPED_PREFIX.length))
+    );
+  }
+  return model === null || model === undefined || window.modelIds?.includes(model) !== false;
+}
+
 export function exhaustedUsageWindow(
   provider: ServerProvider | undefined,
   now: number,
@@ -33,7 +63,7 @@ export function exhaustedUsageWindow(
   const exhausted = windows.filter(
     (window) =>
       (window.usedPercent ?? 0) >= 100 &&
-      (model === undefined || window.modelIds === undefined || window.modelIds.includes(model)) &&
+      usageWindowLimitsModel(window, model) &&
       (model === undefined ||
         window.providerIds === undefined ||
         window.providerIds.includes(model.split("/")[0] ?? "")) &&

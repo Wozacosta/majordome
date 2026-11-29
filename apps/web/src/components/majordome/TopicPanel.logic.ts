@@ -7,7 +7,11 @@ import type {
   ServerProviderUsageWindow,
   ThreadId,
 } from "@t3tools/contracts";
-import { remainingPercent } from "@t3tools/shared/usageLimits";
+import {
+  isModelScopedUsageWindow,
+  remainingPercent,
+  usageWindowLimitsModel,
+} from "@t3tools/shared/usageLimits";
 
 import { isMarkdownPreviewFile } from "../files/filePreviewMode";
 import { chatTitle, isEmptyChat } from "./chats.logic";
@@ -34,11 +38,11 @@ interface ReaderOptions {
   readonly timeZone?: string | undefined;
 }
 
-const PLAN_PERIOD: Record<ServerProviderUsageWindow["kind"], string> = {
-  session: " for now",
-  weekly: " this week",
-  monthly: " this month",
-  other: "",
+const LIMIT_NAME: Record<ServerProviderUsageWindow["kind"], string> = {
+  session: "limit for the next few hours",
+  weekly: "weekly limit",
+  monthly: "monthly limit",
+  other: "limit",
 };
 
 /** Whole days from `fromMs` to `toMs` on the reader's calendar. */
@@ -71,30 +75,47 @@ function resetWords(resetsAt: string | undefined, nowMs: number, options: Reader
 }
 
 /**
- * The one line the chat's panel shows about the AI plan, only once a limit window is low: the
- * lowest window, in plain words, with when it resets. Null while there is room everywhere.
+ * The one line the chat's panel shows about the AI's limits, only once a limit the chat's model
+ * counts against is low: the lowest, in plain words, with when it resets. A limit on one model
+ * names that model. Null while there is room everywhere.
  */
 export function lowUsageLine(
   windows: ReadonlyArray<ServerProviderUsageWindow>,
   nowMs: number,
+  chat: { readonly aiName: string; readonly model: string | null },
   options: ReaderOptions = {},
 ): { readonly tone: "error" | "warning"; readonly text: string } | null {
+  // A window whose reset has passed describes the period before it.
+  const current = windows.filter(
+    (window) =>
+      (window.resetsAt === undefined || Date.parse(window.resetsAt) > nowMs) &&
+      usageWindowLimitsModel(window, chat.model),
+  );
   let lowest: ServerProviderUsageWindow | null = null;
-  for (const window of windows) {
-    // A window whose reset has passed describes the period before it.
-    if (window.resetsAt !== undefined && Date.parse(window.resetsAt) <= nowMs) continue;
-    if (lowest === null || remainingPercent(window) < remainingPercent(lowest)) lowest = window;
+  for (const window of current) {
+    const below = lowest === null ? 1 : remainingPercent(lowest) - remainingPercent(window);
+    // On a tie, the limit on the whole plan says more than the one on a single model.
+    if (below > 0 || (below === 0 && lowest !== null && isModelScopedUsageWindow(lowest))) {
+      lowest = window;
+    }
   }
   if (lowest === null) return null;
   const left = remainingPercent(lowest);
   const tone = usageTone(left);
   if (tone === null) return null;
-  const period = PLAN_PERIOD[lowest.kind];
-  const text =
-    left <= 0
-      ? `You've used up your AI plan${period}.`
-      : `You're running low on your AI plan${period}.`;
-  return { tone, text: `${text}${resetWords(lowest.resetsAt, nowMs, options)}` };
+  const scoped = isModelScopedUsageWindow(lowest);
+  const modelName = scoped ? lowest.label.split(" · ").at(1) : undefined;
+  const limit = `${chat.aiName}'s ${LIMIT_NAME[lowest.kind]}${modelName ? ` for ${modelName}` : ""}`;
+  const othersStillWork =
+    scoped &&
+    left <= 0 &&
+    current.every((window) => isModelScopedUsageWindow(window) || remainingPercent(window) > 0);
+  const text = [
+    left <= 0 ? `${limit} is used up.` : `${limit} is running low.`,
+    othersStillWork ? ` Other ${chat.aiName} models still work.` : "",
+    resetWords(lowest.resetsAt, nowMs, options),
+  ].join("");
+  return { tone, text };
 }
 
 interface TopicPanelNote {

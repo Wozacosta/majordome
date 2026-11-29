@@ -53,50 +53,84 @@ const topic = (overrides: Partial<VaultTopic> = {}): VaultTopic => ({
 });
 
 describe("lowUsageLine", () => {
+  const claude = { aiName: "Claude", model: "claude-opus-5-5" };
+  // Claude names its limit on one model only in the window's id.
+  const fable = (usedPercent: number) =>
+    usageWindow(usedPercent, {
+      id: "seven_day_fable",
+      label: "Weekly · Fable",
+      resetsAt: "2026-11-16T23:30:00.000Z",
+    });
+
   it.each([
     ["nothing while every window has room", [usageWindow(32), usageWindow(79)], null],
     ["nothing without windows", [], null],
     [
       "a warning at a fifth left, with the day it resets",
       [usageWindow(80, { resetsAt: "2026-11-19T10:00:00.000Z" })],
-      {
-        tone: "warning",
-        text: "You're running low on your AI plan this week. It resets Thursday.",
-      },
+      { tone: "warning", text: "Claude's weekly limit is running low. It resets Thursday." },
     ],
     [
       "an error at a tenth left, for the lowest window",
       [usageWindow(85), usageWindow(92, { kind: "session", resetsAt: "2026-11-16T14:00:00.000Z" })],
       {
         tone: "error",
-        text: "You're running low on your AI plan for now. It resets today at 15:00.",
+        text: "Claude's limit for the next few hours is running low. It resets today at 15:00.",
       },
     ],
     [
       "used up, resetting tomorrow",
       [usageWindow(100, { resetsAt: "2026-11-16T23:30:00.000Z" })],
-      { tone: "error", text: "You've used up your AI plan this week. It resets tomorrow." },
+      { tone: "error", text: "Claude's weekly limit is used up. It resets tomorrow." },
     ],
     [
       "a month away",
       [usageWindow(90, { kind: "monthly", resetsAt: "2026-12-01T10:00:00.000Z" })],
-      {
-        tone: "error",
-        text: "You're running low on your AI plan this month. It resets on 1 December.",
-      },
+      { tone: "error", text: "Claude's monthly limit is running low. It resets on 1 December." },
     ],
     [
       "no reset known",
       [usageWindow(81, { kind: "other" })],
-      { tone: "warning", text: "You're running low on your AI plan." },
+      { tone: "warning", text: "Claude's limit is running low." },
     ],
     [
       "a window whose reset has passed says nothing about now",
       [usageWindow(99, { resetsAt: "2026-11-16T07:00:00.000Z" }), usageWindow(10)],
       null,
     ],
+    ["nothing about another model's limit", [usageWindow(78), fable(100)], null],
+    [
+      "nothing about a limit on models the chat does not use",
+      [usageWindow(30), usageWindow(100, { modelIds: ["claude-fable-5-2"] })],
+      null,
+    ],
   ])("%s", (_name, windows, expected) => {
-    expect(lowUsageLine(windows, NOW, reader)).toEqual(expected);
+    expect(lowUsageLine(windows, NOW, claude, reader)).toEqual(expected);
+  });
+
+  it("names the model whose own limit is used up, and says the others still work", () => {
+    expect(
+      lowUsageLine(
+        [usageWindow(78), fable(100)],
+        NOW,
+        { ...claude, model: "claude-fable-5-2" },
+        reader,
+      ),
+    ).toEqual({
+      tone: "error",
+      text: "Claude's weekly limit for Fable is used up. Other Claude models still work. It resets tomorrow.",
+    });
+  });
+
+  it("speaks of the whole plan once it is used up too", () => {
+    expect(
+      lowUsageLine(
+        [fable(100), usageWindow(100, { resetsAt: "2026-11-18T10:00:00.000Z" })],
+        NOW,
+        { ...claude, model: "claude-fable-5-2" },
+        reader,
+      ),
+    ).toEqual({ tone: "error", text: "Claude's weekly limit is used up. It resets Wednesday." });
   });
 });
 

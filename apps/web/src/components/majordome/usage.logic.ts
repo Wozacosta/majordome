@@ -4,6 +4,7 @@ import type {
   ServerProviderUsageWindow,
   UsageProviderKind,
 } from "@t3tools/contracts";
+import { isModelScopedUsageWindow } from "@t3tools/shared/usageLimits";
 
 /** The cuts Majordome adds to the usage page's breakdown, beside its own by model and by day. */
 export const USAGE_USE_CUTS = [
@@ -145,13 +146,13 @@ export function usageGauges(
     readonly label: string;
     readonly usedPercent: number;
     readonly members: ReadonlyArray<{
-      readonly window: Pick<ServerProviderUsageWindow, "modelIds">;
+      readonly window: Pick<ServerProviderUsageWindow, "id" | "modelIds">;
     }>;
   }>,
 ): ReadonlyArray<UsageGauge> {
   const order = { session: 0, weekly: 1, monthly: 2, other: 3 } as const;
   return windows
-    .filter((window) => window.members.every((member) => member.window.modelIds === undefined))
+    .filter((window) => window.members.every((member) => !isModelScopedUsageWindow(member.window)))
     .toSorted((left, right) => order[left.kind] - order[right.kind])
     .slice(0, 2)
     .map((window) => ({

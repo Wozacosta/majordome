@@ -14,11 +14,18 @@ The section for a version is also the text of its release on GitHub.
   first for someone who was given a server.
 - **majord.me/start says where servers are and which AIs they work with:** Amsterdam, not Paris,
   and Claude, ChatGPT, Gemini or Mistral.
+- **A limit on one model no longer reads as your whole AI used up.** Claude limits some models,
+  such as Fable, on their own each week. Once Fable's was used up, every chat said "You've used up
+  your AI plan this week", the usage page showed a second, red "Week" gauge, and new chats could
+  move away from Claude. Now only a chat that uses Fable says so, by name: "Claude's weekly limit
+  for Fable is used up. Other Claude models still work." Every message names the AI whose limit it
+  is, and the usage page's gauges count the whole plan only.
 
 **Try this**
 
 - Open an invite link in a private window and sign in with a new email: the invite code is
   already filled in.
+- While one model's own limit is used up, open a chat on another model: no warning shows.
 
 ## 0.10.104
 

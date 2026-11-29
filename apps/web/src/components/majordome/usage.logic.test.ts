@@ -136,7 +136,7 @@ describe("usageGauges", () => {
     kind,
     label: `${id} limit`,
     usedPercent,
-    members: [{ window: modelIds === undefined ? {} : { modelIds } }],
+    members: [{ window: modelIds === undefined ? { id } : { id, modelIds } }],
   });
 
   it("shows the session and the week, shortest first, not one model's own limit", () => {
@@ -150,6 +150,19 @@ describe("usageGauges", () => {
     ).toEqual([
       { key: "five-hour", label: "Session", usedPercent: 42 },
       { key: "weekly", label: "Week", usedPercent: 70 },
+    ]);
+  });
+
+  it("leaves out Claude's limit on one model, which only its id names", () => {
+    expect(
+      usageGauges([
+        window("seven_day", "weekly", 78),
+        window("seven_day_fable", "weekly", 100),
+        window("five_hour", "session", 12),
+      ]),
+    ).toEqual([
+      { key: "five_hour", label: "Session", usedPercent: 12 },
+      { key: "seven_day", label: "Week", usedPercent: 78 },
     ]);
   });
 
