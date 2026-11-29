@@ -17,7 +17,9 @@ import { T, useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
 import { Trash2Icon } from "lucide-react";
 
+import { isMajordome } from "../../env";
 import { ensureLocalApi } from "../../localApi";
+import { GeminiRiskAlert } from "../majordome/GeminiSetup";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -55,6 +57,7 @@ export function ProviderSetupSection(props: ProviderSetupSectionProps) {
       aria-label={gt("Antigravity setup")}
       className="@container/setup divide-y divide-border/50 text-xs [&_[data-slot=settings-row]]:rounded-none"
     >
+      {isMajordome ? <GeminiRiskAlert className="mb-2" /> : null}
       <SettingsRow
         className="@max-lg/setup:[&>div:first-child]:flex @max-lg/setup:[&>div:first-child]:items-stretch @max-lg/setup:[&>div:first-child]:gap-3"
         title={gt("Environment")}

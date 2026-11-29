@@ -52,6 +52,7 @@ import {
   newChatAiChoices,
   turnOnAiMutation,
 } from "../../majordome/assistantAi.logic";
+import { AiAccountDisclaimer, GeminiRiskNote } from "../../majordome/AiAccountRisk";
 import { ClaudeSignInCard } from "../../majordome/ClaudeSignInCard";
 import { loopbackReturn, signInCatchingReturn, untilDelivered } from "../../majordome/signInReturn";
 import { MAJORDOME_AI_SIGN_IN, MAJORDOME_SETTINGS_LABELS } from "../../majordome/settingsRows";
@@ -159,6 +160,7 @@ function MajordomeComputerAccounts(props: {
           <MajordomeAiAccount environment={props.environment} provider={provider} />
         </SettingsSection>
       ))}
+      <AiAccountDisclaimer />
     </View>
   );
 }
@@ -212,6 +214,21 @@ export function MajordomeAiAccount(props: {
   readonly provider: ServerProvider;
   readonly divider?: boolean;
   /** Drawn as a card of its own, as on the setup screen. */
+  readonly prominent?: boolean;
+}) {
+  if (props.provider.driver !== "antigravity") return <MajordomeAiAccountRow {...props} />;
+  return (
+    <View>
+      <MajordomeAiAccountRow {...props} />
+      <GeminiRiskNote signedIn={props.provider.auth.status === "authenticated"} />
+    </View>
+  );
+}
+
+function MajordomeAiAccountRow(props: {
+  readonly environment: AccountEnvironment;
+  readonly provider: ServerProvider;
+  readonly divider?: boolean;
   readonly prominent?: boolean;
 }) {
   const { environment, provider } = props;

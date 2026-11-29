@@ -163,6 +163,8 @@ Majordome runs on a Mac.
 1. **[Download](https://majord.me/download)** the app, for Macs with Apple silicon.
 2. **Drag** Majordome to Applications and open it.
 3. **Sign in to Claude, ChatGPT or Gemini** on the welcome screen. It installs what it needs.
+   Each AI runs on your own account and under its maker's terms. We advise against Gemini: Google
+   has closed accounts used through apps like this one. See [Your AI accounts](https://majord.me/terms#ai-accounts).
 4. **Choose your notes:** start new ones, or point it at a folder you already have. Majordome adds
    a few files of its own and changes nothing that is there.
 

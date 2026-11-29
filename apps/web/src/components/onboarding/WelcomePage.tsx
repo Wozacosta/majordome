@@ -43,6 +43,7 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "rea
 import { TYPOGRAPHY_ADVANCED_STORAGE_KEY } from "../../appearanceFonts";
 import { MOBILE_APP_URL } from "../../branding";
 import { isElectron, isMajordome } from "../../env";
+import { AI_ACCOUNT_DISCLAIMER, GEMINI_RISK, MAJORDOME_TERMS_URL } from "@t3tools/shared/majordome";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { usePersistEnvironmentProviderInstanceMutation } from "../../hooks/useSettings";
 import { useCloudLinkState } from "../../cloud/cloudLinkState";
@@ -848,6 +849,19 @@ export function AgentsSection({
         </p>
       ))}
       {isMajordome ? setupCards : null}
+      {isMajordome && found.length > 0 ? (
+        <p className="pt-1 text-xs text-muted-foreground">
+          {AI_ACCOUNT_DISCLAIMER}{" "}
+          <a
+            href={MAJORDOME_TERMS_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="underline underline-offset-2"
+          >
+            <T>Terms</T>
+          </a>
+        </p>
+      ) : null}
       <Collapsible open={showMore} onOpenChange={setMoreOpen} hidden={hosted}>
         <CollapsibleTrigger className="group flex min-h-10 w-full items-center gap-3 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
           <RowIcon>
@@ -1398,24 +1412,27 @@ function AgentRow({
     isInstallableDriver(provider.driver) &&
     brokenMessage === null &&
     (state === "install" || state === "signIn");
-  const detail = plain
-    ? null
-    : isMajordome && !compact && needsTerminal
-      ? state === "install"
-        ? gt("Not on this computer yet. Installing takes about a minute.")
-        : gt("Installed. Sign in with your account to use it.")
-      : state === "install"
-        ? isInstallableDriver(provider.driver)
-          ? null
-          : gt("Not installed")
-        : compact || state === "ready" || state === "checking"
-          ? null
-          : state === "attention"
-            ? (provider.unavailableReason ??
-              brokenMessage ??
-              provider.message ??
-              getProviderSummary(provider, messages).headline)
-            : (brokenMessage ?? getProviderSummary(provider, messages).headline);
+  const detail =
+    isMajordome && !compact && provider.driver === "antigravity"
+      ? GEMINI_RISK.short
+      : plain
+        ? null
+        : isMajordome && !compact && needsTerminal
+          ? state === "install"
+            ? gt("Not on this computer yet. Installing takes about a minute.")
+            : gt("Installed. Sign in with your account to use it.")
+          : state === "install"
+            ? isInstallableDriver(provider.driver)
+              ? null
+              : gt("Not installed")
+            : compact || state === "ready" || state === "checking"
+              ? null
+              : state === "attention"
+                ? (provider.unavailableReason ??
+                  brokenMessage ??
+                  provider.message ??
+                  getProviderSummary(provider, messages).headline)
+                : (brokenMessage ?? getProviderSummary(provider, messages).headline);
   return (
     <div className={cn("flex items-center gap-3", compact ? "min-h-9" : "min-h-10 py-1")}>
       <RowIcon>
@@ -1430,7 +1447,12 @@ function AgentRow({
           {name}
         </span>
         {detail ? (
-          <p className="line-clamp-2 text-xs leading-relaxed break-words text-muted-foreground">
+          <p
+            className={cn(
+              "line-clamp-2 text-xs leading-relaxed break-words text-muted-foreground",
+              detail === GEMINI_RISK.short && "text-warning-foreground",
+            )}
+          >
             {detail}
           </p>
         ) : null}

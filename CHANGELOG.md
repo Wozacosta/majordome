@@ -23,14 +23,28 @@ Not released yet.
   the message box with **Restart**, which switches to it at once. Changes to the app's native
   parts still come as a build.
 
+- **Majordome now warns you before you sign in to Gemini.** Google has suspended Gemini, with
+  no warning, on accounts used through apps like Majordome, and a closed Google account takes
+  its email and photos with it. Gemini's setup on the computer and on the phone says so, its row
+  reads "Not recommended", and the advice is a Google account you could lose, or Claude or
+  ChatGPT. Every list of AIs also says that each one runs on your own account, under its maker's
+  terms.
+- **The terms now cover the free app too.** A new part, Your AI accounts, says what Majordome is
+  and is not responsible for when an AI's maker limits or closes your account.
+
 **Fixed**
 
+- **Usage now shows Gemini's tokens and cost from what is on your computer.** It no longer
+  asks Google for your Gemini allowances.
+  Older versions of Google's Gemini program are now refused, with a prompt to update.
 - **Signing in to ChatGPT from an Android phone no longer stays on "Signing in…".** You came
   back to the app after approving, but the phone was reconnecting at that moment and the
   computer never heard the sign-in had finished. The phone now sends it again until it is heard.
 
 **Try this**
 
+- On the phone, open Settings, then AI accounts: Gemini's card says what to know before you sign
+  in to it. On the computer, the welcome page's Assistant list does the same.
 - In a new chat on the phone, tap the AI button beside the message box, then the top row, and
   pick another AI.
 

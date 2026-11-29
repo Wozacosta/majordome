@@ -21,6 +21,7 @@ import { useProjects } from "../state/entities";
 import { serverEnvironment } from "../state/server";
 import { useEnvironmentScope } from "../state/session";
 import { useAtomCommand } from "../state/use-atom-command";
+import { AiAccountDisclaimer } from "./AiAccountRisk";
 import { assistantAis, assistantStanding, listedAssistantAis } from "./assistantAi.logic";
 import {
   Card,
@@ -81,6 +82,7 @@ export function AssistantSetup(props: {
           </View>
         ) : null,
       )}
+      <AiAccountDisclaimer />
     </View>
   );
 }

@@ -9,7 +9,8 @@ import {
   type ServerProvider,
   type ServerSettings,
 } from "@t3tools/contracts";
-import { CopyIcon, ExternalLinkIcon } from "lucide-react";
+import { GEMINI_RISK, MAJORDOME_TERMS_URL } from "@t3tools/shared/majordome";
+import { CopyIcon, ExternalLinkIcon, TriangleAlertIcon } from "lucide-react";
 import { useId, useState } from "react";
 
 import { isWebUrl } from "../../browser/webUrl";
@@ -21,6 +22,7 @@ import { serverEnvironment } from "../../state/server";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { ProviderAuthenticationSection } from "../settings/ProviderAuthenticationSection";
+import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Spinner } from "../ui/spinner";
@@ -44,6 +46,27 @@ function useSetupCommand() {
     return false;
   };
   return { pending, error, setError, run };
+}
+
+/** What to know before signing in to Gemini, shown wherever that sign-in starts. */
+export function GeminiRiskAlert({ className }: { readonly className?: string }) {
+  return (
+    <Alert variant="warning" controlAlignment="first-line" className={className}>
+      <TriangleAlertIcon />
+      <AlertTitle>{GEMINI_RISK.title}</AlertTitle>
+      <AlertDescription>
+        {GEMINI_RISK.body}{" "}
+        <a
+          href={MAJORDOME_TERMS_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2"
+        >
+          Terms
+        </a>
+      </AlertDescription>
+    </Alert>
+  );
 }
 
 /** Gemini's setup on the welcome page: the download, then the sign-in with a link and a code. */
@@ -80,6 +103,7 @@ export function GeminiSetup({
       ref={(node) => node?.scrollIntoView({ block: "nearest" })}
       className="my-2 rounded-lg border border-border/70 bg-background px-3 py-2 text-xs text-foreground"
     >
+      {step === "done" ? null : <GeminiRiskAlert className="my-1" />}
       {step === "signIn" ? (
         <GeminiSignIn
           environmentId={environmentId}

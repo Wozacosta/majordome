@@ -33,6 +33,23 @@ export const MAJORDOME_AIS = [
   { driver: "antigravity", name: "Gemini" },
 ] as const;
 
+/** Where Majordome's terms are, linked from each place an AI account is set up. */
+export const MAJORDOME_TERMS_URL = "https://majord.me/terms#ai-accounts";
+
+/** Said under every list of AIs: the account is the owner's, and so is the risk. */
+export const AI_ACCOUNT_DISCLAIMER =
+  "Each AI runs on your own account, under its maker's terms. If they limit or close it, Majordome is not responsible.";
+
+/**
+ * Said wherever Gemini can be chosen. Google has suspended Gemini on accounts used through apps
+ * like this one, T3 Code's own driver included.
+ */
+export const GEMINI_RISK = {
+  short: "Not recommended. Google has closed accounts used this way.",
+  title: "Google may close your account",
+  body: "Google has cut off Gemini, with no warning, for people using it through apps like Majordome, and an account can be closed entirely. Use a Google account you could lose, not the one with your email and photos, or choose Claude or ChatGPT. Majordome cannot prevent this and is not responsible for it.",
+} as const;
+
 /** Majordome's name for an AI, or `fallback` for one it has no name for. */
 export function majordomeAiDriverName(driver: string, fallback: string): string {
   return MAJORDOME_AIS.find((ai) => ai.driver === driver)?.name ?? fallback;
