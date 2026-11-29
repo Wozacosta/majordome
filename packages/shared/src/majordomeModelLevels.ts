@@ -275,3 +275,25 @@ export function chatLevelChoices(input: {
     currentName: input.model === null ? null : nameOf(input.model),
   };
 }
+
+/**
+ * The model a chat lands on when it moves to another AI account: the level it was on, else
+ * Everyday, else the first model the account lists.
+ */
+export function modelOnOtherAccount(input: {
+  readonly to: ModelLevelAccount;
+  readonly from: { readonly account: ModelLevelAccount; readonly model: string } | null;
+  readonly settings: ModelLevelSettings;
+  readonly table?: ModelLevelTable | undefined;
+}): string | null {
+  const { settings, table } = input;
+  const level =
+    (input.from === null
+      ? null
+      : levelOfModel(
+          modelLevelsForProvider(input.from.account, settings, table),
+          input.from.model,
+        )) ?? "everyday";
+  const levels = modelLevelsForProvider(input.to, settings, table);
+  return levels[level] ?? levels.everyday ?? input.to.models[0]?.slug ?? null;
+}

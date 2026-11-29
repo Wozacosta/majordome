@@ -8,6 +8,10 @@ import { BRAND_ASSET_PATHS } from "../../../scripts/lib/brand-assets.ts";
 const UPSTREAM_BUNDLE_ID = "com.t3tools.t3code";
 const MAJORDOME_BUNDLE_ID = "io.github.wozacosta.majordome.ios";
 const MAJORDOME_APPLE_TEAM_ID = "5RDKJ8PDGZ";
+// Majordome's project at expo.dev, which serves the app's over-the-air updates.
+const MAJORDOME_EXPO_OWNER = "majordome-app";
+const MAJORDOME_EXPO_PROJECT_ID = "6c8fe492-5c82-401f-83e5-f05bec352fa8";
+export const MAJORDOME_UPDATE_CHANNEL = "production";
 // The Android name has no platform in it; the suffix a variant adds (.dev, .preview) stays.
 const androidPackage = (iosBundleId: string) => iosBundleId.replace(".ios", "");
 
@@ -136,8 +140,14 @@ export function withMajordomeIdentity(config: ExpoConfig): ExpoConfig {
             ? renamed.scheme.map(majordomeScheme)
             : majordomeScheme(renamed.scheme),
         }),
-    // Updates come as new builds; upstream's update server only knows upstream's app.
-    updates: { enabled: false },
+    // Changes to the app's JavaScript reach phones from Majordome's own Expo project, without a
+    // new build (scripts/majordome-mobile-ship.sh). A local build has no build profile to name
+    // its channel, so the header does.
+    updates: {
+      ...renamed.updates,
+      url: `https://u.expo.dev/${MAJORDOME_EXPO_PROJECT_ID}`,
+      requestHeaders: { "expo-channel-name": MAJORDOME_UPDATE_CHANNEL },
+    },
     ios: {
       ...renamed.ios,
       // Upstream's Icon Composer projects still draw upstream's logo; the PNG is the cloche.
@@ -163,11 +173,10 @@ export function withMajordomeIdentity(config: ExpoConfig): ExpoConfig {
       // person's own server, and opening it in the app needs a signed release to vouch for.
       intentFilters: [],
     },
-    // Upstream's build project is left out, but on Android the crash reporter refuses to start
-    // without one. It sends nothing here (observe.ts turns it off), so an empty id serves.
+    owner: MAJORDOME_EXPO_OWNER,
     extra: {
       ...extra,
-      eas: { projectId: "00000000-0000-0000-0000-000000000000" },
+      eas: { projectId: MAJORDOME_EXPO_PROJECT_ID },
       // Android gets notifications through Google's service, which only a build made with the
       // Firebase project's file has (docs/operations/majordome-push.md). Without it the app
       // builds as before and its Notifications page says it cannot get any.

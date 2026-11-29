@@ -9,6 +9,7 @@ import {
   levelOfModel,
   modelLevelsForProvider,
   modelLevelsOnAccount,
+  modelOnOtherAccount,
   newerModelLevelTable,
   resolveModelLevels,
   unplacedModels,
@@ -265,4 +266,20 @@ it("moves every level to the AI account the owner picks for new chats", () => {
     defaultModelSelection: null,
     powerfulModelSelection: null,
   });
+});
+
+it("keeps a chat's level when it moves to another AI account", () => {
+  const move = (to: ServerProvider, from: ServerProvider | null, model: string) =>
+    modelOnOtherAccount({
+      to,
+      from: from === null ? null : { account: from, model },
+      settings: untouched,
+    });
+  expect(move(codex, claude, "claude-opus-5-5")).toBe("gpt-6-astra");
+  expect(move(claude, codex, "gpt-6.1-sol")).toBe("claude-sonnet-5-5");
+  // A model that is none of the three levels, or no model yet, lands on Everyday.
+  expect(move(codex, claude, "claude-fable-5-2")).toBe("gpt-6.1-sol");
+  expect(move(codex, null, "")).toBe("gpt-6.1-sol");
+  expect(move(provider("muse", ["muse-1"]), claude, "claude-opus-5-5")).toBe("muse-1");
+  expect(move(provider("muse", []), claude, "claude-opus-5-5")).toBeNull();
 });

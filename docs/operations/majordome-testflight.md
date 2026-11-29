@@ -46,3 +46,21 @@ Signing is manual because Apple refuses cloud signing to API keys below Admin:
   `xcrun xctrace list devices`, not the one `devicectl` prints.
 - The store listing is "Majordome: Your Second Brain": plain "Majordome" is taken. The name
   under the icon comes from the app, and stays Majordome.
+
+## Shipping a change: `vp run mobile:ship`
+
+Use this instead of the two build commands. It compares the app's native fingerprint with the
+one recorded at the last build of each platform (`~/.majordome/ota/`):
+
+- **Same:** only JavaScript changed. It publishes an over-the-air update to Majordome's project
+  at expo.dev (organization `majordome-app`, channel `production`), which takes about a minute.
+  A phone downloads it when the app opens and uses it at the next start; **Settings > About**
+  can check at once.
+- **Different:** something native changed. It builds the iPhone and Android apps at the same
+  time, uploads one to TestFlight and installs the other on a plugged-in phone. `--build`
+  forces this.
+
+It needs `~/.majordome/expo.env` with `EXPO_TOKEN`, a token of a robot user of the organization
+(expo.dev, organization settings, Access tokens). The build environment lives in
+`scripts/lib/majordome-mobile-env.sh`, shared by the three scripts, because the fingerprint
+depends on it: an update made with another environment would not reach the builds.

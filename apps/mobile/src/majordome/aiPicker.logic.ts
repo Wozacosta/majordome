@@ -1,5 +1,5 @@
 import type { ModelLevelTable, ServerProvider } from "@t3tools/contracts";
-import { chatLevelChoices, type ModelLevelSettings } from "@t3tools/shared/majordomeModelLevels";
+import { modelOnOtherAccount, type ModelLevelSettings } from "@t3tools/shared/majordomeModelLevels";
 
 import type { ModelOption, ProviderGroup } from "../lib/modelOptions";
 import { assistantAccountName } from "./assistantAi.logic";
@@ -28,32 +28,15 @@ export function aiPickerEntries(input: {
   });
 }
 
-/**
- * The model a chat lands on when it moves to another AI: the level it was on, else Everyday,
- * else the first model the account has.
- */
+/** The model a chat lands on when it moves to another AI, among those the list can offer. */
 export function modelOnAi(input: {
   readonly to: AiPickerEntry;
   readonly from: { readonly account: ServerProvider; readonly model: string } | null;
   readonly settings: ModelLevelSettings;
   readonly table: ModelLevelTable | undefined;
 }): ModelOption | null {
-  const { settings, table } = input;
-  const level =
-    (input.from === null ? null : chatLevelChoices({ ...input.from, settings, table }).current) ??
-    "everyday";
-  const choices = chatLevelChoices({
-    account: input.to.account,
-    settings,
-    model: null,
-    table,
-  }).choices;
-  const wanted = [level, "everyday" as const].flatMap((name) =>
-    choices.filter((choice) => choice.level === name),
+  const model = modelOnOtherAccount({ ...input, to: input.to.account });
+  return (
+    input.to.models.find((option) => option.selection.model === model) ?? input.to.models[0] ?? null
   );
-  for (const choice of wanted) {
-    const option = input.to.models.find((model) => model.selection.model === choice.model);
-    if (option !== undefined) return option;
-  }
-  return input.to.models[0] ?? null;
 }

@@ -281,6 +281,10 @@ export function ComposerControlsBar(props: {
           model={providerCatalogPending ? null : selectedModel}
           disabled={providerCatalogPending || isSendBusy}
           size={controlSize}
+          canMoveTo={(account) =>
+            modelOptionsByInstance.has(account.instanceId) &&
+            (lockedProvider === null || account.driver === lockedProvider)
+          }
           onSelect={onProviderModelSelect}
         />
       ) : (

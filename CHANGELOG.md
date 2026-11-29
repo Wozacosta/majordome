@@ -13,6 +13,13 @@ Not released yet.
   chat; tap it for a menu of your other AIs. Under it are that AI's Quick, Everyday and Powerful,
   and **Other models** now lists only that AI's models instead of every model of every AI.
   Switching AI keeps the chat's level.
+- **On the computer, the button in the message box can change the AI too.** With more than one
+  AI signed in it now reads "Claude · Everyday", and its menu ends with **Answer with another
+  AI**. Before, it only changed the level.
+- **The phone app updates itself.** Most improvements now arrive when you open Majordome,
+  without a new TestFlight build or a new file to install on Android: the app downloads them
+  and uses them the next time it starts. Changes to the app's native parts still come as a
+  build.
 
 **Fixed**
 

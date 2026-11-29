@@ -45,7 +45,12 @@ it.each([
   expect(config.ios?.icon).toBe("../../assets/prod/black-ios-1024.png");
   // Upstream's domains and update server only know upstream's app.
   expect(config.ios?.associatedDomains).toEqual(["applinks:*.majord.link"]);
-  expect(config.updates).toEqual({ enabled: false });
+  expect(config.updates).toMatchObject({
+    url: "https://u.expo.dev/6c8fe492-5c82-401f-83e5-f05bec352fa8",
+    requestHeaders: { "expo-channel-name": "production" },
+  });
+  expect(config.owner).toBe("majordome-app");
+  expect(JSON.stringify(config)).not.toMatch(/pingdotgg|d763fcb8/);
   expect(config.android?.package).toBe(`io.github.wozacosta.majordome${suffix}`);
   expect(config.android?.adaptiveIcon).toEqual({
     foregroundImage: "./assets/majordome-android-foreground.png",
