@@ -7,6 +7,8 @@ The section for a version is also the text of its release on GitHub.
 
 Not released yet.
 
+## 0.10.99
+
 **Changed**
 
 - **Settings on the phone says "AI accounts", not "Claude plan".** The second row and its page
