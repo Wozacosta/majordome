@@ -41,6 +41,7 @@ import { useSetChatTopic } from "./MakeTopicAction";
 import { Disclosure, Muted, PageHeader } from "./paper";
 import type { MajordomeVault } from "./topics.logic";
 import { useMajordomeVaults } from "./useMajordomeVaults";
+import { AsleepButlerCats } from "./ButlerCat";
 import { useRecentChats } from "./useRecentChats";
 import type { UnreadChat } from "./unread.logic";
 import { useUnreadChats } from "./useUnreadChats";
@@ -332,13 +333,18 @@ export function ChatsPage() {
                       {current.length > 0 ? (
                         list(current, "Chats")
                       ) : (
-                        <Muted className="border-t border-border py-3">
-                          {query !== ""
-                            ? "No chat has that in its title."
-                            : done.length > 0
-                              ? "No chat is open. The ones marked as done are below."
-                              : "No chats yet. Start one with New chat."}
-                        </Muted>
+                        <div className="border-t border-border py-3">
+                          {query === "" && done.length === 0 ? (
+                            <AsleepButlerCats className="mb-2" />
+                          ) : null}
+                          <Muted>
+                            {query !== ""
+                              ? "No chat has that in its title."
+                              : done.length > 0
+                                ? "No chat is open. The ones marked as done are below."
+                                : "No chats yet. Start one with New chat."}
+                          </Muted>
+                        </div>
                       )}
                     </div>
                     {done.length > 0 ? (

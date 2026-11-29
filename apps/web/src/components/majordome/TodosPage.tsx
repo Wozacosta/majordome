@@ -29,6 +29,7 @@ import {
   ROW_ACTION_CLASS,
   Section,
 } from "./paper";
+import { AsleepButlerCats } from "./ButlerCat";
 import { todoDisplayText, todoKey, todosSummary, withoutTicked } from "./todos.logic";
 import type { MajordomeVault } from "./topics.logic";
 import { useMajordomeVaults } from "./useMajordomeVaults";
@@ -137,12 +138,15 @@ function VaultTodos({ vault }: { readonly vault: MajordomeVault }) {
           </div>
         )
       ) : shown.totalOpen === 0 ? (
-        <Muted className="mt-8 border-t border-border py-3">
-          Nothing to do.{" "}
-          {canChange
-            ? "Add a to-do above, or put a checkbox in any note and it shows up here."
-            : "A checkbox left unticked in any note shows up here."}
-        </Muted>
+        <div className="mt-8 border-t border-border py-3">
+          <AsleepButlerCats className="mb-2" />
+          <Muted>
+            Nothing to do.{" "}
+            {canChange
+              ? "Add a to-do above, or put a checkbox in any note and it shows up here."
+              : "A checkbox left unticked in any note shows up here."}
+          </Muted>
+        </div>
       ) : (
         <>
           <Muted className="mt-6">{todosSummary(shown.totalOpen, shown.totalNotes)}</Muted>

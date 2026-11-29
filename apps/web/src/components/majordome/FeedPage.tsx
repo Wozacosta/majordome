@@ -101,6 +101,7 @@ import {
 import { notesLink } from "./notes.logic";
 import { ROUTINES_NOWHERE_TEXT, routinesPausedText } from "./routines.logic";
 import { ApprovalFeedRequest } from "./ApprovalRequestCard";
+import { AsleepButlerCats } from "./ButlerCat";
 import { PrivateDocumentFeedRequest } from "./PrivateDocumentRequestCard";
 import {
   Entry,
@@ -340,6 +341,7 @@ export function FeedPage() {
                     />
                   ) : (
                     <FeedEmpty
+                      asleep
                       title="Nothing here yet"
                       description="Each time Majordome changes your notes, you'll see what it did here, and you can undo it."
                     />
@@ -888,13 +890,16 @@ function FeedSkeleton() {
 function FeedEmpty({
   title,
   description,
+  asleep = false,
 }: {
   readonly title: string;
   readonly description: string;
+  readonly asleep?: boolean;
 }) {
   return (
     <Empty>
       <EmptyHeader>
+        {asleep ? <AsleepButlerCats className="mb-2" /> : null}
         <EmptyTitle>{title}</EmptyTitle>
         <EmptyDescription>{description}</EmptyDescription>
       </EmptyHeader>

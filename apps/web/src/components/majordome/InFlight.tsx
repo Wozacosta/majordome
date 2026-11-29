@@ -23,6 +23,7 @@ import {
 import { routineThreadKeys } from "./routines.logic";
 import type { MajordomeVault } from "./topics.logic";
 import { useVaultRoutines } from "./useVaultRoutines";
+import { AskingButlerCat } from "./ButlerCat";
 
 /**
  * The notes folder's chats that are going on, on every server that has it, read from what the
@@ -83,7 +84,10 @@ function Group({
   const { shown, more } = capInFlight(rows, expanded);
   return (
     <section aria-label={title} data-in-flight={id}>
-      <h2 className="flex items-baseline gap-1.5 text-xs font-medium text-muted-foreground">
+      <h2 className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        {id === "needs-you" ? (
+          <AskingButlerCat requestKey={rows[0]?.key ?? id} className="size-7" />
+        ) : null}
         {title}
         <span className="tabular-nums opacity-70">{rows.length}</span>
       </h2>

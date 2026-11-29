@@ -51,6 +51,10 @@
       "types": "./src/majordomeQuickReplies.ts",
       "import": "./src/majordomeQuickReplies.ts"
     },
+    "./majordomeButlerCats": {
+      "types": "./src/majordomeButlerCats.ts",
+      "import": "./src/majordomeButlerCats.ts"
+    },
     "./majordomeOwnerRequests": {
       "types": "./src/majordomeOwnerRequests.ts",
       "import": "./src/majordomeOwnerRequests.ts"

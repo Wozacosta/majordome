@@ -186,6 +186,9 @@ The landing page and the README show a short version of this list.
   first, each line leading to where you fix it. [Status](./user/overview.md)
 - **Plain words everywhere.** Settings open on Status, each page starts with one sentence saying
   what it is for, and messages name pages as the app does.
+- **Two butler cats.** A cream cat with a green bowtie and a ginger one with a red bowtie, drawn
+  after the owner's own. One holds a letter where the assistant waits for your OK; both sleep
+  where there is nothing to do yet. T3 Code has no mascot.
 - **Chats on their own background.** A chat, and the Assistant panel beside a page, sit one step
   lighter than the pages, so the conversation is easy to find.
 - **A message box that stands out.** A blue line on its edge, and a glow while you type.

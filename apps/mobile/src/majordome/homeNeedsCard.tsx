@@ -14,6 +14,7 @@ import { relativeTime } from "../lib/time";
 import { useEnvironmentScope } from "../state/session";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
 import { useAtomCommand } from "../state/use-atom-command";
+import { AskingButlerCat } from "./ButlerCat";
 import { chatRowLabel, chatTitle } from "./chat.logic";
 import { TopicSymbolView } from "./ChatRow";
 import { approvalQuestion } from "./conversation.logic";
@@ -133,14 +134,19 @@ export const HomeNeedsCard = memo(function HomeNeedsCard(props: {
           </Text>
           <Text className="text-xs tabular-nums text-foreground-tertiary">{time}</Text>
         </View>
-        <Text numberOfLines={2} className="text-base text-foreground">
-          {words}
-        </Text>
-        {props.detail === null ? null : (
-          <Text numberOfLines={1} className="text-xs text-foreground-secondary">
-            {props.detail}
-          </Text>
-        )}
+        <View className="flex-row items-center gap-3">
+          <AskingButlerCat requestKey={thread.id} size={40} />
+          <View className="min-w-0 flex-1 gap-0.5">
+            <Text numberOfLines={2} className="text-base text-foreground">
+              {words}
+            </Text>
+            {props.detail === null ? null : (
+              <Text numberOfLines={1} className="text-xs text-foreground-secondary">
+                {props.detail}
+              </Text>
+            )}
+          </View>
+        </View>
       </Pressable>
       {approval === null ? null : (
         <View className="gap-2 px-3.5 pb-3">

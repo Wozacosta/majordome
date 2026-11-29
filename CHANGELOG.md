@@ -5,9 +5,22 @@ The section for a version is also the text of its release on GitHub.
 
 ## Next
 
+**New**
+
+- **Two butler cats.** A cream cat in a green bowtie and a ginger one in a red bowtie now look
+  after the house. One holds a letter on a request that waits for your OK: Needs you on Today, a
+  setting the assistant wants to change, a private document it wants to open, and the card at the
+  top of the phone's chat list. Both are asleep on an empty chat list or to-do list, and on a
+  feed with nothing in it yet.
+
 **Fixed**
 
 - **Add an AI account offers Mistral third,** after Codex and Claude.
+
+**Try this**
+
+- With your computer set to "Ask every time", ask for something that needs your OK, then open
+  Today: a cat brings the request.
 
 ## 0.10.105
 

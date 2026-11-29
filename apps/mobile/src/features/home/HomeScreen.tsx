@@ -107,6 +107,7 @@ import { useFabScroll } from "./FabScrollContext";
 import { holdLaunchSplashForHomeRows, settleLaunchSplashHomeRows } from "./home-launch-splash";
 import { useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
 import { ThreadListFilters } from "./ThreadListFilters";
+import { AsleepButlerCats } from "../../majordome/ButlerCat";
 import { isMajordome } from "../../majordome/env";
 import {
   canStartFirstChat,
@@ -909,11 +910,14 @@ export function HomeScreen(props: HomeScreenProps) {
               {offersFirstChat && chatTopics.ready.length > 0 ? (
                 <MajordomeFirstTopics topics={chatTopics} />
               ) : (
-                <EmptyState
-                  title={NO_CHATS_YET.title}
-                  detail={NO_CHATS_YET.detail}
-                  variant="plain"
-                />
+                <View className="gap-4">
+                  <AsleepButlerCats />
+                  <EmptyState
+                    title={NO_CHATS_YET.title}
+                    detail={NO_CHATS_YET.detail}
+                    variant="plain"
+                  />
+                </View>
               )}
             </View>
           </View>

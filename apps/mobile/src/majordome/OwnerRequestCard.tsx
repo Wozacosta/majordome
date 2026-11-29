@@ -23,6 +23,7 @@ import { SymbolView, type AppSymbolName } from "../components/ui/AppSymbol";
 import { AppText as Text } from "../components/ui/AppText";
 import { Button } from "../components/ui/Button";
 import { useAtomCommand } from "../state/use-atom-command";
+import { AskingButlerCat } from "./ButlerCat";
 import { majordomeEnvironment } from "./state";
 
 const SYMBOLS: Readonly<Record<OwnerRequestKind, AppSymbolName>> = {
@@ -75,15 +76,8 @@ export function OwnerRequestCard(props: {
   return (
     <View className="mb-3 gap-3 rounded-[20px] border border-border bg-card-alt p-4">
       <View className="gap-1">
-        <View className="flex-row items-start gap-2">
-          <View className="pt-0.5">
-            <SymbolView
-              name={SYMBOLS[props.kind]}
-              size={16}
-              tintColor={props.iconColor}
-              type="monochrome"
-            />
-          </View>
+        <View className="flex-row items-center gap-3">
+          <AskingButlerCat requestKey={item.id} size={44} />
           <Text
             accessibilityRole="header"
             className="flex-1 font-t3-bold text-base text-foreground"

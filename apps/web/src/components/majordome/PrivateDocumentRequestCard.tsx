@@ -21,6 +21,7 @@ import { CheckIcon, FileLockIcon, MinusIcon } from "lucide-react";
 import { majordomeEnvironment } from "../../state/majordome";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { WorkLogRow } from "../chat/WorkLog";
+import { AskingButlerCat } from "./ButlerCat";
 import { OwnerAnswerButtons } from "./OwnerAnswerButtons";
 import { Muted } from "./paper";
 
@@ -60,14 +61,14 @@ export function PrivateDocumentRequestCard({
       data-private-document-request
       className="flex min-w-0 flex-col gap-3 rounded-xl border border-border/60 bg-card p-4"
     >
-      <div className="flex min-w-0 flex-col gap-1">
-        <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground">
-          <FileLockIcon className="size-4 shrink-0 text-icon-muted" aria-hidden />
-          <span className="min-w-0 wrap-anywhere">{view.title}</span>
-        </p>
-        {view.reason !== null ? (
-          <p className="text-sm wrap-anywhere text-muted-foreground">{view.reason}</p>
-        ) : null}
+      <div className="flex min-w-0 items-start gap-3">
+        <AskingButlerCat requestKey={item.id} className="size-11" />
+        <div className="flex min-w-0 flex-col gap-1 pt-0.5">
+          <p className="min-w-0 text-sm font-medium wrap-anywhere text-foreground">{view.title}</p>
+          {view.reason !== null ? (
+            <p className="text-sm wrap-anywhere text-muted-foreground">{view.reason}</p>
+          ) : null}
+        </div>
       </div>
       <PrivateDocumentRequestActions
         environmentId={environmentId}
