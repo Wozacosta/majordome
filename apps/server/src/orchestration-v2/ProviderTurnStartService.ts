@@ -1,9 +1,12 @@
 import { classifyCodexManagedError } from "../provider/CodexManagedErrors.ts";
+import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
+import { majordomeAiOf } from "@t3tools/shared/majordome";
 import { modelSelectionsEqual } from "@t3tools/shared/model";
 import { projectComposerContextForProvider } from "@t3tools/shared/composerContextReferences";
 import { expandAssistantCitationsForProvider } from "@t3tools/shared/assistantCitations";
 import {
   CommandId,
+  ORCHESTRATION_V2_SIGNED_OUT_FAILURE_CODE,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   latestProviderTurnForAttempt,
   withMessageSenderNote,
@@ -371,6 +374,21 @@ export const layer: Layer.Layer<
     const restoreMissingWorktree = yield* makeRestoreMissingWorktree;
     const worktreeRestore = yield* ThreadWorktreeRestore;
     const turnItemPositions = yield* TurnItemPositionStore.TurnItemPositionStoreV2;
+    const providerRegistry = yield* Effect.serviceOption(ProviderRegistry.ProviderRegistry);
+    /** The AI as the owner knows it ("Mistral"), for a message that names it. */
+    const aiName = (instanceId: OrchestrationV2Run["providerInstanceId"]) =>
+      Option.isNone(providerRegistry)
+        ? Effect.succeed("Your AI")
+        : providerRegistry.value.getProviders.pipe(
+            Effect.map((providers) => {
+              const account = providers.find((provider) => provider.instanceId === instanceId);
+              return (
+                (account === undefined ? undefined : majordomeAiOf(account)?.name) ??
+                account?.displayName ??
+                "Your AI"
+              );
+            }),
+          );
 
     // Build draining callbacks outside startup scope so they cannot retain full thread history.
     const makeRunControls = (input: {
@@ -749,6 +767,7 @@ export const layer: Layer.Layer<
           readonly title: string;
           readonly error: Error;
           readonly message?: string;
+          readonly code?: string;
         }) {
           yield* settleRunBeforeStart({
             run,
@@ -766,6 +785,7 @@ export const layer: Layer.Layer<
               failure: makeProviderFailure({
                 cause: failed.error,
                 message: failed.message ?? startFailureMessage(failed.error),
+                ...(failed.code === undefined ? {} : { code: failed.code }),
                 class: "provider_error",
               }),
             },
@@ -1096,11 +1116,27 @@ export const layer: Layer.Layer<
       );
       if (sessionResult._tag === "Failure") {
         const failure = sessionResult.failure;
-        const failsAgain =
+        const signedOut =
           "cause" in failure &&
           isProviderAdapterOpenSessionError(failure.cause) &&
-          (failure.cause.requiresSignIn === true || failure.cause.refused === true);
+          failure.cause.requiresSignIn === true;
+        const failsAgain =
+          signedOut ||
+          ("cause" in failure &&
+            isProviderAdapterOpenSessionError(failure.cause) &&
+            failure.cause.refused === true);
         if (input.willRetry === true && !failsAgain) return yield* failure;
+        if (signedOut) {
+          const name = yield* aiName(run.providerInstanceId);
+          yield* settleStartFailure({
+            signal: "provider-session-open-failure",
+            title: `${name} isn't signed in`,
+            error: sessionResult.failure,
+            message: `${name} isn't signed in. Sign in again in Settings > AI accounts, or pick another AI.`,
+            code: ORCHESTRATION_V2_SIGNED_OUT_FAILURE_CODE,
+          });
+          return;
+        }
         yield* settleStartFailure({
           signal: "provider-session-open-failure",
           title: "Provider session failed to open",

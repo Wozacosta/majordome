@@ -121,6 +121,17 @@ export function registerMistralVibeAcpExtensions(context: AcpAdapterV2ExtensionC
   );
 }
 
+/**
+ * Without a saved key, Vibe answers a new session by trying to open its sign-in page, which a
+ * server cannot; ACP's own code for it is -32000.
+ */
+export function mistralVibeRequiresSignIn(cause: unknown): boolean {
+  return (
+    isAcpRequestError(cause) &&
+    (cause.code === -32000 || /\bsign[- ]?in\b|authenticat/i.test(cause.errorMessage))
+  );
+}
+
 export function acpRegistryPromptFailure(agentId: string, cause: unknown) {
   return makeProviderFailure({
     cause,
@@ -305,6 +316,7 @@ export const makeAcpRegistryAdapterV2 = Effect.fn("makeAcpRegistryAdapterV2")(fu
       ? {
           registerExtensions: registerMistralVibeAcpExtensions,
           unofferedModelUsesOfferedModel: true as const,
+          requiresSignIn: mistralVibeRequiresSignIn,
         }
       : {}),
     ...(isClaude

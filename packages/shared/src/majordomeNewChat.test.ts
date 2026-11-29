@@ -2,7 +2,7 @@ import { ProviderDriverKind, ProviderInstanceId, type ServerProvider } from "@t3
 import { expect, it } from "vite-plus/test";
 
 import { modelLevelsOnAccount, type ModelLevelSettings } from "./majordomeModelLevels.ts";
-import { newChatModelLevels } from "./majordomeNewChat.ts";
+import { chatSelectionAfterSignOut, newChatModelLevels } from "./majordomeNewChat.ts";
 
 function provider(
   driver: string,
@@ -87,4 +87,39 @@ it("keeps the chosen AI while no other one is signed in", () => {
   expect(
     newChatModelLevels({ providers: [chatGptSignedOut], settings: onChatGpt }).everyday,
   ).toEqual({ instanceId: chatGpt.instanceId, model: "gpt-6.1-sol" });
+});
+
+it("moves a chat on a signed-out AI to the same level on the AI new chats use", () => {
+  // The owner's Powerful pick is the ChatGPT model the chat is on.
+  const settings: ModelLevelSettings = {
+    textGenerationModelSelection: { instanceId: claude.instanceId, model: "claude-haiku-5-5" },
+    defaultModelSelection: { instanceId: claude.instanceId, model: "claude-sonnet-5-5" },
+    powerfulModelSelection: { instanceId: chatGpt.instanceId, model: "gpt-6-astra" },
+  };
+  const onChatGpt = { instanceId: chatGpt.instanceId, model: "gpt-6-astra" };
+  const moved = chatSelectionAfterSignOut({
+    selection: onChatGpt,
+    providers: [claude, chatGptSignedOut],
+    settings,
+  });
+  expect(moved?.instanceId).toBe(claude.instanceId);
+  expect(moved).toEqual(
+    newChatModelLevels({ providers: [claude, chatGptSignedOut], settings }).powerful,
+  );
+  // Its own AI still answers: nothing moves.
+  expect(
+    chatSelectionAfterSignOut({ selection: onChatGpt, providers: [claude, chatGpt], settings }),
+  ).toBeNull();
+  // Signed out, but no other AI can answer.
+  expect(
+    chatSelectionAfterSignOut({ selection: onChatGpt, providers: [chatGptSignedOut], settings }),
+  ).toBeNull();
+  // Still being checked, as every AI is while a server starts: nothing moves.
+  expect(
+    chatSelectionAfterSignOut({
+      selection: { instanceId: mistral.instanceId, model: "default" },
+      providers: [claude, mistralSignedOut],
+      settings,
+    }),
+  ).toBeNull();
 });

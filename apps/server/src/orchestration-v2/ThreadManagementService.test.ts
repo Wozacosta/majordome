@@ -11,6 +11,8 @@ import {
   ProviderSessionId,
   type OrchestrationV2StoredEvent,
   type OrchestrationV2ThreadProjection,
+  type OrchestrationV2ServerCommand,
+  type ServerProvider,
   ProjectId,
   ProviderInstanceId,
   RunId,
@@ -31,6 +33,7 @@ import { AgentScope } from "@t3tools/shared/AgentScope";
 
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as CommandReceiptStore from "./CommandReceiptStore.ts";
 import * as Orchestrator from "./Orchestrator.ts";
@@ -171,6 +174,85 @@ it.effect(
     }).pipe(Effect.provide(layerTest));
   },
 );
+
+const accountForTest = (
+  instanceId: string,
+  driver: string,
+  models: ReadonlyArray<string>,
+  auth: "authenticated" | "unauthenticated",
+): ServerProvider => ({
+  instanceId: ProviderInstanceId.make(instanceId),
+  driver: ProviderDriverKind.make(driver),
+  enabled: true,
+  installed: true,
+  version: null,
+  status: auth === "authenticated" ? "ready" : "warning",
+  auth: { status: auth },
+  checkedAt: "2026-11-29T12:00:00.000Z",
+  models: models.map((slug, index) => ({
+    slug,
+    name: slug,
+    isCustom: false,
+    capabilities: null,
+    ...(index === 0 ? { isDefault: true } : {}),
+  })),
+  slashCommands: [],
+  skills: [],
+});
+
+it.effect("a message for a chat on a signed-out AI goes to the AI new chats use", () => {
+  const dispatched: Array<OrchestrationV2ServerCommand> = [];
+  const layerTest = ThreadManagementService.layer.pipe(
+    Layer.provide(Layer.mock(ProviderSessionManager.ProviderSessionManagerV2)({})),
+    Layer.provide(
+      Layer.mock(Orchestrator.OrchestratorV2)({
+        getThreadRecords: () =>
+          Effect.succeed({
+            thread: {
+              id: ThreadId.make("thread:thread-management:signed-out"),
+              projectId: ProjectId.make("project:thread-management:signed-out"),
+              deletedAt: null,
+              modelSelection: { instanceId: ProviderInstanceId.make("mistral"), model: "m" },
+            },
+          } as unknown as OrchestrationV2ThreadProjection),
+        dispatch: (command) =>
+          Effect.sync(() => {
+            dispatched.push(command);
+            return { sequence: 1, storedEvents: [] } as never;
+          }),
+      }),
+    ),
+    Layer.provide(
+      Layer.mock(ProviderRegistry.ProviderRegistry)({
+        getProviders: Effect.succeed([
+          accountForTest("mistral", "acpRegistry", [], "unauthenticated"),
+          accountForTest("claudeAgent", "claudeAgent", ["claude-sonnet-5-5"], "authenticated"),
+        ]),
+      }),
+    ),
+    Layer.provide(ServerSettings.layerTest({})),
+    Layer.provideMerge(layerReceiptsTest),
+  );
+  return Effect.gen(function* () {
+    const threads = yield* ThreadManagementService.ThreadManagementService;
+    yield* threads.dispatch({
+      type: "message.dispatch",
+      commandId: CommandId.make("command:thread-management:signed-out"),
+      threadId: ThreadId.make("thread:thread-management:signed-out"),
+      messageId: MessageId.make("message:thread-management:signed-out"),
+      text: "Test",
+      attachments: [],
+      dispatchMode: { type: "start_immediately" },
+      createdBy: "user",
+      creationSource: "web",
+    });
+    expect(dispatched).toHaveLength(1);
+    expect(dispatched[0]).toMatchObject({
+      type: "message.dispatch",
+      modelSelection: { instanceId: "claudeAgent" },
+    });
+  }).pipe(Effect.provide(layerTest));
+});
 
 it.effect(
   "a replay of an already-accepted command id dispatches despite the instance now being disabled",

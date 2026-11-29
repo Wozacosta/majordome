@@ -18,10 +18,15 @@ The section for a version is also the text of its release on GitHub.
 - **Add an AI account offers Mistral third,** after Codex and Claude.
 - **After signing out of Mistral, Sign in comes back.** The card could say "This AI account can't
   be signed in to from here" instead.
+- **A chat on an AI you signed out of moves to another AI.** Its next message went to the
+  signed-out AI and failed with "The AI ran into a problem". It now goes to the AI new chats use,
+  at the same level (Quick, Everyday or Powerful), and the chat stays there. If no other AI is
+  signed in, the chat says which AI isn't signed in and how to fix it.
 
 **Try this**
 
 - Sign out of Mistral in AI accounts, then press Sign in on its card.
+- Sign out of the AI a chat uses, then send a message in that chat: another AI answers.
 
 **Try this**
 

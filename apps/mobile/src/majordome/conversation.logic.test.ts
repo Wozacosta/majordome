@@ -8,6 +8,7 @@ import {
   connectionProblemInPlainWords,
   conversationMenu,
   failureInPlainWords,
+  saysSignedOut,
   noteName,
 } from "./conversation.logic";
 
@@ -139,6 +140,18 @@ it.each([
   ["a-class-added-upstream", "boom", "Something went wrong. Send your message again."],
 ] as const)("explains a %s failure saying %j", (failureClass, message, words) => {
   expect(failureInPlainWords({ class: failureClass, message })).toBe(words);
+});
+
+it("says which AI is signed out, as the computer wrote it, with nothing under it", () => {
+  const failure = {
+    class: "provider_error",
+    code: "provider_signed_out",
+    message:
+      "Mistral isn't signed in. Sign in again in Settings > AI accounts, or pick another AI.",
+  } as const;
+  expect(failureInPlainWords(failure)).toBe(failure.message);
+  expect(saysSignedOut(failure)).toBe(true);
+  expect(saysSignedOut({ code: null })).toBe(false);
 });
 
 it.each([

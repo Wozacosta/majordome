@@ -1,3 +1,4 @@
+import { ORCHESTRATION_V2_SIGNED_OUT_FAILURE_CODE } from "@t3tools/contracts";
 import { SHOW_SETUP_LABEL } from "@t3tools/shared/majordome";
 import { SETUP_CHAT_PLACEHOLDER } from "./setupChat.logic";
 
@@ -215,11 +216,19 @@ const FAILURE_WORDS: Readonly<Record<string, string>> = {
   validation_error: "The AI couldn't take that message. Try wording it another way.",
 };
 
+/** A failure whose message is already the whole sentence for the owner: no detail line under it. */
+export function saysSignedOut(failure: { readonly code?: string | null }): boolean {
+  return failure.code === ORCHESTRATION_V2_SIGNED_OUT_FAILURE_CODE;
+}
+
 /** Why a reply stopped, as one sentence that ends with what to do. */
 export function failureInPlainWords(failure: {
   readonly class: FailureClass;
   readonly message: string;
+  readonly code?: string | null;
 }): string {
+  // The computer already wrote it for the owner, naming the AI.
+  if (saysSignedOut(failure)) return failure.message;
   if (failure.class !== "usage_limit" && SIGNED_OUT.test(failure.message)) {
     return "Your AI account isn't signed in. Sign in on your computer, in Settings under AI accounts.";
   }

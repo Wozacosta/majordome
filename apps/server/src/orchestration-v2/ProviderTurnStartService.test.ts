@@ -3380,13 +3380,17 @@ effectIt.effect("fails the run without a retry when the provider needs sign-in",
 
     expect(harness.open).toHaveBeenCalledOnce();
     expect(harness.projection().runs.at(-1)?.status).toBe("failed");
+    // Said plainly, with what to do; the session id is no use to the owner.
     expect(harness.projection().turnItems).toMatchObject([
       {
         type: "error",
         status: "failed",
+        title: "Your AI isn't signed in",
         failure: {
           class: "provider_error",
-          message: "Failed to open antigravity provider session new-provider-session.",
+          code: "provider_signed_out",
+          message:
+            "Your AI isn't signed in. Sign in again in Settings > AI accounts, or pick another AI.",
         },
       },
     ]);

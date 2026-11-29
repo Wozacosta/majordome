@@ -75,6 +75,10 @@ import { cancelledBeforeStart } from "./RestartBackgroundNote.ts";
 import { contextBoundaryOrdinal } from "./contextBoundary.ts";
 import * as LegacyV1ThreadImporter from "./legacy/LegacyV1ThreadImporter.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import { currentModelLevelTable } from "../majordome/modelLevelTable.ts";
+import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
+import { chatSelectionAfterSignOut } from "@t3tools/shared/majordomeNewChat";
+import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { ThreadWorktreeRestore } from "../workspace/restoreMissingWorktree.ts";
 import { checkOutput, outputRequestProblem } from "./runOutput.ts";
 
@@ -650,6 +654,7 @@ const make = Effect.gen(function* () {
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const receipts = yield* CommandReceiptStore.CommandReceiptStoreV2;
   const worktreeRestore = yield* ThreadWorktreeRestore;
+  const providerRegistry = yield* Effect.serviceOption(ProviderRegistry.ProviderRegistry);
 
   const assertProviderInstanceEnabled: ThreadManagementServiceShape["assertProviderInstanceEnabled"] =
     (input) =>
@@ -844,10 +849,43 @@ const make = Effect.gen(function* () {
     }
   };
 
-  const dispatch: ThreadManagementServiceShape["dispatch"] = (command) =>
-    ensureCommandTranscripts(command).pipe(
-      Effect.andThen(assertDispatchTargetEnabled(command)),
-      Effect.andThen(orchestrator.dispatch(command)),
+  /**
+   * A message for a chat whose AI account is signed out goes to the same level on the AI new chats
+   * use, and the chat stays there. A message into a running turn stays with that turn.
+   */
+  const awayFromSignedOutAi = Effect.fn("ThreadManagementService.awayFromSignedOutAi")(
+    function* (command: OrchestrationV2ServerCommand) {
+      if (
+        command.type !== "message.dispatch" ||
+        command.dispatchMode.type === "steer_active" ||
+        command.dispatchMode.type === "restart_active" ||
+        Option.isNone(providerRegistry) ||
+        // A retry replays what was accepted the first time.
+        (yield* hasReceipt(command.commandId))
+      ) {
+        return command;
+      }
+      const { thread } = yield* orchestrator.getThreadRecords(command.threadId, []);
+      const moved = chatSelectionAfterSignOut({
+        selection: command.modelSelection ?? thread.modelSelection,
+        providers: yield* providerRegistry.value.getProviders,
+        settings: resolveProjectSettings(yield* serverSettings.getSettings, thread.projectId)
+          .settings,
+        table: currentModelLevelTable(),
+      });
+      return moved === null ? command : { ...command, modelSelection: moved };
+    },
+    (effect, command) => effect.pipe(Effect.orElseSucceed(() => command)),
+  );
+
+  const dispatch: ThreadManagementServiceShape["dispatch"] = (incoming) =>
+    awayFromSignedOutAi(incoming).pipe(
+      Effect.flatMap((command) =>
+        ensureCommandTranscripts(command).pipe(
+          Effect.andThen(assertDispatchTargetEnabled(command)),
+          Effect.andThen(orchestrator.dispatch(command)),
+        ),
+      ),
     );
 
   const getProjectThreadRecords: ThreadManagementServiceShape["getProjectThreadRecords"] = (

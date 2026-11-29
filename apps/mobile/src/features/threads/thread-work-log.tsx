@@ -116,7 +116,11 @@ import { useAssetUrl } from "../../state/assets";
 import { PullRequestGlyph } from "../pull-requests/pullRequestGlyphs";
 import { useOpenLinkedThread } from "./useOpenLinkedThread";
 import { startShimmerSteps } from "./work-shimmer-steps";
-import { activityInPlainWords, failureInPlainWords } from "../../majordome/conversation.logic";
+import {
+  activityInPlainWords,
+  failureInPlainWords,
+  saysSignedOut,
+} from "../../majordome/conversation.logic";
 import { isMajordome } from "../../majordome/env";
 
 const SHIMMER_WIDTH = 72;
@@ -993,7 +997,7 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
               })}
             </Text>
           </View>
-          {!warning ? (
+          {!warning && !(isMajordome && saysSignedOut(failureItem.failure)) ? (
             <Text
               selectable
               className={
