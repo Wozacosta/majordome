@@ -37,9 +37,6 @@ The section for a version is also the text of its release on GitHub.
 - On a free Mistral plan, send a message in a Mistral chat, then open its model menu: it shows
   the model that answered.
 - On the phone, scan a code you already used, then press Connect.
-
-**Try this**
-
 - With your computer set to "Ask every time", ask for something that needs your OK, then open
   Today: a cat brings the request.
 
