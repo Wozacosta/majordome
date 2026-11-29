@@ -47,6 +47,8 @@
     // PLACEHOLDER: the account ids (user_...) that may manage invites at majord.me/admin,
     // comma-separated. Without it that page's routes answer 404.
     "ADMIN_ACCOUNT_IDS": "REPLACE_WITH_ADMIN_ACCOUNT_IDS",
+    // The hosted server store reviewers and testers try (README, "Demo"). Empty: no demo.
+    "DEMO_APP": "",
     // Paid servers (README, "Paid servers"). The website sells once the Stripe secrets are set.
     // PLACEHOLDER: the monthly price's id in Stripe.
     "STRIPE_PRICE_ID": "REPLACE_WITH_STRIPE_PRICE_ID",

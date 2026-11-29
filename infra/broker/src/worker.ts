@@ -11,7 +11,8 @@ import {
 } from "./broker.ts";
 import { makeCloudflareClient } from "./cloudflare.ts";
 import { BrokerError, type BrokerErrorCode, ERROR_STATUS } from "./errors.ts";
-import { makeFlyHost } from "./fly.ts";
+import { makeDemo } from "./demo.ts";
+import { makeFlyHost, makeFlyRunner } from "./fly.ts";
 import {
   type HostClient,
   HostError,
@@ -56,6 +57,8 @@ interface Env {
   /** Hosted servers are offered only when this secret is set. */
   readonly FLY_API_TOKEN?: string;
   readonly FLY_ORG_SLUG?: string;
+  /** The hosted server store reviewers and testers try (README, "Demo"). Unset: no demo. */
+  readonly DEMO_APP?: string;
   /** The image's repository, without a tag: servers run the digest the latest release names. */
   readonly HOSTED_IMAGE?: string;
   readonly HOSTED_REGION?: string;
@@ -195,6 +198,19 @@ const hostFor = (env: Env): HostClient | null =>
         memoryMb: 1024,
         swapMb: 1024,
         volumeGb: 3,
+      });
+
+const DEMO_PATH = "/v1/demo";
+
+const demoFor = (env: Env) =>
+  env.FLY_API_TOKEN === undefined || !env.DEMO_APP
+    ? null
+    : makeDemo({
+        run: makeFlyRunner({ apiToken: env.FLY_API_TOKEN, app: env.DEMO_APP }),
+        usage: makeD1PushUsageStore(env.DB),
+        now: () => Date.now(),
+        // A link is spent on the first device that opens it; the hour is time to install the app.
+        config: { ttlMinutes: 60, maxPerIpPerHour: 5, maxPerHour: 60 },
       });
 
 const hostingFor = (env: Env, host: HostClient): Hosting =>
@@ -493,6 +509,10 @@ async function handle(request: Request, env: Env, later: Later): Promise<Respons
     const answer = await handleAdmin(pathname.slice(ADMIN_PATH.length), request, env, host);
     if (answer !== null) return answer;
   }
+  if (pathname === DEMO_PATH && request.method === "POST") {
+    const demo = demoFor(env);
+    if (demo !== null) return Response.json(await demo.link(clientOf(request)));
+  }
   if (host !== null && pathname === "/start" && request.method === "GET") {
     return new Response(START_PAGE, {
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
@@ -565,7 +585,8 @@ export default {
       pathname.startsWith("/v1/hosted") ||
       pathname.startsWith("/v1/billing/") ||
       pathname.startsWith(ADMIN_PATH) ||
-      pathname === WAITLIST_PATH;
+      pathname === WAITLIST_PATH ||
+      pathname === DEMO_PATH;
     const cors = fromSite
       ? accountPageCors(request.headers.get("origin"), env.ACCOUNT_PAGE_ORIGIN)
       : {};
@@ -581,6 +602,10 @@ export default {
   async scheduled(controller, env) {
     // Each run has its own budget of requests, so the two jobs never share one.
     if (controller.cron === UPDATE_CRON) {
+      await demoFor(env)
+        ?.reset()
+        .then(() => console.log("Reset the demo's notes"))
+        .catch((error) => console.error("Could not reset the demo's notes", error));
       console.log("Updated hosted servers", await updateHosted(env));
       return;
     }
@@ -725,11 +750,14 @@ async function answerFor(request: Request, env: Env, later: Later): Promise<Resp
     if (error instanceof BrokerError) return errorResponse(error.code, error.message);
     console.error("Address request failed", error);
     if (error instanceof HostError) {
+      const { pathname } = new URL(request.url);
       return errorResponse(
         "upstream",
-        new URL(request.url).pathname.startsWith("/v1/billing/")
+        pathname.startsWith("/v1/billing/")
           ? "Majordome could not reach the payment service just now. Try again in a few minutes."
-          : "Majordome could not make your server just now. Your invite is still good: try again in a few minutes.",
+          : pathname === DEMO_PATH
+            ? "The demo server did not answer. Try again in a minute."
+            : "Majordome could not make your server just now. Your invite is still good: try again in a few minutes.",
       );
     }
     const retryAfter = error instanceof CloudflareError ? error.retryAfter : null;

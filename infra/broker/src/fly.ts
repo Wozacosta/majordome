@@ -7,25 +7,17 @@ interface FlyErrorBody {
   readonly status?: string;
 }
 
-/**
- * Fly.io as the host: one app per server, holding one volume and one Machine that runs the
- * Majordome image as it is. The app's `fly.dev` address is the server's address.
- */
-export function makeFlyHost(config: {
-  readonly apiToken: string;
-  readonly orgSlug: string;
-  readonly region: string;
-  readonly memoryMb: number;
-  /** Disk used as slow memory, for the minutes a chat and the browser need more than there is. */
-  readonly swapMb: number;
-  readonly volumeGb: number;
-}): HostClient {
+/** Fly's Machines API, with the token given; a refusal throws a HostError. */
+function flyApi(apiToken: string) {
   // A token from `fly tokens create` already starts with its own scheme.
-  const authorization = config.apiToken.startsWith("FlyV1 ")
-    ? config.apiToken
-    : `Bearer ${config.apiToken}`;
+  const authorization = apiToken.startsWith("FlyV1 ") ? apiToken : `Bearer ${apiToken}`;
 
-  const call = async (method: string, path: string, body?: unknown): Promise<unknown> => {
+  const call = async (
+    method: string,
+    path: string,
+    body?: unknown,
+    timeoutMs = 20_000,
+  ): Promise<unknown> => {
     const response = await fetch(`https://api.machines.dev/v1${path}`, {
       method,
       headers: {
@@ -33,7 +25,7 @@ export function makeFlyHost(config: {
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     const text = await response.text();
     let parsed: unknown;
@@ -51,6 +43,49 @@ export function makeFlyHost(config: {
     }
     return parsed;
   };
+
+  return call;
+}
+
+/**
+ * Runs a command on an app's first Machine and returns what it printed. A command that fails, or
+ * a Machine that does not answer, throws.
+ */
+export function makeFlyRunner(config: { readonly apiToken: string; readonly app: string }) {
+  const call = flyApi(config.apiToken);
+  return async (command: ReadonlyArray<string>): Promise<string> => {
+    const machines = (await call("GET", `/apps/${config.app}/machines`)) as
+      | ReadonlyArray<{ readonly id?: string }>
+      | undefined;
+    const id = machines?.[0]?.id;
+    if (id === undefined) throw new HostError(404, `${config.app} has no Machine.`);
+    const ran = (await call(
+      "POST",
+      `/apps/${config.app}/machines/${id}/exec`,
+      { command, timeout: 40 },
+      45_000,
+    )) as { readonly exit_code?: number; readonly stdout?: string } | undefined;
+    if (ran?.exit_code !== 0) {
+      throw new HostError(502, `A command on ${config.app} ended with ${ran?.exit_code}.`);
+    }
+    return ran.stdout ?? "";
+  };
+}
+
+/**
+ * Fly.io as the host: one app per server, holding one volume and one Machine that runs the
+ * Majordome image as it is. The app's `fly.dev` address is the server's address.
+ */
+export function makeFlyHost(config: {
+  readonly apiToken: string;
+  readonly orgSlug: string;
+  readonly region: string;
+  readonly memoryMb: number;
+  /** Disk used as slow memory, for the minutes a chat and the browser need more than there is. */
+  readonly swapMb: number;
+  readonly volumeGb: number;
+}): HostClient {
+  const call = flyApi(config.apiToken);
 
   const urlFor = (name: string) => `https://${name}.fly.dev`;
 

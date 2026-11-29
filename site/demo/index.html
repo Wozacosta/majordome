@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Try Majordome</title>
+    <meta name="description" content="Try Majordome on a shared demo server." />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14161c" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        --bg: #f4efe6;
+        --surface: #fbf8f2;
+        --ink: #14161c;
+        --muted: #5d5f66;
+        --line: #14161c1f;
+        --button: #14161c;
+        --button-text: #f4efe6;
+        --problem: #a3261a;
+        --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+        --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14161c;
+          --surface: #1c1f27;
+          --ink: #f4efe6;
+          --muted: #a9a59c;
+          --line: #f4efe624;
+          --button: #f4efe6;
+          --button-text: #14161c;
+          --problem: #ff9d8f;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 17px/1.6 var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        max-width: 30rem;
+        margin: 0 auto;
+        padding: 40px 20px 64px;
+      }
+      .mark {
+        display: block;
+        height: 30px;
+        width: auto;
+        margin-bottom: 40px;
+      }
+      .mark.dark {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        .mark.light {
+          display: none;
+        }
+        .mark.dark {
+          display: block;
+        }
+      }
+      h1 {
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: 2.2rem;
+        letter-spacing: -0.015em;
+        line-height: 1.1;
+        margin: 0 0 10px;
+      }
+      p {
+        margin: 0;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .problem {
+        color: var(--problem);
+        margin-top: 12px;
+      }
+      #sign-in {
+        margin-top: 28px;
+      }
+      ul {
+        list-style: none;
+        margin: 28px 0 0;
+        padding: 0;
+        border-top: 1px solid var(--line);
+      }
+      li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 16px;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      li .name {
+        flex: 1 1 10rem;
+        min-width: 0;
+        font-weight: 600;
+      }
+      li .host {
+        display: block;
+        font-weight: 400;
+        font-size: 0.9rem;
+        overflow-wrap: anywhere;
+      }
+      li .problem {
+        flex-basis: 100%;
+        margin-top: 0;
+        font-size: 0.95rem;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      .button {
+        padding: 9px 20px;
+        border-radius: 999px;
+        background: var(--button);
+        color: var(--button-text);
+        font-weight: 600;
+        border: 1px solid var(--button);
+      }
+      .button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      .link {
+        margin-top: 28px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--muted);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 20px;
+        margin-top: 28px;
+      }
+      a.button {
+        display: inline-block;
+        text-decoration: none;
+      }
+      a.quiet {
+        color: var(--muted);
+        text-underline-offset: 3px;
+      }
+      .note {
+        margin-top: 28px;
+        font-size: 0.95rem;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+    <script defer src="/analytics.js"></script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <main>
+      <a href="/"
+        ><img class="mark light" src="/wordmark-light.svg" alt="Majordome" /><img
+          class="mark dark"
+          src="/wordmark-dark.svg"
+          alt="Majordome"
+      /></a>
+      <h1>Try Majordome</h1>
+      <p class="muted">
+        A shared demo server with made-up notes. Anyone trying it sees the same chats, and it goes
+        back to the start every night.
+      </p>
+      <div class="actions" id="ask">
+        <button class="button" id="get" type="button">Get my link</button>
+      </div>
+      <div class="actions" id="links" hidden>
+        <a class="button" id="in-app" href="#">Open in the Majordome app</a>
+        <a class="quiet" id="in-browser" href="#">Use it in this browser</a>
+      </div>
+      <p class="problem" id="problem" role="alert" hidden></p>
+      <p class="note muted" id="once" hidden>
+        The link works once, within the hour. For another device, come back here.
+      </p>
+    </main>
+    <script type="module">
+      const BROKER = "https://broker.majord.link";
+      const local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      // On a developer's machine only: a stand-in for the broker.
+      const broker = (local && new URLSearchParams(location.search).get("broker")) || BROKER;
+      const $ = (id) => document.getElementById(id);
+      const showProblem = (message) => {
+        $("problem").textContent = message;
+        $("problem").hidden = message === "";
+      };
+
+      $("get").addEventListener("click", async () => {
+        $("get").disabled = true;
+        $("get").textContent = "Getting your link…";
+        showProblem("");
+        const response = await fetch(`${broker}/v1/demo`, { method: "POST" }).catch(() => null);
+        const answer = response === null ? null : await response.json().catch(() => null);
+        if (!response?.ok || typeof answer?.pairingUrl !== "string") {
+          $("get").disabled = false;
+          $("get").textContent = "Get my link";
+          showProblem(
+            answer?.message ?? "Could not reach Majordome. Check your connection, then try again.",
+          );
+          return;
+        }
+        $("in-app").href = `majordome://connections/new?${new URLSearchParams([
+          ["pairingUrl", answer.pairingUrl],
+        ])}`;
+        $("in-browser").href = answer.pairingUrl;
+        $("ask").hidden = true;
+        $("links").hidden = false;
+        $("once").hidden = false;
+      });
+    </script>
+  </body>
+</html>

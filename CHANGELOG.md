@@ -5,6 +5,13 @@ The section for a version is also the text of its release on GitHub.
 
 ## Next
 
+**New**
+
+- **Try Majordome without a server: majord.me/demo.** It gives a link to a shared demo server
+  with made-up notes, for store reviewers and testers. The link opens the Majordome app, or this
+  browser, limited to chats, Today, topics and notes; settings stay out of reach. The notes go
+  back to their starting point every night.
+
 **Fixed**
 
 - **Add an AI account lists Mistral in its grid and keeps Antigravity under Show more,** still
@@ -25,6 +32,7 @@ The section for a version is also the text of its release on GitHub.
 
 **Try this**
 
+- Open majord.me/demo on your phone, press Get my link, then Open in the Majordome app.
 - Open an invite link in a private window and sign in with a new email: the invite code is
   already filled in.
 - While one model's own limit is used up, open a chat on another model: no warning shows.
