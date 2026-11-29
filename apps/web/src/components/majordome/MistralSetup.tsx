@@ -5,6 +5,7 @@ import {
   type ServerSettings,
 } from "@t3tools/contracts";
 import { CopyIcon, ExternalLinkIcon } from "lucide-react";
+import { useState } from "react";
 
 import { isWebUrl } from "../../browser/webUrl";
 import { namedClipboardTarget, writeTextToClipboard } from "../../hooks/useCopyToClipboard";
@@ -122,7 +123,10 @@ function MistralSignIn({
   const url =
     auth?.phase === "waiting" && auth.interaction?.type === "browser" ? auth.interaction.url : null;
   const flowId = auth?.flowId ?? null;
-  const busy = auth?.phase === "starting" || auth?.phase === "verifying";
+  const [startedHere, setStartedHere] = useState(false);
+  // A sign-in started here that just finished waits for the computer's next check of Mistral.
+  const finishing = startedHere && auth?.phase === "succeeded";
+  const busy = auth?.phase === "starting" || auth?.phase === "verifying" || finishing;
   const problem =
     error ?? authQuery.error ?? (auth?.phase === "failed" ? (auth.message ?? null) : null);
 
@@ -179,7 +183,7 @@ function MistralSignIn({
             {busy || auth === null ? <Spinner size="xs" className="shrink-0" /> : null}
             {auth?.phase === "starting"
               ? "Getting your sign-in link…"
-              : auth?.phase === "verifying"
+              : auth?.phase === "verifying" || finishing
                 ? "Checking your account…"
                 : auth === null
                   ? "Checking…"
@@ -191,7 +195,10 @@ function MistralSignIn({
               variant="outline"
               aria-label={`Sign in: ${name}`}
               disabled={pending || readOnly}
-              onClick={() => void run(() => start(target))}
+              onClick={() => {
+                setStartedHere(true);
+                void run(() => start(target));
+              }}
             >
               {auth.phase === "failed" ? "Try again" : "Sign in"}
             </Button>
