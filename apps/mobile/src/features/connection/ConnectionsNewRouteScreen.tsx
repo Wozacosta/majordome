@@ -47,9 +47,11 @@ import { m } from "../../i18n/messages";
 import { isMajordome } from "../../majordome/env";
 import {
   connectErrorForOwner,
+  MAJORDOME_CODE_REFUSED,
   MAJORDOME_CONNECT,
   MAJORDOME_SERVER,
 } from "../../majordome/connectWording";
+import { pairingCodeRefused } from "../../majordome/connectionState";
 import { serverOfferAtom } from "../../majordome/serverOffer";
 import { MAJORDOME_SETTINGS_LABELS } from "../../majordome/settingsRows";
 
@@ -225,7 +227,11 @@ function PairingForm({
     onChangeConnectionPairingUrl(pairingUrl);
     const outcome = await onConnectPress(pairingUrl, routeFor);
     setIsSubmitting(false);
-    setSubmitError(outcome.error);
+    setSubmitError(
+      isMajordome && pairingCodeRefused(outcome.failure)
+        ? m(MAJORDOME_CODE_REFUSED)
+        : outcome.error,
+    );
     void Haptics.notificationAsync(
       outcome.ok
         ? Haptics.NotificationFeedbackType.Success

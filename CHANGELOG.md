@@ -22,11 +22,15 @@ The section for a version is also the text of its release on GitHub.
   signed-out AI and failed with "The AI ran into a problem". It now goes to the AI new chats use,
   at the same level (Quick, Everyday or Powerful), and the chat stays there. If no other AI is
   signed in, the chat says which AI isn't signed in and how to fix it.
+- **A used code says so on the phone.** On Add a computer, a code that was already used or ran out
+  now says "This code was already used, or it expired", not that your computer no longer
+  recognises the phone.
 
 **Try this**
 
 - Sign out of Mistral in AI accounts, then press Sign in on its card.
 - Sign out of the AI a chat uses, then send a message in that chat: another AI answers.
+- On the phone, scan a code you already used, then press Connect.
 
 **Try this**
 

@@ -16,7 +16,7 @@ export type ComputerState =
 
 export type ComputerAction = "switchOn" | "retry" | "pairAgain" | "openComputer" | "subscribe";
 
-interface ConnectionFailure {
+export interface ConnectionFailure {
   readonly reason: string;
   readonly failureCause?: string | undefined;
   readonly serverUpdateRequired?: boolean | undefined;
@@ -51,6 +51,14 @@ export function computerState(connection: ComputerConnection): ComputerState | n
     return phase === "connecting" || phase === "reconnecting" ? "connecting" : "notConnected";
   }
   return "unreachable";
+}
+
+/**
+ * Adding a computer, its refusal means the one-time code was spent or ran out: the phone was never
+ * known there, so "no longer recognises this phone" would be wrong.
+ */
+export function pairingCodeRefused(failure: ConnectionFailure | null | undefined): boolean {
+  return failure?.reason === "authentication" && failure.failureCause !== "clock_skew";
 }
 
 export interface ComputerStateText {

@@ -1,3 +1,5 @@
+import { msg } from "gt-react-native";
+
 /** The "Add a computer" screen, said for someone who has never paired anything. */
 export const MAJORDOME_CONNECT = {
   scanCaption:
@@ -29,6 +31,11 @@ export const MAJORDOME_CONNECT = {
   hostedDescription:
     "Majordome can also run on a Majordome server that is always on. If your account has one, sign in and this phone finds it.",
 } as const;
+
+/** Adding a computer with a code it refused: the code was spent or ran out, nothing else. */
+export const MAJORDOME_CODE_REFUSED = msg(
+  "This code was already used, or it expired. On your computer, press “Show the code” for a new one.",
+);
 
 const REFUSED_CODE =
   /pairing code is unknown, expired, or already used|not a one-time pairing code/i;

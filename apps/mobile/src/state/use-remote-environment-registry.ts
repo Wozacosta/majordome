@@ -56,6 +56,8 @@ export interface PairingOutcome {
   /** Shown beside the pairing form; null when the failure got its own dialog. */
   readonly error: string | null;
   readonly environmentId?: EnvironmentId;
+  /** Why it failed, for a screen that words it for its own context. */
+  readonly failure?: { readonly reason: string; readonly failureCause?: string | undefined };
 }
 
 /** Pairs with the environment behind a pairing link and saves it. */
@@ -75,16 +77,22 @@ export async function pairEnvironment(
   }
   const error = Cause.squash(result.cause);
   const message = errorDisplayMessage(error, m) ?? m(msg("Failed to pair with the environment."));
-  if (
-    error !== null &&
-    typeof error === "object" &&
-    "reason" in error &&
-    error.reason === "unsupported"
-  ) {
+  const failure = connectionFailure(error);
+  if (failure?.reason === "unsupported") {
     Dialog.alert(m(msg("Client not supported")), message);
     return { ok: false, error: null };
   }
-  return { ok: false, error: message };
+  return { ok: false, error: message, failure };
+}
+
+function connectionFailure(error: unknown): PairingOutcome["failure"] {
+  if (error === null || typeof error !== "object" || !("reason" in error)) return undefined;
+  if (typeof error.reason !== "string") return undefined;
+  const failureCause =
+    "failureCause" in error && typeof error.failureCause === "string"
+      ? error.failureCause
+      : undefined;
+  return { reason: error.reason, failureCause };
 }
 
 const remoteEnvironmentProjections = createRemoteEnvironmentProjectionAtoms({

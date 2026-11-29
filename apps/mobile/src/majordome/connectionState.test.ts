@@ -1,3 +1,8 @@
+import {
+  mapRemoteDpopEnvironmentError,
+  mapRemoteEnvironmentError,
+} from "@t3tools/client-runtime/connection";
+import { EnvironmentAuthInvalidError } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -5,6 +10,7 @@ import {
   type ComputerState,
   computerState,
   computerStateText,
+  pairingCodeRefused,
 } from "./connectionState";
 
 const connection = (over: Partial<ComputerConnection>): ComputerConnection => ({
@@ -95,5 +101,30 @@ describe("computerStateText", () => {
     expect(computerStateText(state, "Mac").sentence).not.toMatch(
       /environment|host|server|route|tunnel|relay|device|T3/i,
     );
+  });
+});
+
+describe("pairingCodeRefused", () => {
+  const refused = new EnvironmentAuthInvalidError({
+    code: "auth_invalid",
+    reason: "invalid_credential",
+    traceId: "trace-refused",
+  });
+
+  it("is the computer turning down the code", () => {
+    expect(pairingCodeRefused(mapRemoteEnvironmentError(refused))).toBe(true);
+    expect(pairingCodeRefused(mapRemoteDpopEnvironmentError(refused))).toBe(true);
+  });
+
+  it("is not a clock that is off, a missing answer, or no failure", () => {
+    const clock = new EnvironmentAuthInvalidError({
+      code: "auth_invalid",
+      reason: "invalid_credential",
+      dpopFailureReason: "time_window",
+      traceId: "trace-clock",
+    });
+    expect(pairingCodeRefused(mapRemoteDpopEnvironmentError(clock, "direct"))).toBe(false);
+    expect(pairingCodeRefused({ reason: "network" })).toBe(false);
+    expect(pairingCodeRefused(undefined)).toBe(false);
   });
 });

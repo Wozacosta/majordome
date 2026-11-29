@@ -9,11 +9,17 @@ const { Children, harness } = vi.hoisted(() => ({
     // The app-wide error slot other features (composer sends, branch refreshes) write to.
     pendingConnectionError: null as string | null,
     connectPress: vi.fn(),
+    majordome: false,
   },
 }));
 
-// isMajordome: false keeps covering upstream's screen, which Majordome trims and rewords.
-vi.mock("../../majordome/env", () => ({ isMajordome: false, MAJORDOME_HIDDEN_TABS: [] }));
+// isMajordome stays false to keep covering upstream's screen, which Majordome trims and rewords.
+vi.mock("../../majordome/env", () => ({
+  get isMajordome() {
+    return harness.majordome;
+  },
+  MAJORDOME_HIDDEN_TABS: [],
+}));
 vi.mock("react-native", () => ({
   View: Children,
   Pressable: Children,
@@ -47,6 +53,11 @@ vi.mock("expo-haptics", () => ({
 }));
 vi.mock("../../components/ui/ListRow", () => ({ ListRow: () => null }));
 vi.mock("../../components/ui/Dialog", () => ({ alert: vi.fn() }));
+vi.mock("../../components/ui/Button", () => ({
+  Button: ({ label, onPress }: { label: string; onPress?: () => void }) => (
+    <button onClick={onPress}>{label}</button>
+  ),
+}));
 vi.mock("../../components/ui/ScreenScrollView", () => ({ ScreenScrollView: Children }));
 vi.mock("../../components/ui/AppText", () => ({
   AppText: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
@@ -204,6 +215,43 @@ it("says it is connecting in place of the invitation to scan, until the computer
     expect(container.textContent).toContain("Tap to scan");
     expect(container.textContent).toContain("That pairing code is unknown.");
   } finally {
+    act(() => root.unmount());
+  }
+});
+
+it("says a refused code was spent, not that the computer forgot this phone", async () => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  vi.stubGlobal("__DEV__", false);
+  harness.pendingConnectionError = null;
+  harness.majordome = true;
+  // What pairing answers when the computer turns down a used or expired one-time code.
+  harness.connectPress.mockResolvedValueOnce({
+    ok: false,
+    error: "Your computer no longer recognises this phone. Add it again with a new code.",
+    failure: { reason: "authentication" },
+  });
+  const container = document.createElement("div");
+  const root = createRoot(container);
+
+  try {
+    act(() =>
+      root.render(
+        <ConnectionsNewRouteScreen
+          route={{ params: { pairingUrl: "https://k7m2xq9d.majord.link/pair#token=made-up" } }}
+        />,
+      ),
+    );
+    const connect = [...container.querySelectorAll("button")].find(
+      (button) => button.textContent === "Connect",
+    )!;
+    await act(async () => connect.click());
+
+    expect(container.textContent).toContain(
+      "This code was already used, or it expired. On your computer, press “Show the code” for a new one.",
+    );
+    expect(container.textContent).not.toContain("no longer recognises");
+  } finally {
+    harness.majordome = false;
     act(() => root.unmount());
   }
 });
