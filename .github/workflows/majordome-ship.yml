@@ -35,13 +35,17 @@ jobs:
           fetch-depth: 0
           ssh-key: ${{ secrets.SHIP_DEPLOY_KEY }}
 
+      # Other threads push to main meanwhile, and a push cancels the checks of the commit before
+      # it, so this follows main's newest commit and ships that one.
       - name: Wait for main to be green
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          sha="$(git rev-parse HEAD)"
           for attempt in $(seq 1 90); do
+            git fetch -q origin main
+            sha="$(git rev-parse origin/main)"
+            git reset -q --hard "$sha"
             runs="$(gh run list --repo "$GITHUB_REPOSITORY" --commit "$sha" --limit 50 \
               --json workflowName,status,conclusion)"
             pending=0
