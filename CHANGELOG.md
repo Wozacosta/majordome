@@ -3,7 +3,7 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
-## Next
+## 0.10.107
 
 **New**
 
@@ -20,7 +20,6 @@ The section for a version is also the text of its release on GitHub.
   bringing a request pops up on its card and blinks now and then. Press OK and it hops, happy;
   press Not now and it shakes its head. A tap wakes a sleeping cat for a moment. Each move is
   short, with a light vibration, and none of them loops.
-
 - **The terms say who sells you a server and who handles VAT** on each way of paying (Link, by
   Stripe, on the website; Apple; Google Play), carry a withdrawal form, and give 14 days to change
   your mind on every subscription, refunded in full.
@@ -30,7 +29,6 @@ The section for a version is also the text of its release on GitHub.
 - **Majordome says it is Majordome** to ChatGPT, Claude, Gemini and Mistral, not T3 Code. On
   ChatGPT, a speed option OpenAI keeps for apps it knows may no longer be offered.
 - **The website and the README say plainly that Majordome is an unofficial fork of T3 Code.**
-
 - **A Majordome server you pay for works with Claude or Mistral.** Their makers allow their plans
   on a server someone else sells; OpenAI asks for its approval first, and Gemini is left out. The
   welcome page, Settings, the phone and the set-up chat list only these two there. A server from
