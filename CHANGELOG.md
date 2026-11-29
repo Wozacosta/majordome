@@ -16,6 +16,10 @@ The section for a version is also the text of its release on GitHub.
 
 - **Mistral can be signed out of.** Its menu in AI accounts only offered Change account. It now
   has Sign out, like ChatGPT, which removes the Mistral key saved on the computer.
+- **A link to a computer opens Add a computer in full on Android.** Opened while the app was
+  closed, such as from majord.me/demo, the screen sat folded at the bottom with Connect out of
+  sight. It now opens as a full page on Android, with Connect in view; on the iPhone it is still a
+  sheet.
 - **Add an AI account lists Mistral in its grid and keeps Antigravity under Show more,** still
   marked "Not recommended" there, so the choices line up in pairs.
 - **Mistral answers on a free plan from the first chat.** Signed in to a free Mistral account,
