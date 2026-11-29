@@ -28,6 +28,7 @@ import { normalizeAcpRegistryAuthMethods, normalizeAcpRegistryWebUrl } from "./p
 import * as AcpRegistrySupport from "./AcpRegistrySupport.ts";
 import * as AcpRegistryRuntimeCoordinator from "./AcpRegistryRuntimeCoordinator.ts";
 import * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRuntime";
+import { forgetVibeKey, isMistralVibe } from "./vibeKey.ts";
 
 const isAcpRequestError = Schema.is(EffectAcpErrors.AcpRequestError);
 
@@ -438,7 +439,14 @@ export const makeAcpRegistryAuth = Effect.fn("makeAcpRegistryAuth")(function* (o
       : login;
     yield* options.onChanged(true);
   });
-  const logout = Effect.scoped(
+  const forgetsKeyItself = isMistralVibe(options.settings);
+  const forgetKey = forgetVibeKey(options.environment).pipe(
+    Effect.provideService(FileSystem.FileSystem, fileSystem),
+    Effect.provideService(Path.Path, path),
+    Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+    Effect.mapError((cause) => failure("logout", "Could not remove the saved Mistral key.", cause)),
+  );
+  const askAgentToLogOut = Effect.scoped(
     Effect.gen(function* () {
       const resolved = yield* resolve;
       const runtime = yield* makeRuntime(resolved.spawn);
@@ -459,6 +467,7 @@ export const makeAcpRegistryAuth = Effect.fn("makeAcpRegistryAuth")(function* (o
         Effect.fail(failure("logout", "The ACP agent did not finish signing out in time.")),
     }),
   );
+  const logout = forgetsKeyItself ? forgetKey : askAgentToLogOut;
   const signOut = (
     Option.isSome(coordinator) ? coordinator.value.withForegroundStartup(agentKey, logout) : logout
   ).pipe(Effect.andThen(options.onChanged(false)));

@@ -64,6 +64,7 @@ import {
 import * as AcpRegistrySupport from "./AcpRegistrySupport.ts";
 import * as AcpRegistryRuntimeCoordinator from "./AcpRegistryRuntimeCoordinator.ts";
 import * as AcpRegistryAuth from "./auth.ts";
+import { isMistralVibe } from "./vibeKey.ts";
 import * as AcpRegistryAuthenticationState from "./authenticationState.ts";
 import {
   acpRegistryCurrentModelOptions,
@@ -302,7 +303,11 @@ function baseSnapshot(
     installed: input.installed,
     version: input.version,
     status: input.settings.enabled ? input.status : "disabled",
-    auth: { ...input.auth, canLogout: input.auth.canLogout ?? false },
+    auth: {
+      ...input.auth,
+      // Majordome removes Vibe's saved key itself: Vibe has no sign-out to advertise.
+      canLogout: (input.auth.canLogout ?? false) || isMistralVibe(input.settings),
+    },
     checkedAt: input.checkedAt,
     setup: {
       canInstall: false,

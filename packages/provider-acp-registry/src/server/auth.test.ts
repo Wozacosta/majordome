@@ -9,15 +9,18 @@ import { AcpRegistrySettings } from "../settings.ts";
 import * as Deferred from "effect/Deferred";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import type * as AcpSchema from "effect-acp/compat";
 import { AcpRequestError } from "effect-acp/errors";
 
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as PtyAdapter from "@t3tools/shared/PtyAdapter";
 import { browserLinkFromStderr, formatFailureDetail, makeAcpRegistryAuth } from "./auth.ts";
 import * as AcpRegistrySupport from "./AcpRegistrySupport.ts";
+import { withoutVibeKey } from "./vibeKey.ts";
 import type * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRuntime";
 
 const decodeSettings = Schema.decodeSync(AcpRegistrySettings);
@@ -577,4 +580,57 @@ it("reads the stand-in browser's address from the agent's stderr", () => {
   );
   assert.strictEqual(browserLinkFromStderr("t3-browser-link javascript:alert(1)\n"), undefined);
   assert.strictEqual(browserLinkFromStderr("https://console.mistral.ai/a\n"), undefined);
+});
+
+it.effect("signs out of Mistral Vibe by removing the key it saved, not by asking Vibe", () =>
+  Effect.gen(function* () {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const vibeHome = yield* fileSystem.makeTempDirectoryScoped();
+    yield* fileSystem.writeFileString(`${vibeHome}/.env`, "OTHER=kept\nMISTRAL_API_KEY=secret\n");
+    yield* fileSystem.writeFileString(`${vibeHome}/whoami_cache.json`, "{}");
+    let askedVibe = false;
+    const changed: boolean[] = [];
+    const controller = yield* makeAcpRegistryAuth({
+      instanceId,
+      settings: decodeSettings({ agentId: "mistral-vibe" }),
+      cwd: "/workspace",
+      environment: { PATH: "/tools", VIBE_HOME: vibeHome },
+      onChanged: (value) =>
+        Effect.sync(() => {
+          changed.push(value);
+        }),
+      makeRuntime: () =>
+        Effect.succeed({
+          initialize: () =>
+            Effect.succeed({
+              protocolVersion: 2,
+              agentCapabilities: {},
+              authMethods: [{ id: "browser-auth", name: "Sign in through Mistral AI Studio" }],
+            }),
+          handleElicitation: () => Effect.void,
+          authenticate: () => Effect.succeed({}),
+          start: () => Effect.die("unused"),
+          logout: Effect.sync(() => {
+            askedVibe = true;
+            return {};
+          }),
+        }),
+    }).pipe(Effect.provideService(AcpRegistrySupport.AcpRegistryCatalog, catalog));
+    yield* controller.logout(Effect.void);
+    assert.isFalse(askedVibe);
+    assert.deepEqual(changed, [false]);
+    assert.strictEqual(yield* fileSystem.readFileString(`${vibeHome}/.env`), "OTHER=kept\n");
+    assert.isFalse(yield* fileSystem.exists(`${vibeHome}/whoami_cache.json`));
+  }).pipe(
+    Effect.scoped,
+    // Off the Mac, so the test never touches the keychain.
+    Effect.provideService(HostProcess.Platform, "linux"),
+    Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+  ),
+);
+
+it("finds the Mistral key's line in Vibe's .env", () => {
+  assert.strictEqual(withoutVibeKey("A=1\nMISTRAL_API_KEY=x\nB=2"), "A=1\nB=2");
+  assert.strictEqual(withoutVibeKey("export MISTRAL_API_KEY = x\n"), "");
+  assert.isNull(withoutVibeKey("MISTRAL_API_KEY_OLD=x\n"));
 });
