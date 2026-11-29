@@ -338,15 +338,6 @@ export function makeD1AccountStore(db: D1Database): AccountStore {
           .bind(at)
           .first<{ n: number }>()
       )?.n ?? 0,
-    firstPurchase: async (accountId) => {
-      const row = await db
-        .prepare(
-          "SELECT subscription_id, at FROM purchases WHERE account_id = ? ORDER BY at LIMIT 1",
-        )
-        .bind(accountId)
-        .first<{ subscription_id: string; at: number }>();
-      return row === null ? null : { subscriptionId: row.subscription_id, at: row.at };
-    },
     purchasedAt: async (subscriptionId) =>
       (
         await db

@@ -157,12 +157,10 @@ frees the server's place under `MAX_HOSTED_SERVERS`.
 
 ## Demo
 
-One hosted server, named in `DEMO_APP`, is a shared demo for store reviewers and testers:
-made-up notes, an AI account on a free plan, no owner account. <https://majord.me/demo> asks
-`POST /v1/demo` for a pairing link to it. The Worker makes that link on the server itself, through
-Fly's `exec`, with `majord pair` limited to chats, Today, topics and notes (`DEMO_SCOPES` in
-`src/demo.ts`): a visitor cannot change settings or sign the AI account out. A link works once,
-within the hour; a client gets 5 an hour and everyone 60.
+The public demo is closed: it ran on one person's own AI account, which providers' terms do not
+allow. `POST /v1/demo` answers `410 closed`, whatever `DEMO_APP` says, and the nightly notes reset
+still runs when `DEMO_APP` is set. A new demo needs an assistant that is not anyone's account
+(for example the Replay provider, which today is not in the production image).
 
 Every night, before the update, the Worker puts the demo's notes back to the git tag
 `demo-baseline` in `/data/Majordome`. Chats stay. To change the starting point, edit the notes as

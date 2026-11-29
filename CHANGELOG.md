@@ -20,9 +20,27 @@ The section for a version is also the text of its release on GitHub.
   chats yet, both cats sleep above Start a topic, and a tap wakes one for a moment. Each move is
   short, with a light vibration, and none of them loops.
 
+- **The terms say who sells you a server and who handles VAT** on each way of paying (Link, by
+  Stripe, on the website; Apple; Google Play), carry a withdrawal form, and give 14 days to change
+  your mind on every subscription, refunded in full.
+- **Privacy says what really happens:** notifications to the phone apps pass through Majordome's
+  relay, where their title and text can be read on the way, and the page lists why each piece of
+  data is kept, for how long, and which companies outside the EU see it.
+- **Majordome says it is Majordome** to ChatGPT, Claude, Gemini and Mistral, not T3 Code. On
+  ChatGPT, a speed option OpenAI keeps for apps it knows may no longer be offered.
+- **The website and the README say plainly that Majordome is an unofficial fork of T3 Code.**
+
+**Fixed**
+
+- **You can change your mind within 14 days of starting any server subscription,** on the website
+  or on Google Play, not only the first one, and get back everything you paid.
+- **The public demo at majord.me/demo is closed:** it ran on one person's own AI account.
+- **Settings no longer offers usage hubs,** which pool AI subscriptions.
+
 **Try this**
 
 - In the Android app from Google Play, open Get a Majordome server and press Subscribe.
+- Read majord.me/terms#withdrawal before you subscribe.
 - On the phone with no chats yet, tap one of the sleeping cats.
 
 ## 0.10.106

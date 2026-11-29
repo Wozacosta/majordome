@@ -92,8 +92,6 @@ function makeAccounts() {
       [...rows.values()].filter(
         (row) => row.appName !== null && (row.stoppedAt === null || (row.wakeUntil ?? 0) > at),
       ).length,
-    firstPurchase: async (accountId) =>
-      purchases.find((purchase) => purchase.accountId === accountId) ?? null,
     purchasedAt: async (subscriptionId) =>
       purchases.find((purchase) => purchase.subscriptionId === subscriptionId)?.at ?? null,
     logPurchase: async (purchase) => {
