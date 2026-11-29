@@ -16,6 +16,10 @@ The section for a version is also the text of its release on GitHub.
 
 - **Add an AI account lists Mistral in its grid and keeps Antigravity under Show more,** still
   marked "Not recommended" there, so the choices line up in pairs.
+- **Mistral answers on a free plan from the first chat.** Signed in to a free Mistral account,
+  every message failed with "Mistral Large 4 requires a plan upgrade", even with Everyday chosen.
+  Majordome now runs a model the plan includes: the one you chose when Mistral has it under
+  another name, otherwise one Mistral offers. Nothing to change by hand.
 - **An invitation works for someone without an account.** Signing in on majord.me/start with an
   email Majordome did not know said "Couldn't find your account". It now makes the account and
   carries on to the server.
@@ -34,6 +38,7 @@ The section for a version is also the text of its release on GitHub.
 **Try this**
 
 - Open majord.me/demo on your phone, press Get my link, then Open in the Majordome app.
+- Sign in to a free Mistral account and send a first message: it answers.
 - Open an invite link in a private window and sign in with a new email: the invite code is
   already filled in.
 - While one model's own limit is used up, open a chat on another model: no warning shows.

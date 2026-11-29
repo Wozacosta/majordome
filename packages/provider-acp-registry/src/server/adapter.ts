@@ -304,7 +304,7 @@ export const makeAcpRegistryAdapterV2 = Effect.fn("makeAcpRegistryAdapterV2")(fu
     ...(isVibe
       ? {
           registerExtensions: registerMistralVibeAcpExtensions,
-          unofferedModelKeepsAgentModel: true as const,
+          unofferedModelUsesOfferedModel: true as const,
         }
       : {}),
     ...(isClaude

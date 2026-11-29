@@ -91,7 +91,8 @@ Traps that have broken multiple adapters:
 
 - **Lazy config advertisement.** Providers often advertise options only after a session opens or a
   model runs. Wait for advertisement before applying settings, and skip unoffered stored options
-  rather than failing.
+  rather than failing. A model the agent reports as current can be one it does not offer, and
+  that its plan refuses (Mistral Vibe on a free plan), so leaving it in place is not a fallback.
 - **`"Default"` is a sentinel, not a model ID.** Never send it to a provider; clear or reset the
   session's model selection instead.
 - **Early Stop.** Cancelling before the provider registers the prompt can be ignored or strand a

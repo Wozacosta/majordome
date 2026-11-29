@@ -121,6 +121,7 @@ import {
   ACP_EMPTY_OPTION_VALUE,
   ACP_SESSION_MODE_OPTION_ID,
   flattenSelectChoices,
+  offeredModelInPlaceOf,
 } from "./sessionConfig.ts";
 import * as AcpSessionRuntime from "./AcpSessionRuntime.ts";
 import {
@@ -514,9 +515,10 @@ export interface AcpAdapterV2Flavor {
   readonly customModels?: ReadonlyArray<string>;
   /**
    * The agent's models follow the signed-in plan and can differ from what its probe listed, so a
-   * model the session does not offer leaves the agent on its own model instead of failing.
+   * model the session does not offer runs as an offered one instead of failing (see
+   * `offeredModelInPlaceOf`).
    */
-  readonly unofferedModelKeepsAgentModel?: true;
+  readonly unofferedModelUsesOfferedModel?: true;
   /** The agent may run another model than session/new reports, so the model is always written. */
   readonly alwaysSetModel?: boolean;
   /** Values the client shows for options a new session's selection leaves unset. */
@@ -8375,13 +8377,8 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             option?.type === "select"
               ? flattenSelectChoices(option.options).some((choice) => choice.value === model)
               : models?.availableModels.some((choice) => choice.modelId === model);
-          if (available === false && flavor.unofferedModelKeepsAgentModel === true) {
-            yield* Effect.logWarning("ACP session does not offer the selected model", {
-              driver,
-              model,
-            });
-            return;
-          }
+          // Configuring the session already put it on an offered model.
+          if (available === false && flavor.unofferedModelUsesOfferedModel === true) return;
           if (available === false) {
             return yield* new AcpModelSelectionError({
               model: modelSelection.model,
@@ -8424,29 +8421,53 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             const isCustomModel = flavor.customModels?.includes(requestedModel) === true;
             const modelOption = findModelConfigOption(yield* runtime.getConfigOptions);
             const modelState = startResult.sessionSetupResult.models;
+            const offeredModels =
+              modelOption?.type === "select"
+                ? flattenSelectChoices(modelOption.options)
+                : modelState?.availableModels.map((choice) => ({
+                    value: choice.modelId,
+                    name: choice.name,
+                  }));
+            const model =
+              flavor.unofferedModelUsesOfferedModel === true &&
+              !isCustomModel &&
+              offeredModels !== undefined
+                ? (offeredModelInPlaceOf(
+                    requestedModel,
+                    offeredModels,
+                    modelOption?.type === "select"
+                      ? modelOption.currentValue
+                      : modelState?.currentModelId,
+                  ) ?? requestedModel)
+                : requestedModel;
+            if (model !== requestedModel) {
+              yield* Effect.logWarning(
+                "ACP session runs an offered model in place of the selected one",
+                {
+                  driver,
+                  model: requestedModel,
+                  offeredModel: model,
+                },
+              );
+            }
             if (modelOption?.type === "select") {
-              if (
-                isCustomModel ||
-                flattenSelectChoices(modelOption.options).some(
-                  (choice) => choice.value === requestedModel,
-                )
-              ) {
+              if (isCustomModel || offeredModels?.some((choice) => choice.value === model)) {
                 yield* runtime
-                  .setConfigOption(modelOption.id, requestedModel, {
+                  .setConfigOption(modelOption.id, model, {
                     resendCurrentValue: flavor.alwaysSetModel === true,
                   })
                   .pipe(Effect.mapError(rejectedModel));
-                appliedModel = requestedModel;
+                appliedModel = model;
               }
             } else if (
               modelState != null &&
               (isCustomModel ||
-                modelState.availableModels.some((model) => model.modelId === requestedModel))
+                modelState.availableModels.some((offered) => offered.modelId === model))
             ) {
-              if (modelState.currentModelId !== requestedModel) {
-                yield* runtime.setSessionModel(requestedModel).pipe(Effect.mapError(rejectedModel));
+              if (modelState.currentModelId !== model) {
+                yield* runtime.setSessionModel(model).pipe(Effect.mapError(rejectedModel));
               }
-              appliedModel = requestedModel;
+              appliedModel = model;
             }
           }
           if (appliedModel !== undefined) {

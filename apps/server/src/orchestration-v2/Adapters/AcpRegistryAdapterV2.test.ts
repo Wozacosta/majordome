@@ -1188,6 +1188,46 @@ describe("AcpRegistryAdapterV2", () => {
       }).pipe(Effect.provide(layerTest)),
     );
 
+    // regression: Vibe 3.1.4 signed in on a free plan reports Large 4 as its model, which the plan
+    // refuses ("Mistral Large 4 requires a plan upgrade"), and offers only what the plan allows.
+    const glmFree = {
+      value: "zai-glm-5-3-flash-vibe-free",
+      name: "GLM 5.3 Flash (Mistral Hosted)",
+    };
+    const mediumLatest = { value: "mistral-medium-latest", name: "Mistral Medium 3.5" };
+    it.effect.each([
+      {
+        title: "the same model under its other id",
+        offered: [glmFree, mediumLatest],
+        runs: mediumLatest.value,
+      },
+      {
+        title: "an offered model when the agent's own is not offered",
+        offered: [glmFree],
+        runs: glmFree.value,
+      },
+    ])("runs Vibe on $title", ({ offered, runs }) => {
+      const vibeModel = (currentValue: string) => ({
+        ...modelOption("model", currentValue),
+        options: offered,
+      });
+      return openWithStoredPicks({
+        agentId: "mistral-vibe",
+        setup: { configOptions: [vibeModel("mistral-large-4-0")] },
+        storedModel: "mistral-medium-3.5",
+        turnModels: ["mistral-medium-3.5"],
+        pickFrames: [
+          outbound("session/set_config_option", {
+            sessionId: "agent-session",
+            configId: "model",
+            value: runs,
+          }),
+          answer("session/set_config_option", { configOptions: [vibeModel(runs)] }),
+          ...prompt(),
+        ],
+      }).pipe(Effect.provide(layerTest));
+    });
+
     // regression: #19519 models come from session model state, not a hardcoded list
     it.effect("keeps unadvertised default and auto selections agent-controlled", () =>
       Effect.gen(function* () {

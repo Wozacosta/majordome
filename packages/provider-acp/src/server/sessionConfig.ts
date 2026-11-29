@@ -33,6 +33,26 @@ export function flattenSelectChoices(
   return options.flatMap((candidate) => ("value" in candidate ? [candidate] : candidate.options));
 }
 
+const modelNameAsId = (name: string) => name.trim().toLowerCase().replace(/\s+/g, "-");
+
+/**
+ * The offered model to run when the session does not offer `requested`: the same model under
+ * another id (Vibe names "mistral-medium-latest" "Mistral Medium 3.5"), else the agent's own model
+ * when offered, else the first offered one. The agent's own model can be one its plan refuses.
+ */
+export function offeredModelInPlaceOf(
+  requested: string,
+  offered: ReadonlyArray<{ readonly value: string; readonly name: string }>,
+  current: string | null | undefined,
+): string | undefined {
+  if (offered.some((choice) => choice.value === requested)) return requested;
+  return (
+    offered.find((choice) => modelNameAsId(choice.name) === requested)?.value ??
+    offered.find((choice) => choice.value === current)?.value ??
+    offered[0]?.value
+  );
+}
+
 function selectChoices(
   candidates: ReadonlyArray<{
     readonly value: string;
