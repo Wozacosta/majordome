@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <a href="https://majord.me"><img src="assets/readme/tour.gif" width="880" alt="A tour of Majordome: the Today page, ticking a to-do, a Money chat answered from the notes, the reading list, routines, and a weekend plan in Trips"></a>
+  <a href="https://majord.me"><img src="assets/readme/tour.gif" width="880" alt="A tour of Majordome: the Today page, ticking a to-do, a Money question answered from the notes that names the Trips topic, a week of routines, and the Library"></a>
 </p>
 
 ## Your notes, your AI, one app
