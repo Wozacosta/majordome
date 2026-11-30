@@ -3,17 +3,17 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
-## Next
+## 0.10.110
+
+**Try this**
+
+- Start voice mode on your phone, lock it, put it in your pocket and keep talking.
 
 **Improved**
 
 - **Voice mode keeps going with the phone in your pocket.** Locking the phone or switching to
   another app no longer ends the conversation: the assistant keeps listening and answering. On
   Android a notification shows it is on, with a Stop button.
-
-**Try this**
-
-- Start voice mode on your phone, lock it, put it in your pocket and keep talking.
 
 ## 0.10.109
 
