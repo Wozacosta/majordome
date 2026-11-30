@@ -3,12 +3,17 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
-## 0.10.112
+## Next
 
 **Fixed**
 
 - **Moving a large notes folder to a server no longer stops after five minutes.** Over a slow
   connection the copy used to end with "The new server could not do that."
+
+## 0.10.112
+
+**Fixed**
+
 - **"Move my notes to your Majordome server" moves this computer's notes even while the
   server's own notes are shown.** It used to stay greyed out with "Open a notes folder on this
   computer first".
