@@ -7,6 +7,9 @@ The section for a version is also the text of its release on GitHub.
 
 **Fixed**
 
+- **"Move my notes to your Majordome server" moves this computer's notes even while the
+  server's own notes are shown.** It used to stay greyed out with "Open a notes folder on this
+  computer first".
 - **"What's changed" in the update popover reads like the release.** Each change shows whole and
   in order, without stray "Fixed" or "Try this" lines.
 - **Checking for updates no longer waits on, or complains about, an AI account you never signed

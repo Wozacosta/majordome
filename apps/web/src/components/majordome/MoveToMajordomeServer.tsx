@@ -36,9 +36,12 @@ export const HOSTED_START_URL = `https://${HOSTED_START_ADDRESS}`;
  */
 export function useMoveNotesToServer(environmentId: EnvironmentId) {
   const { machineOf } = useMachineNames();
-  const { activeVault } = useMajordomeVaults();
+  const { activeVault, vaults } = useMajordomeVaults();
+  // This computer's notes even while another computer's are shown, such as the server's own.
+  const copyHere = (vault: (typeof vaults)[number] | null) =>
+    vault?.copies.find((copy) => copy.environmentId === environmentId)?.projectId ?? null;
   const projectId: ProjectId | null =
-    activeVault?.copies.find((copy) => copy.environmentId === environmentId)?.projectId ?? null;
+    copyHere(activeVault) ?? vaults.map(copyHere).find((id) => id !== null) ?? null;
   const createPairingCredential = useAtomCommand(authEnvironment.createPairingCredential, {
     reportFailure: false,
   });
