@@ -82,7 +82,7 @@ export function activateAudioSession(
       playsInSilentMode: true,
       // A conversation goes on with the phone locked in a pocket.
       shouldPlayInBackground: token.kind === "conversation",
-      allowsBackgroundRecording: token.kind === "conversation",
+      ...(token.kind === "conversation" ? { allowsBackgroundRecording: true } : {}),
     });
     if (!isAudioSessionOwner(token)) return false;
     await setIsAudioActiveAsync(true);

@@ -33,7 +33,11 @@ class ConversationService : Service() {
     val notification = runCatching { build(intent ?: Intent()) }.getOrNull()
     val started = notification != null && runCatching {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+        startForeground(
+          NOTIFICATION_ID,
+          notification,
+          ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        )
       } else {
         startForeground(NOTIFICATION_ID, notification)
       }
