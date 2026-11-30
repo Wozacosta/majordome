@@ -36,7 +36,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/made-of-dark.png">
-    <img src="assets/readme/made-of-light.png" width="880" alt="Your markdown notes plus Claude or ChatGPT make Majordome. One conversation reads your note Money.md to answer what you spent this week, and writes the train ticket you mention back into the note.">
+    <img src="assets/readme/made-of-light.png" width="880" alt="Your markdown notes plus Claude, ChatGPT, Mistral or Gemini make Majordome. One conversation reads your note Money.md to answer what you spent this week, and writes the train ticket you mention back into the note.">
   </picture>
 </p>
 
@@ -50,7 +50,7 @@ sensitive. What it learns goes into a note you can open, edit or delete.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/no-lock-in-dark.png">
-    <img src="assets/readme/no-lock-in-light.png" width="880" alt="Three things you can swap: the AI (Claude or ChatGPT), where it runs (your Mac, a Majordome server, or your own server) and the app (Majordome, Obsidian or any editor). Under them, your notes stay unchanged.">
+    <img src="assets/readme/no-lock-in-light.png" width="880" alt="Three things you can swap: the AI (Claude, ChatGPT, Mistral or Gemini), where it runs (your Mac, a Majordome server, or your own server) and the app (Majordome, Obsidian or any editor). Under them, your notes stay unchanged.">
   </picture>
 </p>
 
