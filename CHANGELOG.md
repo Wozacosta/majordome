@@ -10,10 +10,14 @@ The section for a version is also the text of its release on GitHub.
 - **"Move my notes to your Majordome server" works again.** It said the app was not allowed to do
   this on your server even when it was, and the server's address beside the button was blank.
   If the app really cannot reach the server yet, it now says so instead.
+- **The Phone page's steps fit the Majordome app too.** The first step no longer says your phone
+  can't reach your computer once it already has, and the Home Screen and notification steps say
+  what to do in the app as well as in the browser.
 
 **Try this**
 
 - In Settings, Always on, Let Majordome host it: press Move my notes to your Majordome server.
+- Open Settings, then Phone & notifications, and follow the steps with the Majordome app.
 
 ## 0.10.107
 

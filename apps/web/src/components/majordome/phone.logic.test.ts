@@ -148,6 +148,11 @@ describe("phone setup checklist", () => {
       { paired: null, notified: "iPhone · Safari" },
       ["done", "done", "done"],
     ],
+    [
+      "the Android app gets notifications, with no Home Screen step",
+      { paired: 1, notified: "Android · Majordome app" },
+      ["done", "done", "done"],
+    ],
   ] as const)("marks each phone step on its own evidence: %s", (_name, input, expected) => {
     const steps = phoneStepStates(input);
     expect([steps.open, steps.homeScreen, steps.notifications]).toEqual(expected);

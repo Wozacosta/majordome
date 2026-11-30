@@ -477,7 +477,7 @@ function SignInWay({
               {signIn.email === null ? " with your Majordome account" : ` as ${signIn.email}`}.{" "}
               {computer.atStart} is listed there: press Open. There is no code to scan.
             </p>
-            <p>If you have the Majordome iPhone app, choose Sign in there instead.</p>
+            <p>In the Majordome app, choose Sign in instead.</p>
           </>
         ) : signIn.kind === "needs-account" ? (
           <p>
@@ -487,8 +487,8 @@ function SignInWay({
           </p>
         ) : (
           <p>
-            {computer.atStart} is in your account, but your phone can't reach it yet: it needs an
-            address. Give it one in {yourAccount}, then come back here.
+            Your phone can open Majordome by signing in, with no code to scan, once{" "}
+            {computer.inSentence} has an address. Give it one in {yourAccount}, then come back here.
           </p>
         )}
       </SetupStep>
@@ -934,8 +934,8 @@ function AfterOpeningSteps({
     <>
       <SetupStep title="Add Majordome to your Home Screen" done={steps.homeScreen}>
         <p>
-          On iPhone, tap Share, then “Add to Home Screen”. On Android, open Chrome's menu and tap
-          “Add to Home screen” or “Install app”.
+          In the browser: on iPhone, tap Share, then “Add to Home Screen”. On Android, open Chrome's
+          menu and tap “Add to Home screen” or “Install app”. The Majordome app needs nothing here.
         </p>
         <p>
           Then open Majordome from your Home Screen. If it asks for a code, {newCode} and type the
@@ -944,7 +944,8 @@ function AfterOpeningSteps({
       </SetupStep>
       <SetupStep title="Notifications on your phone" done={steps.notifications}>
         <p>
-          In Majordome on your phone, open Settings, then “Phone & notifications”, and turn on
+          In the Majordome app, open Settings, then “Notifications”, and turn on “Notifications on
+          this phone”. In the browser, open Settings, then “Phone & notifications”, and turn on
           “Notifications on this device”.
         </p>
       </SetupStep>

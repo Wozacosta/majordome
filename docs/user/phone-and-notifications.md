@@ -1,7 +1,7 @@
 # Phone and notifications
 
-Majordome on your phone is the same app, added to your Home Screen. Nothing is installed on the
-phone, and it works away from home.
+Majordome on your phone is the Majordome app for iPhone or Android, or the same app as on your
+computer, opened in the phone's browser and added to your Home Screen. Both work away from home.
 
 ## Set up your phone
 
@@ -32,6 +32,12 @@ without accounts, these steps are the page.
 3. Add Majordome to your Home Screen, then open it from there.
 4. On the phone, open **Settings > Phone & notifications** and turn on **Notifications on this
    device**.
+
+### With the Majordome app
+
+In the app, choose **Sign in** with your Majordome account, or scan the code from the page. There
+is no Home Screen step. To get notifications, open **Settings > Notifications** in the app and turn
+on **Notifications on this phone**.
 
 If you have a server of your own, the page sets the phone up on the server, not on this computer:
 the server runs your routines and never sleeps. The page names the computer your phone connects to.

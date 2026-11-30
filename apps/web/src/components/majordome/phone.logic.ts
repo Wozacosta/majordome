@@ -290,8 +290,8 @@ export function phoneStepStates(input: {
   return {
     // Notifications are turned on from inside Majordome, so the phone has opened it.
     open: notified || (input.paired ?? 0) > 0 ? "done" : "todo",
-    // iPhone and iPad only allow notifications from the Home Screen app.
-    homeScreen: /^(iPhone|iPad)\b/.test(input.notified ?? "") ? "done" : "unseen",
+    // iPhone and iPad only allow notifications from the Home Screen app; the phone app needs none.
+    homeScreen: /^(iPhone|iPad)\b|Majordome app$/.test(input.notified ?? "") ? "done" : "unseen",
     notifications: notified ? "done" : "todo",
   };
 }
