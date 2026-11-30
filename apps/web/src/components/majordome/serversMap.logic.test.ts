@@ -15,6 +15,7 @@ const server = (
   hosted: false,
   connection: "connected",
   hasNotes: true,
+  hasOtherNotes: false,
   runsRoutines: false,
   signedIn: true,
   isThisWindow: false,

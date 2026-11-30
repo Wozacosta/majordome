@@ -62,9 +62,11 @@ export function serversMap(input: {
           ? server.runsRoutines
             ? "Notes and routines"
             : "A copy of your notes"
-          : server.hasNotes === false
-            ? "None of your notes"
-            : null
+          : server.hasOtherNotes
+            ? "Other notes"
+            : server.hasNotes === false
+              ? "None of your notes"
+              : null
         : server.connection === "connecting"
           ? "Connecting…"
           : "Can't be reached",

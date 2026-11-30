@@ -3,6 +3,18 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **Your servers no longer says a server has a copy of your notes when it holds other ones.** A
+  server that started its own notes folder now reads "Holds other notes, not the ones on this
+  computer", so the button to move your notes there stays on offer.
+
+**Try this**
+
+- In Settings, Your servers: each server says whether it has the notes on this computer.
+
 ## 0.10.110
 
 **Try this**

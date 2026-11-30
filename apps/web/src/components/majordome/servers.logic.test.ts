@@ -55,6 +55,23 @@ describe("serverRows", () => {
     expect(serverLines(loading!).map((line) => line.text)).toEqual(["Connected."]);
   });
 
+  it("tells this computer's notes apart from other notes a server holds", () => {
+    const copies = [
+      { environmentId: hosted, routinesRunner: "this-server", isVault: true },
+    ] as const;
+    const servers = [server({ environmentId: hosted, name: "Majordome server" })];
+    const [other] = serverRows({ servers, copies, yourNotesOn: new Set() });
+    expect(serverLines(other!).map((line) => line.text)).toEqual([
+      "Holds other notes, not the ones on this computer.",
+    ]);
+    const [loading] = serverRows({ servers, copies, yourNotesOn: null });
+    expect(serverLines(loading!).map((line) => line.text)).toEqual(["Connected."]);
+    const [yours] = serverRows({ servers, copies, yourNotesOn: new Set([hosted]) });
+    expect(serverLines(yours!).map((line) => line.text)).toEqual([
+      "Has a copy of your notes and runs your routines.",
+    ]);
+  });
+
   it("says when a server has no AI account, and nothing about one it cannot reach", () => {
     const [signedOut, away] = serverRows({
       servers: [

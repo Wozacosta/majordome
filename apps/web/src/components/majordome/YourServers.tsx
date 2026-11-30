@@ -32,7 +32,7 @@ import { type MainMove, mainMove, serverLines, type ServerRow, serverRows } from
 import { ServersMap } from "./ServersMap";
 import { useBrainRunners } from "./useBrainRunners";
 import { useMachineNames } from "./useMachineNames";
-import { useAssistantEnvironmentId } from "./useMajordomeVaults";
+import { useAssistantEnvironmentId, useMajordomeVaults } from "./useMajordomeVaults";
 
 /** Every computer other than this one that the app is connected to, see `serverRows`. */
 export function useServers(): ReadonlyArray<ServerRow> {
@@ -51,12 +51,26 @@ export function useServers(): ReadonlyArray<ServerRow> {
     (project) =>
       !project.isScratch && !project.archivedAt && connected.includes(project.environmentId),
   );
+  const { vaults, loading } = useMajordomeVaults();
+  const yourNotesOn =
+    localEnvironmentId === null
+      ? undefined
+      : loading
+        ? null
+        : new Set(
+            vaults
+              .filter((vault) =>
+                vault.copies.some((copy) => copy.environmentId === localEnvironmentId),
+              )
+              .flatMap((vault) => vault.copies.map((copy) => copy.environmentId)),
+          );
   const histories = useAtomValue(
     vaultHistoriesAtom(
       JSON.stringify(projects.map((project) => [project.environmentId, project.id])),
     ),
   );
   return serverRows({
+    ...(yourNotesOn === undefined ? {} : { yourNotesOn }),
     servers: servers.map((environment) => ({
       environmentId: environment.environmentId,
       name: machineOf(environment.environmentId),

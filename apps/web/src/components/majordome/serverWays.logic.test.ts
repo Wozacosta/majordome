@@ -55,6 +55,7 @@ describe("ownServerTargets", () => {
     hosted: false,
     connection: "connected",
     hasNotes: false,
+    hasOtherNotes: false,
     runsRoutines: false,
     signedIn: true,
     isThisWindow: false,

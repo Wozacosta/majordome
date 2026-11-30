@@ -11,8 +11,10 @@ export interface ServerRow {
   /** One Majordome hosts, which nobody here rented or set up. */
   readonly hosted: boolean;
   readonly connection: "connected" | "connecting" | "disconnected";
-  /** Null while the server cannot say, or has not said yet. */
+  /** Holds a copy of this computer's notes. Null while the server cannot say, or has not said yet. */
   readonly hasNotes: boolean | null;
+  /** Holds notes, none of them this computer's. */
+  readonly hasOtherNotes: boolean;
   readonly runsRoutines: boolean;
   readonly signedIn: boolean | null;
   /** The window's own server, in a browser or on a phone: it cannot be removed from itself. */
@@ -35,6 +37,11 @@ export interface ServerRowInput {
  */
 export function serverRows(input: {
   readonly servers: ReadonlyArray<ServerRowInput>;
+  /**
+   * The servers with a copy of this computer's notes, null while that is not known. Left out
+   * where there is no computer of its own, such as a phone: then any notes folder counts.
+   */
+  readonly yourNotesOn?: ReadonlySet<EnvironmentId> | null;
   readonly copies: ReadonlyArray<{
     readonly environmentId: EnvironmentId;
     readonly routinesRunner: MajordomeRoutinesRunner | null | undefined;
@@ -49,14 +56,21 @@ export function serverRows(input: {
           ? "connecting"
           : "disconnected";
     const copies = input.copies.filter((copy) => copy.environmentId === server.environmentId);
-    const known = connection === "connected" && copies.every((copy) => copy.isVault !== undefined);
+    const known =
+      connection === "connected" &&
+      copies.every((copy) => copy.isVault !== undefined) &&
+      input.yourNotesOn !== null;
+    const anyNotes = copies.some((copy) => copy.isVault === true);
+    const yours =
+      input.yourNotesOn == null ? anyNotes : input.yourNotesOn.has(server.environmentId);
     return {
       environmentId: server.environmentId,
       name: server.name,
       address: server.address,
       hosted: isHostedServer(server.name),
       connection,
-      hasNotes: known ? copies.some((copy) => copy.isVault === true) : null,
+      hasNotes: known ? yours : null,
+      hasOtherNotes: known && anyNotes && !yours,
       runsRoutines: copies.some((copy) => copy.routinesRunner === "this-server"),
       signedIn: connection === "connected" ? server.signedIn : null,
       isThisWindow: server.isThisWindow,
@@ -86,6 +100,8 @@ export function serverLines(row: ServerRow): ReadonlyArray<ServerLine> {
         ? "Has a copy of your notes and runs your routines."
         : "Has a copy of your notes.",
     });
+  } else if (row.hasOtherNotes) {
+    lines.push({ tone: "neutral", text: "Holds other notes, not the ones on this computer." });
   } else if (row.hasNotes === false) {
     lines.push({ tone: "neutral", text: "Connected. None of your notes are on it." });
   } else {
