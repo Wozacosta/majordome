@@ -29,6 +29,15 @@ class SpeechSpeakOptions : Record {
   internal val native get() = SpeakOptions(voice, lang, speed)
 }
 
+/** What the ongoing notification says while a conversation runs. */
+class KeepRunningNotice : Record {
+  @Field var title: String = ""
+
+  @Field var stop: String = ""
+
+  @Field var channel: String = ""
+}
+
 private val HEADSET_KEYS = setOf(
   KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
   KeyEvent.KEYCODE_MEDIA_PLAY,
@@ -93,7 +102,7 @@ class MajordomeSpeechModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("MajordomeSpeech")
 
-    Events("sentenceStarted", "drained", "error", "interrupted", "headsetButton")
+    Events("sentenceStarted", "drained", "error", "interrupted", "headsetButton", "stopRequested")
 
     Function("isAvailable") { SpeechEngine.isAvailable }
 
@@ -110,6 +119,18 @@ class MajordomeSpeechModule : Module() {
     Function("stop") { engine.stop() }
 
     Function("holdAudio") { enabled: Boolean -> engine.holdAudio(enabled) }
+
+    AsyncFunction("keepRunning") { notice: KeepRunningNotice? ->
+      val context = requireNotNull(appContext.reactContext).applicationContext
+      if (notice == null) {
+        ConversationService.onStopRequested = null
+        ConversationService.end(context)
+        true
+      } else {
+        ConversationService.onStopRequested = { sendEvent("stopRequested", nothing) }
+        ConversationService.start(context, notice.title, notice.stop, notice.channel)
+      }
+    }
 
     Function("listenForHeadsetButton") { enabled: Boolean ->
       main.post { listenForHeadsetButton(enabled) }
@@ -136,6 +157,8 @@ class MajordomeSpeechModule : Module() {
 
     OnDestroy {
       if (lazyEngine.isInitialized()) engine.destroy()
+      ConversationService.onStopRequested = null
+      appContext.reactContext?.let { ConversationService.end(it.applicationContext) }
       main.post { listenForHeadsetButton(false) }
     }
   }

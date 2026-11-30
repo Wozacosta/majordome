@@ -220,8 +220,9 @@ words then go to your AI provider like any message you type.
 ### On the phone
 
 **Talk**, on the app icon's menu on the Home Screen, opens a new chat that listens at once.
-Play/pause on your headset cuts an answer short. A call or switching apps ends the conversation,
-and the screen stays awake while the panel is open.
+Play/pause on your headset cuts an answer short. The conversation goes on when you lock the phone
+or switch apps, so it can stay in your pocket; on Android a notification shows it is on, with Stop.
+A call ends it, and the screen stays awake while the panel is open.
 
 What you say is transcribed on the phone by default (iOS 26 or later; Android 12 or later with
 Google's on-device speech), or on the computer or cloud model you chose under

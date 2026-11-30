@@ -15,6 +15,13 @@ struct SpeechSpeakOptions: Record {
   var native: SpeakOptions { SpeakOptions(voice: voice, lang: lang, speed: speed) }
 }
 
+/// What Android's ongoing notification says; the iPhone shows none.
+struct KeepRunningNotice: Record {
+  @Field var title: String = ""
+  @Field var stop: String = ""
+  @Field var channel: String = ""
+}
+
 public class MajordomeSpeechModule: Module {
   private lazy var engine: SpeechEngine = {
     let engine = SpeechEngine()
@@ -26,6 +33,7 @@ public class MajordomeSpeechModule: Module {
   }()
 
   private var headsetTargets: [(MPRemoteCommand, Any)] = []
+  private let silence = SilentOutput()
 
   /// While a conversation is open, the headset's play/pause button reaches JavaScript.
   private func listenForHeadsetButton(_ enabled: Bool) {
@@ -50,7 +58,7 @@ public class MajordomeSpeechModule: Module {
   public func definition() -> ModuleDefinition {
     Name("MajordomeSpeech")
 
-    Events("sentenceStarted", "drained", "error", "interrupted", "headsetButton")
+    Events("sentenceStarted", "drained", "error", "interrupted", "headsetButton", "stopRequested")
 
     Function("isAvailable") { true }
 
@@ -65,6 +73,17 @@ public class MajordomeSpeechModule: Module {
     }
 
     Function("stop") { self.engine.stop() }
+
+    // Runs on the main queue: the silent engine's route observer does too.
+    AsyncFunction("keepRunning") { (notice: KeepRunningNotice?) -> Bool in
+      do {
+        try self.silence.set(notice != nil)
+        return true
+      } catch {
+        try? self.silence.set(false)
+        return false
+      }
+    }.runOnQueue(.main)
 
     Function("listenForHeadsetButton") { (enabled: Bool) in
       DispatchQueue.main.async { self.listenForHeadsetButton(enabled) }
@@ -87,6 +106,7 @@ public class MajordomeSpeechModule: Module {
 
     OnDestroy {
       self.engine.stop()
+      DispatchQueue.main.async { try? self.silence.set(false) }
       DispatchQueue.main.async { self.listenForHeadsetButton(false) }
     }
   }

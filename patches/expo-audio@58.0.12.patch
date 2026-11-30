@@ -1,8 +1,44 @@
 diff --git a/android/src/main/java/expo/modules/audio/AudioModule.kt b/android/src/main/java/expo/modules/audio/AudioModule.kt
-index 6c81fce3dd518d3b82e3280940a001c7be84dd0a..16125c679c870e2eae48f8db953dedd3fc842c3d 100644
+index 6c81fce3dd518d3b82e3280940a001c7be84dd0a..17f6e528464e3e0937f67e31e509a355e077d7fd 100644
 --- a/android/src/main/java/expo/modules/audio/AudioModule.kt
 +++ b/android/src/main/java/expo/modules/audio/AudioModule.kt
-@@ -677,7 +677,7 @@ class AudioModule : Module() {
+@@ -1,6 +1,7 @@
+ package expo.modules.audio
+ 
+ import android.Manifest
++import android.content.ComponentName
+ import android.content.ContentResolver
+ import android.content.Context
+ import android.content.IntentFilter
+@@ -61,6 +62,18 @@ class AudioModule : Module() {
+   private var focusAcquired = false
+   private var interruptionMode: InterruptionMode? = null
+   private var allowsBackgroundRecording = false
++
++  // Without expo's own recording service in the manifest, the app keeps the microphone alive
++  // with a foreground service of its own: recorders then only skip the pause on leaving the app.
++  private val hasRecordingService by lazy {
++    val context = appContext.reactContext ?: return@lazy false
++    runCatching {
++      context.packageManager.getServiceInfo(
++        ComponentName(context, expo.modules.audio.service.AudioRecordingService::class.java),
++        0
++      )
++    }.isSuccess
++  }
+   private var playsInSilentMode = true
+ 
+   private val allPlayables: Sequence<Playable>
+@@ -404,7 +417,7 @@ class AudioModule : Module() {
+       allowsBackgroundRecording = mode.allowsBackgroundRecording
+ 
+       recorders.values.forEach { recorder ->
+-        recorder.useForegroundService = allowsBackgroundRecording
++        recorder.useForegroundService = allowsBackgroundRecording && hasRecordingService
+       }
+ 
+       allLockScreenPlayables.forEach { playable ->
+@@ -677,7 +690,7 @@ class AudioModule : Module() {
          }
        }
  
@@ -11,7 +47,16 @@ index 6c81fce3dd518d3b82e3280940a001c7be84dd0a..16125c679c870e2eae48f8db953dedd3
          runOnMain {
            player.isPaused = false
            player.ref.pause()
-@@ -824,10 +824,14 @@ class AudioModule : Module() {
+@@ -760,7 +773,7 @@ class AudioModule : Module() {
+           appContext,
+           options
+         )
+-        recorder.useForegroundService = allowsBackgroundRecording
++        recorder.useForegroundService = allowsBackgroundRecording && hasRecordingService
+         recorders[recorder.id] = recorder
+         recorder
+       }
+@@ -824,10 +837,14 @@ class AudioModule : Module() {
          return@Function recorder.getAvailableInputs(audioManager)
        }
  

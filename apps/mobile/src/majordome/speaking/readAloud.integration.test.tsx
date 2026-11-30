@@ -8,6 +8,7 @@ import type { SpeechPort } from "./readAloudRuntime";
 const fake = vi.hoisted(() => ({
   said: [] as Array<{ text: string; voice: number; lang: string }>,
   stops: 0,
+  unloads: 0,
   disk: new Map<string, string>(),
   served: {} as Record<string, string>,
   opened: 0,
@@ -23,7 +24,7 @@ vi.mock("./platform", async () => {
   const readAloud = createReadAloudRuntime({
     speech: {
       load: async () => ({ voices: 2 }),
-      unload: async () => {},
+      unload: async () => void (fake.unloads += 1),
       speak: (text, options) => fake.said.push({ text, voice: options.voice, lang: options.lang }),
       stop: () => void (fake.stops += 1),
       measure: async () => {
@@ -172,6 +173,7 @@ beforeEach(async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   fake.said.length = 0;
   fake.stops = 0;
+  fake.unloads = 0;
   fake.opened = 0;
   fake.closed = 0;
   fake.disk.clear();
@@ -259,5 +261,31 @@ describe("Read aloud on a reply", () => {
     expect(container.textContent).toContain("The download was damaged. Try again.");
     expect(fake.said).toEqual([]);
     expect(fake.closed).toBe(0);
+  });
+});
+
+describe("Leaving the app", () => {
+  it("stops reading aloud and frees the voice", async () => {
+    for (const [name, content] of Object.entries(CONTENT)) fake.disk.set(name, content);
+    await act(async () => root.render(<Chat chat="a" />));
+    await press("Read aloud");
+
+    await readAloud!.suspend();
+
+    expect(fake.stops).toBe(1);
+    expect(fake.unloads).toBe(1);
+  });
+
+  it("leaves a conversation's voice speaking, as with the phone locked in a pocket", async () => {
+    for (const [name, content] of Object.entries(CONTENT)) fake.disk.set(name, content);
+    const release = await readAloud!.hold();
+
+    await readAloud!.suspend();
+
+    expect(fake.stops).toBe(0);
+    expect(fake.unloads).toBe(0);
+    release();
+    await readAloud!.suspend();
+    expect(fake.unloads).toBe(1);
   });
 });

@@ -157,10 +157,14 @@ export function createReadAloudRuntime(platform: ReadAloudPlatform) {
       await unload();
       await store.remove();
     },
-    /** Stops speaking and frees the voice's memory, for when the app leaves the screen. */
-    suspend: () => {
+    /**
+     * Stops speaking and frees the voice's memory, for when the app leaves the screen. A
+     * conversation holding the voice goes on in the background, so it is left alone.
+     */
+    suspend: async () => {
+      if (holds > 0) return;
       controller.stop();
-      return unload();
+      await unload();
     },
     voiceCount: async () => (await load()).voices,
     getVoice: () => voice,

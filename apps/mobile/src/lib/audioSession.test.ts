@@ -9,8 +9,14 @@ vi.mock("expo-audio", () => ({
   AudioModule: {
     setAudioSessionOwner: (owned: boolean) => void audio.calls.push(`owner ${owned}`),
   },
-  setAudioModeAsync: async (mode: { allowsRecording?: boolean; interruptionMode?: string }) => {
-    audio.calls.push(`mode recording=${mode.allowsRecording}`);
+  setAudioModeAsync: async (mode: {
+    allowsRecording?: boolean;
+    allowsBackgroundRecording?: boolean;
+    interruptionMode?: string;
+  }) => {
+    audio.calls.push(
+      `mode recording=${mode.allowsRecording}${mode.allowsBackgroundRecording ? " in background" : ""}`,
+    );
     if (mode.interruptionMode) audio.modes.push(mode.interruptionMode);
   },
   setIsAudioActiveAsync: async (active: boolean) => void audio.calls.push(`active ${active}`),
@@ -33,7 +39,8 @@ describe("the conversation's audio session", () => {
   it("plays and records from one activation until it is released", async () => {
     const conversation = acquireAudioSession("conversation");
     expect(await activateAudioSession(conversation)).toBe(true);
-    expect(audio.calls).toEqual(["owner true", "mode recording=true", "active true"]);
+    // It goes on with the phone locked in a pocket.
+    expect(audio.calls).toEqual(["owner true", "mode recording=true in background", "active true"]);
 
     audio.calls.length = 0;
     await releaseAudioSession(conversation);

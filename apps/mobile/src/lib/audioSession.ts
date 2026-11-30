@@ -80,7 +80,9 @@ export function activateAudioSession(
       interruptionMode:
         Platform.OS === "android" && token.kind === "conversation" ? "mixWithOthers" : "doNotMix",
       playsInSilentMode: true,
-      shouldPlayInBackground: false,
+      // A conversation goes on with the phone locked in a pocket.
+      shouldPlayInBackground: token.kind === "conversation",
+      allowsBackgroundRecording: token.kind === "conversation",
     });
     if (!isAudioSessionOwner(token)) return false;
     await setIsAudioActiveAsync(true);

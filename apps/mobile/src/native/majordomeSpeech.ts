@@ -42,10 +42,19 @@ interface MajordomeSpeech {
    * when the system refuses, as during a phone call. The iPhone's audio session does this.
    */
   holdAudio?(enabled: boolean): boolean;
+  /**
+   * Keeps a conversation going with the screen off or the app left: silent output on the
+   * iPhone, a foreground service and its notification on Android. Null stops it. False when
+   * the system refuses.
+   */
+  keepRunning?(
+    notice: { readonly title: string; readonly stop: string; readonly channel: string } | null,
+  ): Promise<boolean>;
   /** While on, the headset's play/pause button raises `headsetButton`. */
   listenForHeadsetButton(enabled: boolean): void;
   addListener(
-    event: "drained" | "interrupted" | "headsetButton",
+    /** `stopRequested`: Android's notification asked to end the conversation. */
+    event: "drained" | "interrupted" | "headsetButton" | "stopRequested",
     listener: () => void,
   ): { remove(): void };
   addListener(

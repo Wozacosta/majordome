@@ -33,7 +33,6 @@ import { createVoiceRecorder } from "../../native/voiceRecorder";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { environmentPresentations } from "../../state/presentation";
 import { environmentThreadDetails } from "../../state/threads";
-import { watchLeftApp } from "../speaking/leftApp";
 import { announceAndWait, readAloud } from "../speaking/platform";
 import { DEV_EARS } from "./availability";
 import { createConversationEars } from "./conversationEars";
@@ -180,11 +179,23 @@ function create(): VoiceModeRuntime | null {
       const release = () => {
         recorder.release();
         speech.holdAudio?.(false);
-        void releaseAudioSession(token).catch(() => {});
+        // Stopped before the session goes: the silent output needs it.
+        void (speech.keepRunning?.(null) ?? Promise.resolve(true))
+          .catch(() => {})
+          .then(() => releaseAudioSession(token))
+          .catch(() => {});
       };
       if (
         (await activateAudioSession(token).catch(() => false)) &&
-        (speech.holdAudio?.(true) ?? true)
+        (speech.holdAudio?.(true) ?? true) &&
+        // Started while the app is on screen: Android refuses a microphone service otherwise.
+        (await (
+          speech.keepRunning?.({
+            title: m(msg("Voice mode is on")),
+            stop: m(msg("Stop", { $context: "ends voice mode, from the notification" })),
+            channel: m(msg("Voice mode")),
+          }) ?? Promise.resolve(true)
+        ).catch(() => false))
       ) {
         return release;
       }
@@ -285,13 +296,13 @@ function create(): VoiceModeRuntime | null {
       return () => void activation.then(() => deactivateKeepAwake("voice-mode")).catch(() => {});
     },
     onTakenAway: (callback) => {
+      // Leaving the app or locking the phone does not end it: the conversation goes on.
       const subscriptions = [
         speech.addListener("interrupted", callback),
         speech.addListener("error", callback),
+        speech.addListener("stopRequested", callback),
       ];
-      const stopWatching = watchLeftApp(callback);
       return () => {
-        stopWatching();
         for (const subscription of subscriptions) subscription.remove();
       };
     },
