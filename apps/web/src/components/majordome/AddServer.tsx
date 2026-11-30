@@ -5,12 +5,10 @@ import type { ReactNode } from "react";
 
 import { cn } from "../../lib/utils";
 import { CommandBlock } from "../CommandBlock";
-import { Button } from "../ui/button";
-import { Spinner } from "../ui/spinner";
 import { AddComputerButton } from "./AddComputerButton";
 import { AlwaysOnManualGuide } from "./AlwaysOnManualGuide";
 import { machineInSentence } from "./brains.logic";
-import { useMoveNotesToServer } from "./MoveToMajordomeServer";
+import { MoveNotesButton, useMoveNotesToServer } from "./MoveToMajordomeServer";
 import {
   Disclosure,
   EntryList,
@@ -141,7 +139,8 @@ function MoveNotes({
   readonly environmentId: EnvironmentId;
   readonly targets: ReadonlyArray<ServerRow>;
 }) {
-  const { move, busy, error, canStart, hasNotes } = useMoveNotesToServer(environmentId);
+  const notes = useMoveNotesToServer(environmentId);
+  const { error, hasNotes } = notes;
   return (
     <>
       Majordome copies them with their history, then keeps the two copies in step. Nothing on this
@@ -153,14 +152,9 @@ function MoveNotes({
           </StatusLine>
         ) : (
           <span key={server.environmentId} className="block">
-            <Button
-              size="sm"
-              disabled={!canStart || busy !== null}
-              onClick={() => void move(server.environmentId)}
-            >
-              {busy === server.environmentId ? <Spinner size="sm" /> : null}
+            <MoveNotesButton server={server.environmentId} notes={notes}>
               Move my notes to {machineInSentence(server.name)}
-            </Button>
+            </MoveNotesButton>
           </span>
         ),
       )}

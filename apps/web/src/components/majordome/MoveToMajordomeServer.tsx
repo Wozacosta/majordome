@@ -5,13 +5,18 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { AuthAccessWriteScope, type EnvironmentId, type ProjectId } from "@t3tools/contracts";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { Option } from "effect";
+import { type ReactNode, useState } from "react";
 
 import { hasAccountPublicConfig } from "../../cloud/publicConfig";
 import { authEnvironment } from "../../state/auth";
 import { useEnvironments } from "../../state/environments";
 import { majordomeEnvironment } from "../../state/majordome";
-import { readEnvironmentScope, readPreparedConnection } from "../../state/session";
+import {
+  type readPreparedConnection,
+  useEnvironmentScopeDenied,
+  usePreparedConnection,
+} from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
@@ -42,12 +47,19 @@ export function useMoveNotesToServer(environmentId: EnvironmentId) {
   const [busy, setBusy] = useState<EnvironmentId | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const move = async (server: EnvironmentId) => {
+  const move = async (
+    server: EnvironmentId,
+    connection: ReturnType<typeof readPreparedConnection>,
+    writeDenied: boolean,
+  ) => {
     if (projectId === null) return;
     const name = machineInSentence(machineOf(server));
     const own = !isHostedServer(machineOf(server));
-    const connection = readPreparedConnection(server);
-    if (connection === null || !readEnvironmentScope(server, AuthAccessWriteScope)) {
+    if (connection === null) {
+      setError(`This app cannot reach ${name} right now. Wait for it to connect, then try again.`);
+      return;
+    }
+    if (writeDenied) {
       setError(
         `This app is not allowed to do this on ${name}. Remove it from this app in the list of your servers, add it again with a new code, then try again.`,
       );
@@ -99,6 +111,42 @@ export function useMoveNotesToServer(environmentId: EnvironmentId) {
   };
 }
 
+/**
+ * Subscribes to the server's connection and access so they are known when clicked: a one-off
+ * read of an atom nothing else on the page mounts comes back empty.
+ */
+export function MoveNotesButton({
+  server,
+  notes,
+  showAddress = false,
+  children,
+}: {
+  readonly server: EnvironmentId;
+  readonly notes: ReturnType<typeof useMoveNotesToServer>;
+  readonly showAddress?: boolean;
+  readonly children: ReactNode;
+}) {
+  const connection = Option.getOrNull(usePreparedConnection(server));
+  const writeDenied = useEnvironmentScopeDenied(server, AuthAccessWriteScope);
+  return (
+    <>
+      <Button
+        size="sm"
+        disabled={!notes.canStart || notes.busy !== null}
+        onClick={() => void notes.move(server, connection, writeDenied)}
+      >
+        {notes.busy === server ? <Spinner size="sm" /> : null}
+        {children}
+      </Button>
+      {showAddress ? (
+        <span className="min-w-0 text-xs break-all text-muted-foreground">
+          {connection?.httpBaseUrl ?? ""}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
 /** The way to a server Majordome hosts: where to get one, then the button that moves the notes. */
 export function MoveToMajordomeServer({
   environmentId,
@@ -106,7 +154,8 @@ export function MoveToMajordomeServer({
   readonly environmentId: EnvironmentId;
 }) {
   const { environments } = useEnvironments();
-  const { move, busy, error, canStart, hasNotes } = useMoveNotesToServer(environmentId);
+  const notes = useMoveNotesToServer(environmentId);
+  const { error, hasNotes } = notes;
   const servers = environments.filter(
     (environment) =>
       environment.environmentId !== environmentId && isHostedServer(environment.label),
@@ -157,17 +206,9 @@ export function MoveToMajordomeServer({
           </Muted>
           {servers.map((server) => (
             <div key={server.environmentId} className="flex flex-wrap items-center gap-3">
-              <Button
-                size="sm"
-                disabled={!canStart || busy !== null}
-                onClick={() => void move(server.environmentId)}
-              >
-                {busy === server.environmentId ? <Spinner size="sm" /> : null}
+              <MoveNotesButton server={server.environmentId} notes={notes} showAddress>
                 Move my notes to your Majordome server
-              </Button>
-              <span className="min-w-0 text-xs break-all text-muted-foreground">
-                {readPreparedConnection(server.environmentId)?.httpBaseUrl ?? ""}
-              </span>
+              </MoveNotesButton>
             </div>
           ))}
           {hasNotes ? null : <Muted>Open a notes folder on this computer first.</Muted>}

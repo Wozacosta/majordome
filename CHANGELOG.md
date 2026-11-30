@@ -3,6 +3,18 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **"Move my notes to your Majordome server" works again.** It said the app was not allowed to do
+  this on your server even when it was, and the server's address beside the button was blank.
+  If the app really cannot reach the server yet, it now says so instead.
+
+**Try this**
+
+- In Settings, Always on, Let Majordome host it: press Move my notes to your Majordome server.
+
 ## 0.10.107
 
 **New**
