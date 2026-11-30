@@ -3032,7 +3032,9 @@ export const layerWsRpc = (
                     (provider) =>
                       provider.instanceId === instance.instanceId &&
                       provider.enabled &&
-                      provider.installed,
+                      provider.installed &&
+                      // Nothing to refresh before sign-in, and its failure would hide the rest.
+                      provider.auth.status !== "unauthenticated",
                   )
                 )
                   continue;

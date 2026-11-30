@@ -3,6 +3,19 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **"What's changed" in the update popover reads like the release.** Each change shows whole and
+  in order, without stray "Fixed" or "Try this" lines.
+- **Checking for updates no longer waits on, or complains about, an AI account you never signed
+  in to.** The button used to spin for a minute, then say to sign in to Antigravity.
+
+**Try this**
+
+- Press the update button in the sidebar: it answers in seconds.
+
 ## 0.10.111
 
 **Fixed**

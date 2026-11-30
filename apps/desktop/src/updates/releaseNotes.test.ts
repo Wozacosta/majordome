@@ -132,6 +132,50 @@ describe("normalizeDesktopUpdateReleaseNotes", () => {
     ]);
   });
 
+  it.each([
+    [
+      "Markdown",
+      [
+        "**New**",
+        "",
+        "- **Routines run on time.** A server keeps",
+        "  them going while this computer sleeps.",
+        "- Notes open faster.",
+        "",
+        "**Fixed**",
+        "",
+        "- **Sign-in works again.** It no longer",
+        "  asks twice.",
+        "",
+        "**Try this**",
+        "",
+        "- Open Settings, then Your servers.",
+        "",
+        "**Full Changelog**: https://github.com/example/app/compare/v1.2.2...v1.2.3",
+      ].join("\n"),
+    ],
+    [
+      "HTML",
+      "<p><strong>New</strong></p>\n<ul>\n<li><strong>Routines run on time.</strong> A server keeps\nthem going while this computer sleeps.</li>\n<li>Notes open faster.</li>\n</ul>\n" +
+        "<p><strong>Fixed</strong></p>\n<ul>\n<li><strong>Sign-in works again.</strong> It no longer\nasks twice.</li>\n</ul>\n" +
+        "<p><strong>Try this</strong></p>\n<ul>\n<li>Open Settings, then Your servers.</li>\n</ul>\n" +
+        '<p><strong>Full Changelog</strong>: <a href="https://github.com/example/app/compare/v1.2.2...v1.2.3">compare</a></p>',
+    ],
+  ])("reads sectioned %s notes in order, items whole, without labels or tips", (_, note) => {
+    const { releaseNotes } = normalizeDesktopUpdateReleaseNotes(note, "1.2.3", "latest");
+    expect(releaseNotes).toEqual([
+      {
+        version: "1.2.3",
+        items: [
+          "**Routines run on time.** A server keeps them going while this computer sleeps.",
+          "Notes open faster.",
+          "**Sign-in works again.** It no longer asks twice.",
+        ],
+        totalItems: 3,
+      },
+    ]);
+  });
+
   it("reads handwritten notes with their own <details> as a list", () => {
     const result = normalizeDesktopUpdateReleaseNotes(
       "- Older fix\n- Newer fix\n<details><summary>Logs</summary>\n- hidden\n</details>",

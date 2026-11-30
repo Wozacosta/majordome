@@ -132,8 +132,56 @@ function extractReleaseNoteSummary(summary: string): ExtractedReleaseNoteItems {
   };
 }
 
+const SECTION_LABEL_HTML = /<p\b[^>]*>\s*<strong>[^<]+<\/strong>\s*<\/p>/i;
+const SECTION_LABEL_MARKDOWN = /^\*\*[^*\n]+\*\*\s*$/m;
+const WHOLE_BOLD = /^\*\*([^*]+)\*\*$/;
+
+/**
+ * Majordome's handwritten notes: bold section labels ("New", "Fixed", "Try this") over wrapped
+ * list items, most important first. Kept in order; "Try this" holds tips, not changes.
+ */
+function extractSectionedReleaseNotes(note: string): ExtractedReleaseNoteItems {
+  // In HTML only tags break lines; the feed keeps the Markdown source's wrapping inside items.
+  const isHtml = /<(?:p|li|ul)\b/i.test(note);
+  const source = isHtml ? note.replace(/\s*\n\s*/g, " ") : note;
+  const items: string[] = [];
+  let section = "";
+  let current: number | null = null;
+  for (const rawLine of stripMarkup(source, true).split("\n")) {
+    const line = rawLine.trim().replace(/\s+/g, " ");
+    if (line === "") {
+      current = null;
+      continue;
+    }
+    const label = WHOLE_BOLD.exec(line);
+    if (label) {
+      section = normalizeReleaseNoteLine(label[1]!);
+      current = null;
+      continue;
+    }
+    if (/^#{1,6}\s+/.test(line) || isIgnoredReleaseNoteLine(line)) continue;
+    if (section === "try this") continue;
+    if (/^[-*]\s+/.test(line)) {
+      items.push(line.replace(/^[-*]\s+/, ""));
+      current = items.length - 1;
+    } else if (current !== null) {
+      items[current] = `${items[current]} ${line}`;
+    } else {
+      items.push(line);
+      current = items.length - 1;
+    }
+  }
+  return {
+    items: items.slice(0, MAX_RELEASE_NOTE_ITEMS_PER_GROUP).map(truncateReleaseNoteItem),
+    totalItems: items.length,
+  };
+}
+
 function extractReleaseNoteItems(note: string | null | undefined): ExtractedReleaseNoteItems {
   if (!note) return { items: [], totalItems: 0 };
+  if (SECTION_LABEL_HTML.test(note) || SECTION_LABEL_MARKDOWN.test(note)) {
+    return extractSectionedReleaseNotes(note);
+  }
 
   // Generated summaries fold GitHub's full list under this exact <details> block.
   const summaryEnd = note.search(/<details>\s*<summary>\s*Full changelog\s*<\/summary>/i);
