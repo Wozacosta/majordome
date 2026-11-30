@@ -22,6 +22,9 @@ The section for a version is also the text of its release on GitHub.
 
 - **The phone no longer shows a server's starter notes instead of yours** after you move your
   notes to it.
+- **Deleting a chat also deletes the helper chats it started,** with what they wrote, and stops
+  any that were still working on your AI account. Before, they stayed behind after the chat
+  was gone.
 
 **Try this**
 
