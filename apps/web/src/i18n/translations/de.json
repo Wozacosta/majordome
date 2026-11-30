@@ -2798,6 +2798,8 @@
   "78a04e0e625c0990": "Update fehlgeschlagen",
   "c24de5eb69373a55": "Dieser {build}-Build ignoriert {track}-Releases. Prüfe den Update-Kanal in den Einstellungen, um den Wechsel abzuschließen.",
   "b02ae45a6109c93b": "Auf dem neuesten Stand",
+  "1f5b20910bb0382e": "Update {version} herunterladen?\n\nDu entscheidest, wann neu gestartet wird.",
+  "46ca1978676eca20": "Das Update herunterladen?\n\nDu entscheidest, wann neu gestartet wird.",
   "edcda9e8ee4ccad8": "Update {version} installieren und T3 Code neu starten?\n\nLaufende Aufgaben werden unterbrochen. Stelle sicher, dass du bereit bist, bevor du fortfährst.",
   "02eba0f7cc90f759": "Update installieren und T3 Code neu starten?\n\nLaufende Aufgaben werden unterbrochen. Stelle sicher, dass du bereit bist, bevor du fortfährst.",
   "9ed4d8a1531b9631": "Automatische Updates sind in diesem Build nicht verfügbar.",

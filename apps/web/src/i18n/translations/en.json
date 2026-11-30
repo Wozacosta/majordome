@@ -2797,6 +2797,8 @@
   "78a04e0e625c0990": "Update failed",
   "c24de5eb69373a55": "This {build} build ignores {track} releases. Review the update track in Settings to finish the switch.",
   "b02ae45a6109c93b": "Up to date",
+  "1f5b20910bb0382e": "Download update {version}?\n\nYou choose when to restart.",
+  "46ca1978676eca20": "Download the update?\n\nYou choose when to restart.",
   "edcda9e8ee4ccad8": "Install update {version} and restart T3 Code?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing.",
   "02eba0f7cc90f759": "Install update and restart T3 Code?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing.",
   "9ed4d8a1531b9631": "Automatic updates are not available in this build.",

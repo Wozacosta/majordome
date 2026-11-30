@@ -195,6 +195,19 @@ export function getDesktopUpdateButtonTooltip(
   return resolve(msg("Up to date"));
 }
 
+export function getDesktopUpdateDownloadConfirmationMessage(
+  state: Pick<DesktopUpdateState, "availableVersion">,
+  resolve: MessageResolver = m,
+): string {
+  return state.availableVersion
+    ? resolve(
+        msg("Download update {version}?\n\nYou choose when to restart.", {
+          version: state.availableVersion,
+        }),
+      )
+    : resolve(msg("Download the update?\n\nYou choose when to restart."));
+}
+
 export function getDesktopUpdateInstallConfirmationMessage(
   state: Pick<DesktopUpdateState, "availableVersion" | "downloadedVersion">,
   resolve: MessageResolver = m,

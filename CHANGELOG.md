@@ -3,6 +3,17 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **The update button asks before downloading.** Pressing it used to start the download at once;
+  now it asks first, and Cancel leaves everything as it was.
+
+**Try this**
+
+- When an update is waiting, press Update at the foot of the chat list.
+
 ## 0.10.108
 
 **Fixed**

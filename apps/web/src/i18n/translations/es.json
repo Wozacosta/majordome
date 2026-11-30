@@ -2797,6 +2797,8 @@
   "78a04e0e625c0990": "Falló la actualización",
   "c24de5eb69373a55": "Esta compilación {build} ignora las versiones {track}. Revisa el canal de actualizaciones en Ajustes para terminar el cambio.",
   "b02ae45a6109c93b": "Actualizado",
+  "1f5b20910bb0382e": "¿Descargar la actualización {version}?\n\nTú eliges cuándo reiniciar.",
+  "46ca1978676eca20": "¿Descargar la actualización?\n\nTú eliges cuándo reiniciar.",
   "edcda9e8ee4ccad8": "¿Instalar la actualización {version} y reiniciar T3 Code?\n\nSe interrumpirán las tareas en curso. Asegúrate de estar listo antes de continuar.",
   "02eba0f7cc90f759": "¿Instalar la actualización y reiniciar T3 Code?\n\nSe interrumpirán las tareas en curso. Asegúrate de estar listo antes de continuar.",
   "9ed4d8a1531b9631": "Las actualizaciones automáticas no están disponibles en esta compilación.",

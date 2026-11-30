@@ -19,6 +19,7 @@ import {
   getArm64IntelBuildWarningDescription,
   getDesktopUpdateActionError,
   getDesktopUpdateButtonTooltip,
+  getDesktopUpdateDownloadConfirmationMessage,
   getDesktopUpdateDownloadedVersion,
   getDesktopUpdateIdleTooltip,
   getDesktopUpdateInstallConfirmationMessage,
@@ -305,18 +306,13 @@ function SidebarUpdateControl() {
     if (!bridge || !state) return;
     setIsActionPending(true);
 
-    if (action === "download") {
-      void downloadLocalUpdate(bridge, { notifyDownloaded: true }).finally(() =>
-        setIsActionPending(false),
-      );
-      return;
-    }
-
-    if (action === "install") {
+    if (action === "download" || action === "install") {
       let confirmed = false;
       try {
         confirmed = await ensureLocalApi().dialogs.confirm(
-          getDesktopUpdateInstallConfirmationMessage(state),
+          action === "download"
+            ? getDesktopUpdateDownloadConfirmationMessage(state)
+            : getDesktopUpdateInstallConfirmationMessage(state),
           { initialFocus: "confirm" },
         );
       } catch (error) {
@@ -332,6 +328,12 @@ function SidebarUpdateControl() {
       }
       if (!confirmed) {
         setIsActionPending(false);
+        return;
+      }
+      if (action === "download") {
+        void downloadLocalUpdate(bridge, { notifyDownloaded: true }).finally(() =>
+          setIsActionPending(false),
+        );
         return;
       }
       void installLocalUpdate(bridge).finally(() => setIsActionPending(false));

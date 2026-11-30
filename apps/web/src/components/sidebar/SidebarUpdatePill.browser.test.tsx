@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
-import { act, render } from "../../../test/render";
+import { act, render, stubGlobal } from "../../../test/render";
+import { ConfirmDialogHost } from "../ConfirmDialogHost";
 import { SidebarUpdatePill } from "./SidebarUpdatePill";
 import type { UpdateEverythingRow } from "./updateEverything.logic";
 
@@ -153,6 +154,32 @@ describe("SidebarUpdatePill label", () => {
       </ul>,
     );
     await expect.element(screen.getByText("Restart to update")).toBeVisible();
+  });
+});
+
+describe("SidebarUpdatePill download", () => {
+  it("asks before downloading, and downloads only once confirmed", async () => {
+    const update = nightlyUpdate([]);
+    const downloadUpdate = vi.fn(async () => ({ accepted: true, completed: false, state: update }));
+    using _bridge = stubGlobal("desktopBridge", { downloadUpdate });
+    setup(update);
+    await using screen = await render(
+      <>
+        <SidebarUpdatePill />
+        <ConfirmDialogHost />
+      </>,
+    );
+    const updateButton = screen.getByRole("button", { name: /0\.0\.50-nightly\.2/ });
+
+    await updateButton.click();
+    await expect.element(page.getByText("Download update 0.0.50-nightly.2?")).toBeVisible();
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    expect(downloadUpdate).not.toHaveBeenCalled();
+
+    await updateButton.click();
+    await page.getByRole("button", { name: "Confirm", exact: true }).click();
+    await vi.waitFor(() => expect(downloadUpdate).toHaveBeenCalledOnce());
   });
 });
 

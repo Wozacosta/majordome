@@ -213,7 +213,8 @@ The landing page and the README show a short version of this list.
   notes of an update), the guides, and Report a problem, which fills in your version and what you
   run the app on and nothing else.
 - **An update button that says "Update".** A waiting version shows as a tinted, labelled button
-  at the foot of the chat list. T3 Code shows a small icon.
+  at the foot of the chat list, and asks before it downloads anything. T3 Code shows a small icon
+  that starts the download on the first press.
 
 ## What Majordome leaves out
 
