@@ -437,7 +437,11 @@ const layerHttpServer = Layer.unwrap(
     return NodeHttpServer.layer(
       () => {
         const server = rejectRequestsUntilServing(
-          keepIdleConnections(guardHttpResponseWriteErrors(NodeHttp.createServer())),
+          // Node's 5-minute default cuts off a notes move over a slow upload (HTTP 408).
+          // Headers still have to arrive within headersTimeout.
+          keepIdleConnections(
+            guardHttpResponseWriteErrors(NodeHttp.createServer({ requestTimeout: 30 * 60_000 })),
+          ),
           () => Ref.getUnsafe(migrationProgress.current),
         );
         if (config.privateNetworkOnly) {
