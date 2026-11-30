@@ -24,6 +24,19 @@ export const MAJORDOME_TOPIC_ICONS = [
   "leaf",
   "car",
   "lightbulb",
+  "shirt",
+  "shopping-bag",
+  "film",
+  "camera",
+  "palette",
+  "gamepad",
+  "paw-print",
+  "atom",
+  "calendar",
+  "gift",
+  "trophy",
+  "newspaper",
+  "wrench",
 ] as const;
 export const MajordomeTopicIcon = Schema.Literals(MAJORDOME_TOPIC_ICONS);
 export type MajordomeTopicIcon = typeof MajordomeTopicIcon.Type;
@@ -36,7 +49,10 @@ export const MajordomeVaultTopic = Schema.Struct({
   id: TrimmedNonEmptyString,
   title: TrimmedNonEmptyString,
   folder: TrimmedNonEmptyString,
-  /** Chosen by the owner; without one, the sidebar picks one from the title and folder. */
+  /**
+   * Chosen by the owner, or by a model when the title and folder name none of the icons. Without
+   * one, the sidebar picks one from the title and folder.
+   */
   icon: Schema.optional(MajordomeTopicIcon),
   /** Set once the owner marked the topic as finished; it then leaves the sidebar's list. */
   finishedAt: Schema.optional(Schema.String),

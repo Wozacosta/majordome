@@ -1,28 +1,41 @@
 import IconArrowUpCircle from "@tabler/icons-react-native/IconArrowUpCircle";
+import IconAtom from "@tabler/icons-react-native/IconAtom";
 import IconBarbell from "@tabler/icons-react-native/IconBarbell";
 import IconBook from "@tabler/icons-react-native/IconBook";
 import IconBriefcase from "@tabler/icons-react-native/IconBriefcase";
 import IconBulb from "@tabler/icons-react-native/IconBulb";
+import IconCalendar from "@tabler/icons-react-native/IconCalendar";
+import IconCamera from "@tabler/icons-react-native/IconCamera";
 import IconCar from "@tabler/icons-react-native/IconCar";
 import IconChevronDown from "@tabler/icons-react-native/IconChevronDown";
 import IconChevronUp from "@tabler/icons-react-native/IconChevronUp";
 import IconCode from "@tabler/icons-react-native/IconCode";
 import IconCreditCard from "@tabler/icons-react-native/IconCreditCard";
 import IconCurrencyBitcoin from "@tabler/icons-react-native/IconCurrencyBitcoin";
+import IconDeviceGamepad2 from "@tabler/icons-react-native/IconDeviceGamepad2";
 import IconDots from "@tabler/icons-react-native/IconDots";
 import IconEdit from "@tabler/icons-react-native/IconEdit";
+import IconGift from "@tabler/icons-react-native/IconGift";
 import IconHash from "@tabler/icons-react-native/IconHash";
 import IconHeartbeat from "@tabler/icons-react-native/IconHeartbeat";
 import IconHome from "@tabler/icons-react-native/IconHome";
 import IconLanguage from "@tabler/icons-react-native/IconLanguage";
 import IconLeaf from "@tabler/icons-react-native/IconLeaf";
 import IconMessageCircle from "@tabler/icons-react-native/IconMessageCircle";
+import IconMovie from "@tabler/icons-react-native/IconMovie";
 import IconMusic from "@tabler/icons-react-native/IconMusic";
+import IconNews from "@tabler/icons-react-native/IconNews";
+import IconPalette from "@tabler/icons-react-native/IconPalette";
+import IconPaw from "@tabler/icons-react-native/IconPaw";
 import IconPencil from "@tabler/icons-react-native/IconPencil";
 import IconPlane from "@tabler/icons-react-native/IconPlane";
 import IconReceipt from "@tabler/icons-react-native/IconReceipt";
 import IconRefresh from "@tabler/icons-react-native/IconRefresh";
+import IconShirt from "@tabler/icons-react-native/IconShirt";
+import IconShoppingBag from "@tabler/icons-react-native/IconShoppingBag";
+import IconTool from "@tabler/icons-react-native/IconTool";
 import IconToolsKitchen2 from "@tabler/icons-react-native/IconToolsKitchen2";
+import IconTrophy from "@tabler/icons-react-native/IconTrophy";
 import IconUsers from "@tabler/icons-react-native/IconUsers";
 import IconWalk from "@tabler/icons-react-native/IconWalk";
 import type { Icon } from "@tabler/icons-react-native/types";
@@ -51,6 +64,19 @@ const ICONS: Partial<Record<SFSymbol, Icon>> = {
   "leaf.fill": IconLeaf,
   "car.fill": IconCar,
   "lightbulb.fill": IconBulb,
+  "tshirt.fill": IconShirt,
+  "bag.fill": IconShoppingBag,
+  "film.fill": IconMovie,
+  "camera.fill": IconCamera,
+  "paintpalette.fill": IconPalette,
+  "gamecontroller.fill": IconDeviceGamepad2,
+  "pawprint.fill": IconPaw,
+  atom: IconAtom,
+  calendar: IconCalendar,
+  "gift.fill": IconGift,
+  "trophy.fill": IconTrophy,
+  "newspaper.fill": IconNews,
+  "wrench.and.screwdriver.fill": IconTool,
   ellipsis: IconDots,
   "arrow.triangle.2.circlepath": IconRefresh,
   "bubble.left.fill": IconMessageCircle,

@@ -27,6 +27,19 @@ export const TOPIC_SYMBOLS: Record<MajordomeTopicIcon, SFSymbol> = {
   leaf: "leaf.fill",
   car: "car.fill",
   lightbulb: "lightbulb.fill",
+  shirt: "tshirt.fill",
+  "shopping-bag": "bag.fill",
+  film: "film.fill",
+  camera: "camera.fill",
+  palette: "paintpalette.fill",
+  gamepad: "gamecontroller.fill",
+  "paw-print": "pawprint.fill",
+  atom: "atom",
+  calendar: "calendar",
+  gift: "gift.fill",
+  trophy: "trophy.fill",
+  newspaper: "newspaper.fill",
+  wrench: "wrench.and.screwdriver.fill",
 };
 
 export const TONE_COLORS: Record<TopicTone, string> = {

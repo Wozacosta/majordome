@@ -146,6 +146,8 @@ const setUp = Effect.fn("test.setUp")(function* (
     readonly defaultModel?: ModelSelection | null;
     /** What the model answers when asked for a folder; without it, no provider is ready. */
     readonly folderAnswer?: string;
+    /** What the model answers when asked for an icon; without it, no provider is ready. */
+    readonly iconAnswer?: string;
   } = {},
 ) {
   const fs = yield* FileSystem.FileSystem;
@@ -204,14 +206,17 @@ const setUp = Effect.fn("test.setUp")(function* (
           Layer.mock(TextGeneration.TextGeneration)({
             generateTranscriptionPostProcessing: (input) => {
               prompts.push(input.prompt);
-              return options.folderAnswer === undefined
+              const answer = input.prompt.startsWith("Choose the icon")
+                ? options.iconAnswer
+                : options.folderAnswer;
+              return answer === undefined
                 ? Effect.fail(
                     new TextGenerationError({
                       operation: "generateTranscriptionPostProcessing",
                       detail: "No provider instance registered.",
                     }),
                   )
-                : Effect.succeed({ transcription: options.folderAnswer });
+                : Effect.succeed({ transcription: answer });
             },
           }),
         ),
@@ -891,6 +896,47 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("MajordomeTopics"
         yield* noProvider.service.suggestFolder({ ...input, projectId: codeProject }),
         fallback,
       );
+    }),
+  );
+
+  it.effect("asks a model for the icon of a topic whose name the keywords miss", () =>
+    Effect.gen(function* () {
+      const { service, vault, fs, prompts } = yield* setUp({ iconAnswer: "Shirt\n" });
+      const styled = yield* service.create({
+        projectId: vaultProject,
+        title: "Fasion",
+        folder: "projects/fasion",
+        createFolder: true,
+      });
+      assert.equal(styled.icon, "shirt");
+      assert.include(prompts[0], "Fasion");
+      assert.include(prompts[0], "projects/fasion");
+      assert.include(
+        yield* fs.readFileString(`${vault}/.majordome/topics.json`),
+        '"icon": "shirt"',
+      );
+
+      // The keywords already name one: no model.
+      const fitness = yield* service.create({
+        projectId: vaultProject,
+        title: "Fitness",
+        folder: "personal/fitness",
+        createFolder: false,
+      });
+      assert.isUndefined(fitness.icon);
+      assert.lengthOf(prompts, 1);
+    }),
+  );
+
+  it.effect("leaves the icon to the keywords when the model answers none or nothing usable", () =>
+    Effect.gen(function* () {
+      const input = { projectId: vaultProject, folder: "projects/atlas", createFolder: true };
+      const none = yield* setUp({ iconAnswer: "hash" });
+      assert.isUndefined((yield* none.service.create({ ...input, title: "Atlas" })).icon);
+      const unknown = yield* setUp({ iconAnswer: "rocket" });
+      assert.isUndefined((yield* unknown.service.create({ ...input, title: "Atlas" })).icon);
+      const noProvider = yield* setUp();
+      assert.isUndefined((yield* noProvider.service.create({ ...input, title: "Atlas" })).icon);
     }),
   );
 });

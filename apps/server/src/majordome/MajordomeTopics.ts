@@ -30,11 +30,13 @@ import {
   type MajordomeTopicsInput,
   type MajordomeTopicsResult,
   type MajordomeUpdateTopicInput,
+  type MajordomeTopicIcon,
   type MajordomeVaultTopic,
   type MessageId,
   type OrchestrationV2ServerCommand,
   ThreadId,
 } from "@t3tools/contracts";
+import { autoTopicIcon } from "@t3tools/shared/majordomeTopicIcons";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { defaultTopicFolder } from "@t3tools/shared/topicFolder";
 import * as Cause from "effect/Cause";
@@ -72,6 +74,11 @@ import {
   writeTopicThreadsState,
 } from "./topicThreads.ts";
 import { folderOfReady, READY_TOPICS, topicOfReady } from "./readyMade.ts";
+import {
+  buildTopicIconPrompt,
+  resolveTopicIconAnswer,
+  type TopicIconRequest,
+} from "./topicIconSuggestion.ts";
 import { pickTopicPreview, type TopicPreviewMessage } from "./topicPreview.ts";
 import { normalizeTopicFolder, readVaultLayout, type VaultLayout } from "./vaultConfig.ts";
 import { NOT_A_VAULT_KNOWLEDGE, readChatKnowledge } from "./vaultContext.ts";
@@ -171,6 +178,8 @@ const KEY_NOTES = ["log.md", "README.md", "index.md"] as const;
 const PREVIEW_MESSAGE_WINDOW = 4;
 /** The dialog waits on this, and a provider CLI takes a few seconds just to start. */
 const FOLDER_SUGGESTION_TIMEOUT = "8 seconds";
+/** Adding a topic waits on this; a topic still without one is asked about again in the background. */
+const ICON_SUGGESTION_TIMEOUT = "8 seconds";
 
 const fail = (message: string) => Effect.fail(new MajordomeTopicsError({ message }));
 
@@ -192,6 +201,11 @@ const make = Effect.gen(function* () {
   const statePath = topicThreadsStatePath(path, config.stateDir);
   // One change at a time, so two quick edits never write over each other.
   const lock = yield* Semaphore.make(1);
+  const serviceScope = yield* Effect.scope;
+  /** Topics a model was asked to give an icon since the server started, so a miss is not asked again. */
+  const iconAsked = new Set<string>();
+  const iconKey = (projectId: string, topic: TopicIconRequest) =>
+    JSON.stringify([projectId, topic.title, topic.folder]);
 
   const provideFs = <A, E>(effect: Effect.Effect<A, E, FileSystem.FileSystem | Path.Path>) =>
     effect.pipe(
@@ -444,6 +458,11 @@ const make = Effect.gen(function* () {
       }
       const vaultRoot = vault.project.workspaceRoot;
       const topics = yield* provideFs(readVaultTopics(vaultRoot));
+      const unpicked = topics.filter((topic) => needsIcon(input.projectId, topic));
+      if (unpicked.length > 0) {
+        for (const topic of unpicked) iconAsked.add(iconKey(input.projectId, topic));
+        yield* Effect.forkIn(fillIcons(input.projectId, vaultRoot, unpicked), serviceScope);
+      }
       const state = yield* projectState(input.projectId);
       const folders = yield* provideFs(listVaultFolders(vaultRoot));
       const suggestions = suggestionsFor(vault.layout, folders, topics);
@@ -506,8 +525,96 @@ const make = Effect.gen(function* () {
     Effect.orElseSucceed((): MajordomeChatKnowledgeResult => NOT_A_VAULT_KNOWLEDGE),
   );
 
+  /** One of the icons, from a model, for a topic the keyword rules leave on `hash`. Null without an answer. */
+  const suggestIcon = Effect.fn("MajordomeTopics.suggestIcon")(
+    function* (projectId: MajordomeTopicsInput["projectId"], request: TopicIconRequest) {
+      iconAsked.add(iconKey(projectId, request));
+      // Providers run in a working directory; this one must not read or change the notes.
+      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "majordome-topic-icon-" });
+      const generated = yield* textGeneration.generateTranscriptionPostProcessing({
+        cwd,
+        prompt: buildTopicIconPrompt(request),
+        modelSelection: resolveProjectSettings(yield* settings.getSettings, projectId).settings
+          .textGenerationModelSelection,
+      });
+      const icon = resolveTopicIconAnswer(generated.transcription);
+      return icon === "hash" ? null : icon;
+    },
+    Effect.scoped,
+    Effect.timeoutOption(ICON_SUGGESTION_TIMEOUT),
+    Effect.map(Option.getOrNull),
+    Effect.catchCause((cause) =>
+      Cause.hasInterruptsOnly(cause)
+        ? Effect.interrupt
+        : Effect.logDebug("Topic icon suggestion failed", { cause }).pipe(Effect.as(null)),
+    ),
+  );
+
+  const needsIcon = (projectId: string, topic: MajordomeVaultTopic) =>
+    topic.icon === undefined &&
+    autoTopicIcon(topic.title, topic.folder) === "hash" &&
+    !iconAsked.has(iconKey(projectId, topic));
+
+  /** Gives topics from before icons were picked by a model one, one at a time, in the background. */
+  const fillIcons = (
+    projectId: MajordomeTopicsInput["projectId"],
+    vaultRoot: string,
+    unpicked: ReadonlyArray<MajordomeVaultTopic>,
+  ) =>
+    Effect.forEach(
+      unpicked,
+      (topic) =>
+        Effect.gen(function* () {
+          const icon = yield* suggestIcon(projectId, topic);
+          if (icon === null) return;
+          yield* lock.withPermits(1)(
+            Effect.gen(function* () {
+              const topics = yield* provideFs(readVaultTopics(vaultRoot));
+              const current = topics.find((candidate) => candidate.id === topic.id);
+              // The owner may have picked one, or renamed the topic, while the model thought.
+              if (
+                current === undefined ||
+                current.icon !== undefined ||
+                current.title !== topic.title ||
+                current.folder !== topic.folder
+              ) {
+                return;
+              }
+              yield* writeTopics(
+                vaultRoot,
+                topics.map((candidate) =>
+                  candidate === current ? { ...current, icon } : candidate,
+                ),
+              );
+            }),
+          );
+        }),
+      { discard: true },
+    ).pipe(
+      Effect.catchCause((cause) =>
+        Cause.hasInterruptsOnly(cause)
+          ? Effect.interrupt
+          : Effect.logDebug("Filling topic icons failed", { cause }),
+      ),
+    );
+
   const create: MajordomeTopics["Service"]["create"] = Effect.fn("MajordomeTopics.create")(
     function* (input) {
+      const folder = normalizeTopicFolder(input.folder);
+      // Asked before taking the lock: other changes to the topics need not wait on a model.
+      const icon =
+        input.readyMade !== undefined ||
+        folder === null ||
+        autoTopicIcon(input.title, folder) !== "hash"
+          ? null
+          : yield* suggestIcon(input.projectId, { title: input.title, folder });
+      return yield* addTopic(input, icon);
+    },
+    Effect.mapError(toTopicsError("Could not add this topic.")),
+  );
+
+  const addTopic = Effect.fn("MajordomeTopics.addTopic")(
+    function* (input: MajordomeCreateTopicInput, picked: MajordomeTopicIcon | null) {
       const { project, layout } = yield* requireVault(input.projectId);
       const vaultRoot = project.workspaceRoot;
       const topics = yield* provideFs(readVaultTopics(vaultRoot));
@@ -536,7 +643,7 @@ const make = Effect.gen(function* () {
         id: newTopicId(input.title, new Set(topics.map((candidate) => candidate.id))),
         title: input.title,
         folder,
-        ...(ready === undefined ? {} : { icon: ready.icon }),
+        ...(ready === undefined ? (picked === null ? {} : { icon: picked }) : { icon: ready.icon }),
       };
       yield* writeTopics(vaultRoot, [...topics, topic]);
       const adopted = input.threadId;
@@ -550,7 +657,6 @@ const make = Effect.gen(function* () {
       return yield* viewOf(vaultRoot, topic, yield* projectState(input.projectId));
     },
     (effect) => lock.withPermits(1)(effect),
-    Effect.mapError(toTopicsError("Could not add this topic.")),
   );
 
   /** What the owner first wrote in the thread, looked for among its first few messages only. */
@@ -640,6 +746,8 @@ const make = Effect.gen(function* () {
       }
       const { icon: _previousIcon, finishedAt: previousFinishedAt, ...rest } = topic;
       const icon = input.icon === undefined ? topic.icon : (input.icon ?? undefined);
+      // "Automatic" lets the model pick again when the title names none of the icons.
+      if (input.icon === null) iconAsked.delete(iconKey(input.projectId, { title, folder }));
       const finishedAt =
         input.finished === true
           ? (previousFinishedAt ?? DateTime.formatIso(yield* DateTime.now))

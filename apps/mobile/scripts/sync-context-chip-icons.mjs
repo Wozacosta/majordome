@@ -71,6 +71,19 @@ const topicIcons = {
   leaf: "leaf",
   car: "car",
   lightbulb: "lightbulb",
+  shirt: "shirt",
+  "shopping-bag": "shopping-bag",
+  film: "film",
+  camera: "camera",
+  palette: "palette",
+  gamepad: "gamepad-2",
+  "paw-print": "paw-print",
+  atom: "atom",
+  calendar: "calendar",
+  gift: "gift",
+  trophy: "trophy",
+  newspaper: "newspaper",
+  wrench: "wrench",
 };
 
 async function lucideSvg(name) {

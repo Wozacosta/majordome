@@ -5,10 +5,23 @@ The section for a version is also the text of its release on GitHub.
 
 ## Next
 
+**New**
+
+- **New topics get their own icon.** When a topic's name says nothing plain, your AI picks the
+  icon, so a topic called "Fasion" wears a shirt instead of a "#". Topics that still show a "#"
+  get one too, the next time the list opens.
+- **Thirteen more topic icons:** clothes, shopping, film and video, photos, art, games, pets,
+  science, events, gifts, goals, news and repairs.
+
 **Fixed**
 
 - **Moving a large notes folder to a server no longer stops after five minutes.** Over a slow
   connection the copy used to end with "The new server could not do that."
+
+**Try this**
+
+- Add a topic with a name no word list would know, like a YouTube channel's, and see the icon
+  it gets. Choose "Change icon" in a topic's ⋯ menu to see the new ones.
 
 ## 0.10.112
 
