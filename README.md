@@ -101,6 +101,19 @@ No lock-in.
       Money, Meals, Trips: one chat, its notes, its routines.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="site/img/library.webp" alt="The Library page"><br>
+      <b>Every file, in one Library.</b><br>
+      What you keep with your notes and attach in chats, by topic. Pictures show as themselves.
+    </td>
+    <td width="50%" valign="top">
+      <img src="site/img/keys.webp" alt="The Passwords and keys page"><br>
+      <b>Passwords it uses, never sees.</b><br>
+      Save a key or a password once. The assistant uses it without it showing in the chat.
+      <a href="docs/user/secrets.md">How keys are kept</a>
+    </td>
+  </tr>
 </table>
 
 ## Private files and passwords, kept locked
