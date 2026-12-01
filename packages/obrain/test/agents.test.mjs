@@ -91,6 +91,7 @@ describe("launch arguments", () => {
     assert.deepStrictEqual(args("opencode", "morning"), ["--prompt", "Use the morning skill."]);
     assert.deepStrictEqual(args("gemini", "morning"), ["-i", "Use the morning skill."]);
     assert.deepStrictEqual(args("cursor", "morning"), ["Use the morning skill."]);
+    assert.deepStrictEqual(args("vibe", "morning"), ["/morning"]);
     for (const a of AGENTS) assert.deepStrictEqual(a.args(), [], a.id);
   });
 });

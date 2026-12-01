@@ -17,6 +17,8 @@ const say = (skill) => `Use the ${skill} skill.`;
  * - Gemini CLI reads GEMINI.md by default, so the brain gets one that imports AGENTS.md.
  * - Cursor keeps global rules in its settings, not a file: no global block.
  * - OpenCode falls back to ~/.claude/CLAUDE.md when it has no AGENTS.md of its own.
+ * - Mistral Vibe reads the brain's AGENTS.md and skills once the folder is trusted, which
+ *   it asks the first time it opens there.
  *
  * configDir: the agent counts as set up on this machine when it exists.
  * globalFile: its user-wide instructions file, where the `## obrain` block goes.
@@ -72,6 +74,15 @@ export const AGENTS = [
     globalFile: (dir) => path.join(dir, "GEMINI.md"),
     args: (skill) => (skill ? ["-i", say(skill)] : []),
     install: "npm install -g @google/gemini-cli",
+  },
+  {
+    id: "vibe",
+    label: "Mistral Vibe",
+    bins: () => ["vibe", home(".local", "bin", "vibe")],
+    configDir: () => process.env.VIBE_HOME || home(".vibe"),
+    globalFile: (dir) => path.join(dir, "AGENTS.md"),
+    args: (skill) => (skill ? [`/${skill}`] : []),
+    install: "curl -LsSf https://mistral.ai/vibe/install.sh | bash",
   },
 ];
 

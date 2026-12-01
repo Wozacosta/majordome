@@ -1,7 +1,7 @@
 {
   "name": "obrain",
-  "version": "2026.12.1",
-  "description": "Wire an Obsidian vault to your AI agent (Claude Code, Codex, Cursor, OpenCode, Gemini CLI) with one command, then run your day from a small menu. Local, private, compounds over time.",
+  "version": "2026.12.2",
+  "description": "Wire an Obsidian vault to your AI agent (Claude Code, Codex, Cursor, OpenCode, Gemini CLI, Mistral Vibe) with one command, then run your day from a small menu. Local, private, compounds over time.",
   "bin": {
     "obrain": "./bin/obrain.js"
   },
@@ -10,6 +10,8 @@
     "claude",
     "claude-code",
     "codex",
+    "mistral",
+    "mistral-vibe",
     "pkm",
     "ai",
     "notes",

@@ -5,7 +5,7 @@
 **Stop re-explaining yourself to AI every session.**
 
 obrain wires [Obsidian](https://obsidian.md) into your AI agent: [Claude Code](https://claude.ai/code),
-[Codex](https://github.com/openai/codex), Cursor, OpenCode or Gemini CLI. Your notes, files and
+[Codex](https://github.com/openai/codex), Cursor, OpenCode, Gemini CLI or Mistral Vibe. Your notes, files and
 projects live in one folder, and the agent reads it before you type a word.
 
 It's also the brain behind Majordome, the T3 Code fork that runs your day from that same vault.
@@ -67,8 +67,8 @@ Run `npx obrain` again and you get the menu above: what's waiting for you, and o
 start the day. **Start my day** opens your agent in your brain on the `morning` skill, which
 creates today's note, reads anything new in `drop/` and flags overdue todos.
 
-obrain opens whichever agent CLI you have: `claude`, `codex`, `cursor-agent`, `opencode` or
-`gemini`. With more than one, it asks once and remembers; **Switch agent** in the menu, or
+obrain opens whichever agent CLI you have: `claude`, `codex`, `cursor-agent`, `opencode`,
+`gemini` or `vibe`. With more than one, it asks once and remembers; **Switch agent** in the menu, or
 `npx obrain agent codex`, changes it.
 
 Every menu item is also a command:
@@ -77,7 +77,7 @@ Every menu item is also a command:
 | --- | --- |
 | `npx obrain morning` | Open your agent in your brain and run `morning` |
 | `npx obrain start` | Open your agent in your brain |
-| `npx obrain agent [name]` | Pick the agent obrain opens: `claude`, `codex`, `cursor`, `opencode`, `gemini` |
+| `npx obrain agent [name]` | Pick the agent obrain opens: `claude`, `codex`, `cursor`, `opencode`, `gemini`, `vibe` |
 | `npx obrain open` | Open your brain in Obsidian |
 | `npx obrain drop <files...>` | Copy files or folders into `drop/` |
 | `npx obrain status` | Health check: apps, skills, today's note, todos |
@@ -103,15 +103,15 @@ Add `--yes` to skip every question (handy in scripts) and `--no-install` to neve
 | `/digest` | Reads a folder of files (PDFs, docs, images) and writes markdown summaries. |
 | `/import-vault` | Pulls notes from another Obsidian vault into this brain. |
 
-Type them as `/name` in Claude Code or `$name` in Codex, or don't type them at all: the agent
+Type them as `/name` in Claude Code and Mistral Vibe or `$name` in Codex, or don't type them at all: the agent
 picks the right one when you say "start my day", "add a todo" or "save this session".
 
-The skills live in your brain's `.agents/skills/`, where Codex, Cursor, OpenCode and Gemini CLI
-find them; `.claude/skills` is a symlink to it for Claude Code. That way `/brain-setup` tailors
+The skills live in your brain's `.agents/skills/`, where Codex, Cursor, OpenCode, Gemini CLI and
+Mistral Vibe find them; `.claude/skills` is a symlink to it for Claude Code. That way `/brain-setup` tailors
 one copy to your folders. During setup you can also have your agents load your brain in every
 session, wherever you start them: obrain adds a short `## obrain` block to the global
 instructions of each agent you've set up (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`,
-`~/.config/opencode/AGENTS.md`, `~/.gemini/GEMINI.md`). Cursor keeps its global rules in its
+`~/.config/opencode/AGENTS.md`, `~/.gemini/GEMINI.md`, `~/.vibe/AGENTS.md`). Cursor keeps its global rules in its
 settings, so there it loads only inside the brain.
 
 ## Bring in your files
@@ -152,8 +152,9 @@ Then tell your agent: *"digest and sort drop/"*.
 - [Obsidian](https://obsidian.md) (free). The wizard installs it if it's missing: Homebrew on
   macOS, Flatpak on Linux.
 - At least one agent CLI: [Claude Code](https://claude.ai/code), [Codex](https://github.com/openai/codex),
-  [Cursor CLI](https://cursor.com/cli), [OpenCode](https://opencode.ai) or
-  [Gemini CLI](https://geminicli.com). With none, the wizard offers to install Claude Code or Codex.
+  [Cursor CLI](https://cursor.com/cli), [OpenCode](https://opencode.ai),
+  [Gemini CLI](https://geminicli.com) or [Mistral Vibe](https://github.com/mistralai/mistral-vibe).
+  With none, the wizard offers to install Claude Code or Codex.
 
 ## Uninstall
 
