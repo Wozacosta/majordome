@@ -203,6 +203,21 @@ export const MajordomeTopicRefInput = Schema.Struct({
 });
 export type MajordomeTopicRefInput = typeof MajordomeTopicRefInput.Type;
 
+/** What deleting a topic's notes would lose. */
+export const MajordomeTopicNotesSummary = Schema.Struct({
+  /** A few plain lines from a model that read the notes; null when it gave none in time. */
+  summary: Schema.NullOr(Schema.String),
+  /** The files in the folder that are not notes: documents, pictures. */
+  otherFiles: Schema.Number,
+});
+export type MajordomeTopicNotesSummary = typeof MajordomeTopicNotesSummary.Type;
+
+export const MajordomeDeleteTopicResult = Schema.Struct({
+  /** The saved step that deleted the notes, for "Undo this"; null when the notes kept no history. */
+  undoCommit: Schema.NullOr(Schema.String),
+});
+export type MajordomeDeleteTopicResult = typeof MajordomeDeleteTopicResult.Type;
+
 export const MajordomeOpenTopicInput = Schema.Struct({
   ...MajordomeTopicRefInput.fields,
   /** Starts another chat about the topic, apart from its conversation. */

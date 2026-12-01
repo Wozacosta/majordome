@@ -28,7 +28,9 @@ import * as ThreadManagementService from "../orchestration-v2/ThreadManagementSe
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
+import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as MajordomeTopics from "./MajordomeTopics.ts";
+import { undoVaultCommit } from "./vaultHistory.ts";
 import * as VaultLock from "./VaultLock.ts";
 
 const vaultProject = ProjectId.make("vault-project");
@@ -148,6 +150,8 @@ const setUp = Effect.fn("test.setUp")(function* (
     readonly folderAnswer?: string;
     /** What the model answers when asked for an icon; without it, no provider is ready. */
     readonly iconAnswer?: string;
+    /** What the model answers when asked what deleting a topic's notes would lose. */
+    readonly notesAnswer?: string;
   } = {},
 ) {
   const fs = yield* FileSystem.FileSystem;
@@ -208,7 +212,9 @@ const setUp = Effect.fn("test.setUp")(function* (
               prompts.push(input.prompt);
               const answer = input.prompt.startsWith("Choose the icon")
                 ? options.iconAnswer
-                : options.folderAnswer;
+                : input.prompt.startsWith("The owner of a personal notes app is about to delete")
+                  ? options.notesAnswer
+                  : options.folderAnswer;
               return answer === undefined
                 ? Effect.fail(
                     new TextGenerationError({
@@ -220,6 +226,7 @@ const setUp = Effect.fn("test.setUp")(function* (
             },
           }),
         ),
+        Layer.provide(gitLayer),
         Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "majordome-topics-" })),
         Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
       ),
@@ -227,6 +234,22 @@ const setUp = Effect.fn("test.setUp")(function* (
   );
   return { service, fake, vault, fs, prompts };
 });
+
+const gitLayer = GitVcsDriver.layer.pipe(
+  Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "majordome-topics-git-" })),
+  Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+);
+
+/** Runs git in the vault as its owner would, and fails the test when git does. */
+const gitIn = (cwd: string) => (args: ReadonlyArray<string>) =>
+  Effect.gen(function* () {
+    const git = yield* GitVcsDriver.GitVcsDriver;
+    return (yield* git.execute({
+      operation: "test.git",
+      cwd,
+      args: ["-c", "user.name=Ana Costa", "-c", "user.email=ana@example.com", ...args],
+    })).stdout;
+  }).pipe(Effect.provide(gitLayer));
 
 const errorMessage = <A, E extends { readonly message: string }>(exit: Exit.Exit<A, E>) =>
   Exit.isFailure(exit)
@@ -464,8 +487,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("MajordomeTopics"
       const { service, fake } = yield* setUp();
       const create = (title: string, folder: string) =>
         service.create({ projectId: vaultProject, title, folder, createFolder: true });
-      const fitness = yield* create("Fitness", "projects/fitness");
       const money = yield* create("Money", "projects/money");
+      const fitness = yield* create("Fitness", "projects/fitness");
       const main = yield* service.open({ projectId: vaultProject, topicId: fitness.id });
 
       const side = yield* service.open({
@@ -702,6 +725,153 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("MajordomeTopics"
       assert.deepEqual((yield* service.list({ projectId: vaultProject })).topics, []);
       assert.isNull(fake.threads.get(chatId)!.autoSettleDisabledAt);
       assert.equal(yield* fs.readFileString(`${vault}/personal/fitness/log.md`), "- Ran 5k\n");
+    }),
+  );
+
+  it.effect("deletes a topic's notes as one saved step, and an undo brings all of it back", () =>
+    Effect.gen(function* () {
+      const { service, fake, vault, fs } = yield* setUp();
+      const git = gitIn(vault);
+      const topic = yield* service.create({
+        projectId: vaultProject,
+        title: "Fitness",
+        folder: "personal/fitness",
+        createFolder: false,
+      });
+      yield* fs.writeFileString(`${vault}/personal/fitness/plan.pdf`, "pdf");
+      yield* git(["init", "--quiet", "-b", "main"]);
+      yield* git(["add", "--all"]);
+      yield* git(["commit", "--quiet", "--message", "Notes"]);
+      const { threadId } = yield* service.open({ projectId: vaultProject, topicId: topic.id });
+
+      const { undoCommit } = yield* service.removeWithNotes({
+        projectId: vaultProject,
+        topicId: topic.id,
+      });
+      assert.isFalse(yield* fs.exists(`${vault}/personal/fitness`));
+      assert.deepEqual((yield* service.list({ projectId: vaultProject })).topics, []);
+      assert.isNull(fake.threads.get(threadId)!.autoSettleDisabledAt);
+      // Other notes are untouched, and nothing is left unsaved for the next save to pick up.
+      assert.equal(yield* fs.readFileString(`${vault}/projects/flat-move/visas.md`), "# Visas\n");
+      assert.equal((yield* git(["status", "--porcelain"])).trim(), "");
+      assert.include(
+        yield* git(["log", "-1", "--format=%an: %s"]),
+        "Majordome: Removed the topic “Fitness” and its notes",
+      );
+
+      assert.isNotNull(undoCommit);
+      const undone = yield* undoVaultCommit({ cwd: vault, commit: undoCommit! }).pipe(
+        Effect.provide(gitLayer),
+      );
+      assert.equal(undone.status, "undone");
+      assert.equal(yield* fs.readFileString(`${vault}/personal/fitness/log.md`), "- Ran 5k\n");
+      assert.equal(yield* fs.readFileString(`${vault}/personal/fitness/plan.pdf`), "pdf");
+      const [back] = (yield* service.list({ projectId: vaultProject })).topics;
+      assert.equal(back?.title, "Fitness");
+      // The topic gets its own conversation back, not a new empty one.
+      assert.equal(
+        (yield* service.open({ projectId: vaultProject, topicId: topic.id })).threadId,
+        threadId,
+      );
+      assert.isNotNull(fake.threads.get(threadId)!.autoSettleDisabledAt);
+    }),
+  );
+
+  it.effect("deletes notes that were never saved, with nothing to undo", () =>
+    Effect.gen(function* () {
+      const { service, vault, fs } = yield* setUp();
+      const topic = yield* service.create({
+        projectId: vaultProject,
+        title: "Fitness",
+        folder: "personal/fitness",
+        createFolder: false,
+      });
+      assert.deepEqual(
+        yield* service.removeWithNotes({ projectId: vaultProject, topicId: topic.id }),
+        { undoCommit: null },
+      );
+      assert.isFalse(yield* fs.exists(`${vault}/personal/fitness`));
+      assert.isTrue(yield* fs.exists(`${vault}/personal`));
+    }),
+  );
+
+  it.effect(
+    "refuses to delete a folder another topic keeps its notes in, or one no topic may have",
+    () =>
+      Effect.gen(function* () {
+        const { service, vault, fs } = yield* setUp();
+        const add = (title: string, folder: string) =>
+          service.create({ projectId: vaultProject, title, folder, createFolder: true });
+        const personal = yield* add("Personal", "personal");
+        yield* add("Fitness", "personal/fitness");
+        const nested = yield* service
+          .removeWithNotes({ projectId: vaultProject, topicId: personal.id })
+          .pipe(Effect.exit);
+        assert.equal(
+          errorMessage(nested),
+          "Fitness keeps its notes inside personal. Remove or move it first.",
+        );
+        assert.isTrue(yield* fs.exists(`${vault}/personal/fitness/log.md`));
+
+        // A list edited by hand cannot point the deletion outside a topic's folder.
+        yield* fs.writeFileString(
+          `${vault}/.majordome/topics.json`,
+          JSON.stringify({ topics: [{ id: "all", title: "All", folder: "daily" }] }),
+        );
+        const [edited] = (yield* service.list({ projectId: vaultProject })).topics;
+        const outside = yield* service
+          .removeWithNotes({ projectId: vaultProject, topicId: edited!.id })
+          .pipe(Effect.exit);
+        assert.equal(errorMessage(outside), "daily is not a folder Majordome can delete.");
+        assert.isTrue(yield* fs.exists(`${vault}/daily/2026-11-15.md`));
+      }),
+  );
+
+  it.effect("says what deleting a topic's notes would lose, from a model that read them", () =>
+    Effect.gen(function* () {
+      const { service, vault, fs, prompts } = yield* setUp({
+        notesAnswer:
+          "- **Your 5k times** since spring.\n2. You would lose the plan your coach wrote.\n\n",
+      });
+      const topic = yield* service.create({
+        projectId: vaultProject,
+        title: "Fitness",
+        folder: "personal/fitness",
+        createFolder: false,
+      });
+      yield* fs.writeFileString(`${vault}/personal/fitness/plan.pdf`, "pdf");
+      assert.deepEqual(
+        yield* service.summarizeNotes({ projectId: vaultProject, topicId: topic.id }),
+        { summary: "Your 5k times since spring.\nThe plan your coach wrote.", otherFiles: 1 },
+      );
+      assert.include(prompts.at(-1), '<note path="log.md">\n- Ran 5k\n</note>');
+
+      // No model, or a folder with no notes: no summary, and still no failure.
+      const silent = yield* setUp();
+      const quiet = yield* silent.service.create({
+        projectId: vaultProject,
+        title: "Fitness",
+        folder: "personal/fitness",
+        createFolder: false,
+      });
+      assert.deepEqual(
+        yield* silent.service.summarizeNotes({ projectId: vaultProject, topicId: quiet.id }),
+        { summary: null, otherFiles: 0 },
+      );
+    }),
+  );
+
+  it.effect("puts a new topic first", () =>
+    Effect.gen(function* () {
+      const { service } = yield* setUp();
+      const add = (title: string, folder: string) =>
+        service.create({ projectId: vaultProject, title, folder, createFolder: true });
+      yield* add("Fitness", "personal/fitness");
+      yield* add("Flat move", "projects/flat-move");
+      assert.deepEqual(
+        (yield* service.list({ projectId: vaultProject })).topics.map((topic) => topic.title),
+        ["Flat move", "Fitness"],
+      );
     }),
   );
 

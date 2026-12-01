@@ -3,7 +3,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { MajordomeTopic } from "@t3tools/contracts";
+import type { MajordomeTopic, MajordomeTopicNotesSummary } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import {
   ArrowDownIcon,
@@ -31,7 +31,9 @@ import {
   AlertDialogTitle,
 } from "../ui/alert-dialog";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import { MenuItem, MenuSeparator } from "../ui/menu";
+import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import { notesLink } from "./notes.logic";
 import { TopicDialog, type TopicDialogRequest } from "./TopicDialog";
@@ -222,6 +224,12 @@ export function TopicMenuItems({
   );
 }
 
+/** "12 notes", "1 note"; null when the server did not count them. */
+function notesCountLabel(count: number | undefined): string | null {
+  if (count === undefined) return null;
+  return count === 1 ? "1 note" : `${count} notes`;
+}
+
 function RemoveTopicDialog({
   vault,
   topic,
@@ -231,21 +239,94 @@ function RemoveTopicDialog({
   readonly topic: MajordomeTopic;
   readonly onClose: () => void;
 }) {
+  const quiet = { reportFailure: false } as const;
   const removeTopic = useAtomCommand(majordomeEnvironment.removeTopic, {
     label: "remove a topic",
-    reportFailure: false,
+    ...quiet,
   });
+  const deleteWithNotes = useAtomCommand(majordomeEnvironment.deleteTopicWithNotes, {
+    label: "delete a topic and its notes",
+    ...quiet,
+  });
+  const summarize = useAtomCommand(majordomeEnvironment.summarizeTopicNotes, {
+    label: "say what a topic's notes hold",
+    ...quiet,
+  });
+  const undo = useAtomCommand(majordomeEnvironment.undoVaultRun, {
+    label: "undo a topic's deletion",
+    ...quiet,
+  });
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
+  const [deleteNotes, setDeleteNotes] = useState(false);
+  const [loss, setLoss] = useState<MajordomeTopicNotesSummary | "reading" | null>(null);
+  const target = {
+    environmentId: vault.environmentId,
+    input: { projectId: vault.projectId, topicId: topic.id },
+  };
+
+  const chooseDeleteNotes = (checked: boolean) => {
+    setDeleteNotes(checked);
+    if (!checked || loss !== null) return;
+    setLoss("reading");
+    void summarize(target).then((result) =>
+      setLoss(result._tag === "Success" ? result.value : { summary: null, otherFiles: 0 }),
+    );
+  };
+
+  const bringBack = async (commit: string) => {
+    const result = await undo({
+      environmentId: vault.environmentId,
+      input: { projectId: vault.projectId, commit },
+    });
+    if (result._tag === "Failure") {
+      reportTopicFailure(`Could not bring ${topic.title} back`, result);
+    } else if (result.value.status === "undone") {
+      toastManager.add({ type: "success", title: `${topic.title} and its notes are back` });
+    } else {
+      toastManager.add({
+        type: "error",
+        title: `Could not bring ${topic.title} back`,
+        description: "Try “Undo this” under What it did.",
+      });
+    }
+  };
+
   const confirm = async () => {
     setBusy(true);
-    const result = await removeTopic({
-      environmentId: vault.environmentId,
-      input: { projectId: vault.projectId, topicId: topic.id },
-    });
+    if (!deleteNotes) {
+      const result = await removeTopic(target);
+      setBusy(false);
+      if (result._tag === "Failure") reportTopicFailure(`Could not remove ${topic.title}`, result);
+      onClose();
+      return;
+    }
+    const result = await deleteWithNotes(target);
     setBusy(false);
-    if (result._tag === "Failure") reportTopicFailure(`Could not remove ${topic.title}`, result);
     onClose();
+    if (result._tag === "Failure") {
+      reportTopicFailure(`Could not delete ${topic.title}`, result);
+      return;
+    }
+    const commit = result.value.undoCommit;
+    const toastId = toastManager.add({
+      type: "success",
+      title: `${topic.title} and its notes are deleted`,
+      ...(commit === null
+        ? {}
+        : {
+            actionProps: {
+              children: "Undo",
+              onClick: () => {
+                toastManager.close(toastId);
+                void bringBack(commit);
+              },
+            },
+          }),
+    });
   };
+
+  const count = notesCountLabel(topic.notesCount);
   return (
     <AlertDialog
       open
@@ -257,16 +338,77 @@ function RemoveTopicDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>Remove {topic.title} from your topics?</AlertDialogTitle>
           <AlertDialogDescription>
-            Its notes stay in {topic.folder}. Its chats move to Chats, outside any topic, and a
-            routine that posts in this topic keeps posting in the same chat.
+            {deleteNotes
+              ? `The folder ${topic.folder} is deleted with everything in it. Its chats move to Chats, outside any topic.`
+              : `Its notes stay in ${topic.folder}. Its chats move to Chats, outside any topic, and a routine that posts in this topic keeps posting in the same chat.`}
           </AlertDialogDescription>
+          {topic.folderExists ? (
+            <label className="mt-2 flex items-center gap-2.5 text-left text-sm">
+              <Checkbox
+                checked={deleteNotes}
+                disabled={busy}
+                onCheckedChange={(checked) => chooseDeleteNotes(checked === true)}
+              />
+              <span>
+                Delete its notes too
+                {count === null ? null : <span className="text-muted-foreground"> ({count})</span>}
+              </span>
+            </label>
+          ) : null}
+          {deleteNotes && loss !== null ? (
+            <div
+              className="mt-1 rounded-lg border border-destructive/24 bg-destructive/4 p-3 text-left text-sm"
+              data-topic-notes-loss={loss === "reading" ? "reading" : "read"}
+            >
+              {loss === "reading" ? (
+                <p className="flex items-center gap-2 text-muted-foreground">
+                  <Spinner className="size-3.5" />
+                  Reading the notes to tell you what you would lose
+                </p>
+              ) : (
+                <>
+                  {loss.summary === null ? null : (
+                    <>
+                      <p className="font-medium">You would lose</p>
+                      <ul className="mt-1.5 list-disc space-y-1 pl-4.5 text-foreground/80">
+                        {loss.summary.split("\n").map((line) => (
+                          <li key={line}>{line}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {loss.otherFiles === 0 ? null : (
+                    <p className={loss.summary === null ? undefined : "mt-2"}>
+                      {loss.otherFiles === 1
+                        ? "1 file kept with the notes goes too."
+                        : `${loss.otherFiles} files kept with the notes go too.`}
+                    </p>
+                  )}
+                </>
+              )}
+              <button
+                type="button"
+                className="mt-2 font-medium underline underline-offset-2"
+                onClick={() => {
+                  onClose();
+                  void navigate({ to: "/settings/backup" });
+                }}
+              >
+                Back up first
+              </button>
+            </div>
+          ) : null}
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogClose disabled={busy} render={<Button variant="outline" disabled={busy} />}>
             Cancel
           </AlertDialogClose>
-          <Button variant="destructive" disabled={busy} onClick={() => void confirm()}>
-            Remove topic
+          <Button
+            variant="destructive"
+            disabled={busy || (deleteNotes && loss === "reading")}
+            onClick={() => void confirm()}
+          >
+            {deleteNotes ? "Remove and delete notes" : "Remove topic"}
           </Button>
         </AlertDialogFooter>
       </AlertDialogPopup>

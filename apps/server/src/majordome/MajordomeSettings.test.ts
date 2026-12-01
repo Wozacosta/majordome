@@ -121,6 +121,8 @@ const withSettings = <A, E>(
   body: (input: {
     readonly service: MajordomeSettings.MajordomeSettings["Service"];
     readonly log: Array<string>;
+    /** What each card said the change means. */
+    readonly details: Array<string>;
   }) => Effect.Effect<A, E>,
   options: {
     readonly answer?: MajordomeApprovals.ApprovalStatus;
@@ -129,6 +131,7 @@ const withSettings = <A, E>(
   } = {},
 ) => {
   const log: Array<string> = [];
+  const details: Array<string> = [];
   const did = (what: string, detail?: unknown) =>
     Effect.sync(() => {
       log.push(detail === undefined ? what : `${what} ${JSON.stringify(detail)}`);
@@ -143,8 +146,11 @@ const withSettings = <A, E>(
       get: () => Effect.succeedSome({ workspaceRoot: "/home/user/notes" } as never),
     }),
     Layer.mock(MajordomeApprovals.MajordomeApprovals)({
-      request: ({ title }) =>
-        did(`ask: ${title}`).pipe(Effect.as(options.answer ?? ("allowed" as const))),
+      request: ({ title, detail }) =>
+        did(`ask: ${title}`).pipe(
+          Effect.tap(() => Effect.sync(() => details.push(detail))),
+          Effect.as(options.answer ?? ("allowed" as const)),
+        ),
     }),
     Layer.mock(MajordomeBackup.MajordomeBackup)({
       getStatus: () =>
@@ -227,6 +233,13 @@ const withSettings = <A, E>(
         did("topics.update", topic).pipe(Effect.as({} as never)),
       reorder: ({ topicIds }) => did("topics.reorder", topicIds),
       remove: ({ topicId }) => did(`topics.remove ${topicId}`),
+      removeWithNotes: ({ topicId }) =>
+        did(`topics.removeWithNotes ${topicId}`).pipe(Effect.as({ undoCommit: null })),
+      summarizeNotes: () =>
+        Effect.succeed({
+          summary: "Three years of returns.\nYour accountant's number.",
+          otherFiles: 2,
+        }),
       open: ({ topicId }) => Effect.succeed({ threadId: ThreadId.make(`thread:${topicId}`) }),
     }),
     Layer.mock(MajordomeVaultService.MajordomeVaultService)({
@@ -248,7 +261,7 @@ const withSettings = <A, E>(
     }),
   );
   return Effect.gen(function* () {
-    return yield* body({ service: yield* MajordomeSettings.MajordomeSettings, log });
+    return yield* body({ service: yield* MajordomeSettings.MajordomeSettings, log, details });
   }).pipe(Effect.provide(MajordomeSettings.layer.pipe(Layer.provide(dependencies))));
 };
 
@@ -309,6 +322,28 @@ describe("MajordomeSettings.change", () => {
           assert.deepStrictEqual(log, []);
         }),
       ),
+  );
+
+  it.effect("says on the card what deleting a topic's notes would lose, then deletes them", () =>
+    withSettings(({ service, log, details }) =>
+      Effect.gen(function* () {
+        const result = yield* service.change({
+          threadId,
+          change: { type: "remove_topic", topicId: "taxes", deleteNotes: true },
+        });
+        assert.strictEqual(result.status, "done");
+        assert.deepStrictEqual(log, [
+          "ask: Remove the topic “Taxes” and delete its notes",
+          "topics.removeWithNotes taxes",
+        ]);
+        assert.include(details[0], "The folder admin/taxes is deleted");
+        assert.include(
+          details[0],
+          "You would lose: Three years of returns; Your accountant's number.",
+        );
+        assert.include(details[0], "Back up my brain");
+      }),
+    ),
   );
 
   it.effect("names the thing on the card, and asks nothing about a thing that is not there", () =>

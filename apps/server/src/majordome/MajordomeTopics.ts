@@ -13,6 +13,7 @@ import {
   type MajordomeChatKnowledgeInput,
   type MajordomeChatKnowledgeResult,
   type MajordomeCreateTopicInput,
+  type MajordomeDeleteTopicResult,
   type MajordomeMovedMessage,
   type MajordomeTopicConversation,
   type MajordomeOpenRoutinesConversationInput,
@@ -24,6 +25,7 @@ import {
   type MajordomeSuggestTopicFolderInput,
   type MajordomeSuggestTopicFolderResult,
   type MajordomeTopic,
+  type MajordomeTopicNotesSummary,
   type MajordomeTopicRefInput,
   MajordomeTopicsError,
   type MajordomeDismissTopicSuggestionsInput,
@@ -60,6 +62,7 @@ import { messageEvents } from "../project/AgentSessionImporter.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
+import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import {
   buildTopicFolderPrompt,
   resolveTopicFolderAnswer,
@@ -80,15 +83,22 @@ import {
   type TopicIconRequest,
 } from "./topicIconSuggestion.ts";
 import { pickTopicPreview, type TopicPreviewMessage } from "./topicPreview.ts";
+import {
+  buildTopicNotesSummaryPrompt,
+  deleteTopicFolder,
+  resolveTopicNotesSummary,
+} from "./topicRemoval.ts";
 import { normalizeTopicFolder, readVaultLayout, type VaultLayout } from "./vaultConfig.ts";
 import { NOT_A_VAULT_KNOWLEDGE, readChatKnowledge } from "./vaultContext.ts";
 import * as VaultLock from "./VaultLock.ts";
 import { chooseVaultModel } from "./vaultModel.ts";
 import {
   canHoldTopic,
+  countTopicOtherFiles,
   listVaultFolders,
   newTopicId,
   readTopicFolderFacts,
+  readTopicNoteTexts,
   readVaultTopics,
   reorderVaultTopics,
   suggestTopics,
@@ -126,6 +136,20 @@ export class MajordomeTopics extends Context.Service<
       input: MajordomeReorderTopicsInput,
     ) => Effect.Effect<void, MajordomeTopicsError>;
     readonly remove: (input: MajordomeTopicRefInput) => Effect.Effect<void, MajordomeTopicsError>;
+    /**
+     * Removes the topic and deletes its folder with every note and file in it. Its chats stay,
+     * among the recent ones. Refused while another topic keeps its notes inside the folder.
+     */
+    readonly removeWithNotes: (
+      input: MajordomeTopicRefInput,
+    ) => Effect.Effect<MajordomeDeleteTopicResult, MajordomeTopicsError>;
+    /**
+     * What the owner would lose with the topic's notes, in a few lines from a model that read
+     * them. Never fails: without an answer in time the summary is null.
+     */
+    readonly summarizeNotes: (
+      input: MajordomeTopicRefInput,
+    ) => Effect.Effect<MajordomeTopicNotesSummary>;
     /**
      * The topic's thread on this server, started now if it has none yet. With `sideChat`, a new
      * chat about the topic instead, listed under it and settling like any other chat.
@@ -180,6 +204,8 @@ const PREVIEW_MESSAGE_WINDOW = 4;
 const FOLDER_SUGGESTION_TIMEOUT = "8 seconds";
 /** Adding a topic waits on this; a topic still without one is asked about again in the background. */
 const ICON_SUGGESTION_TIMEOUT = "8 seconds";
+/** The owner waits on this before deleting notes; it reads far more than the other two. */
+const NOTES_SUMMARY_TIMEOUT = "45 seconds";
 
 const fail = (message: string) => Effect.fail(new MajordomeTopicsError({ message }));
 
@@ -198,6 +224,7 @@ const make = Effect.gen(function* () {
   const vaultLock = yield* VaultLock.VaultLock;
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
+  const git = yield* GitVcsDriver.GitVcsDriver;
   const statePath = topicThreadsStatePath(path, config.stateDir);
   // One change at a time, so two quick edits never write over each other.
   const lock = yield* Semaphore.make(1);
@@ -645,7 +672,8 @@ const make = Effect.gen(function* () {
         folder,
         ...(ready === undefined ? (picked === null ? {} : { icon: picked }) : { icon: ready.icon }),
       };
-      yield* writeTopics(vaultRoot, [...topics, topic]);
+      // Newest first: a topic just made is the one the owner is about to use.
+      yield* writeTopics(vaultRoot, [topic, ...topics]);
       const adopted = input.threadId;
       if (adopted !== undefined) {
         yield* updateProjectState(input.projectId, (current) => ({
@@ -787,6 +815,30 @@ const make = Effect.gen(function* () {
     Effect.mapError(toTopicsError("Could not reorder your topics.")),
   );
 
+  /** Hands the topic's conversation back to the recent chats. `remember` keeps it for an undo. */
+  const releaseTopicThreads = Effect.fn("MajordomeTopics.releaseTopicThreads")(function* (
+    projectId: MajordomeTopicsInput["projectId"],
+    topicId: string,
+    remember: boolean,
+  ) {
+    const state = yield* projectState(projectId);
+    const threadId = state.threads[topicId];
+    const { [topicId]: _removed, ...rest } = state.threads;
+    // Its other chats settle on their own already; they only stop being listed under it.
+    const { [topicId]: _chats, ...sideThreads } = state.sideThreads ?? {};
+    yield* updateProjectState(projectId, (current) => ({
+      ...current,
+      threads: rest,
+      sideThreads,
+      ...(remember && threadId !== undefined
+        ? { deletedTopicThreads: { ...current.deletedTopicThreads, [topicId]: threadId } }
+        : {}),
+    }));
+    if (threadId === undefined) return;
+    // The conversation stays, as a recent chat that settles like the others.
+    yield* releaseThread(threadId);
+  });
+
   const remove: MajordomeTopics["Service"]["remove"] = Effect.fn("MajordomeTopics.remove")(
     function* (input) {
       const { project } = yield* requireVault(input.projectId);
@@ -796,22 +848,95 @@ const make = Effect.gen(function* () {
         vaultRoot,
         topics.filter((topic) => topic.id !== input.topicId),
       );
-      const state = yield* projectState(input.projectId);
-      const threadId = state.threads[input.topicId];
-      const { [input.topicId]: _removed, ...rest } = state.threads;
-      // Its other chats settle on their own already; they only stop being listed under it.
-      const { [input.topicId]: _chats, ...sideThreads } = state.sideThreads ?? {};
-      yield* updateProjectState(input.projectId, (current) => ({
-        ...current,
-        threads: rest,
-        sideThreads,
-      }));
-      if (threadId === undefined) return;
-      // The conversation stays, as a recent chat that settles like the others.
-      yield* releaseThread(threadId);
+      yield* releaseTopicThreads(input.projectId, input.topicId, false);
     },
     (effect) => lock.withPermits(1)(effect),
     Effect.mapError(toTopicsError("Could not remove this topic.")),
+  );
+
+  const removeWithNotes: MajordomeTopics["Service"]["removeWithNotes"] = Effect.fn(
+    "MajordomeTopics.removeWithNotes",
+  )(
+    function* (input) {
+      const { project, layout } = yield* requireVault(input.projectId);
+      const vaultRoot = project.workspaceRoot;
+      const { topics, topic } = yield* findTopic(vaultRoot, input.topicId);
+      // The list is a file the owner can edit: only a folder a topic may have is ever deleted.
+      if (
+        normalizeTopicFolder(topic.folder) !== topic.folder ||
+        !canHoldTopic(topic.folder, layout)
+      ) {
+        return yield* fail(`${topic.folder} is not a folder Majordome can delete.`);
+      }
+      const inside = topics.filter((other) => other.folder.startsWith(`${topic.folder}/`));
+      if (inside.length > 0) {
+        return yield* fail(
+          `${inside.map((other) => other.title).join(", ")} ${
+            inside.length === 1 ? "keeps its" : "keep their"
+          } notes inside ${topic.folder}. Remove or move ${
+            inside.length === 1 ? "it" : "them"
+          } first.`,
+        );
+      }
+      const undoCommit = yield* vaultLock.withLock(
+        vaultRoot,
+        provideFs(
+          deleteTopicFolder({
+            vaultRoot,
+            topic,
+            remaining: topics.filter((other) => other.id !== topic.id),
+          }).pipe(Effect.provideService(GitVcsDriver.GitVcsDriver, git)),
+        ),
+      );
+      yield* releaseTopicThreads(input.projectId, topic.id, undoCommit !== null);
+      return { undoCommit };
+    },
+    (effect) => lock.withPermits(1)(effect),
+    Effect.mapError(toTopicsError("Could not delete this topic's notes.")),
+  );
+
+  const summarizeNotes: MajordomeTopics["Service"]["summarizeNotes"] = Effect.fn(
+    "MajordomeTopics.summarizeNotes",
+  )(
+    function* (input) {
+      const { project } = yield* requireVault(input.projectId);
+      const { topic } = yield* findTopic(project.workspaceRoot, input.topicId);
+      const folderPath = path.join(project.workspaceRoot, topic.folder);
+      const otherFiles = yield* provideFs(countTopicOtherFiles(folderPath));
+      const { notes, notesLeftOut } = yield* provideFs(readTopicNoteTexts(folderPath));
+      if (notes.length === 0) return { summary: null, otherFiles };
+      const summary = yield* Effect.gen(function* () {
+        // Providers run in a working directory; the notes it needs are in the prompt.
+        const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "majordome-topic-notes-" });
+        const generated = yield* textGeneration.generateTranscriptionPostProcessing({
+          cwd,
+          prompt: buildTopicNotesSummaryPrompt({
+            title: topic.title,
+            folder: topic.folder,
+            notes,
+            notesLeftOut,
+          }),
+          modelSelection: resolveProjectSettings(yield* settings.getSettings, input.projectId)
+            .settings.textGenerationModelSelection,
+        });
+        return resolveTopicNotesSummary(generated.transcription);
+      }).pipe(
+        Effect.scoped,
+        Effect.timeoutOption(NOTES_SUMMARY_TIMEOUT),
+        Effect.map(Option.getOrNull),
+        Effect.catchCause((cause) =>
+          Cause.hasInterruptsOnly(cause)
+            ? Effect.interrupt
+            : Effect.logDebug("Topic notes summary failed", { cause }).pipe(Effect.as(null)),
+        ),
+      );
+      return { summary, otherFiles };
+    },
+    Effect.catchCause((cause) =>
+      Cause.hasInterruptsOnly(cause)
+        ? Effect.interrupt
+        : Effect.succeed<MajordomeTopicNotesSummary>({ summary: null, otherFiles: 0 }),
+    ),
   );
 
   /** A new thread in the vault. Kept, it stays out of Settled, as a topic's conversation does. */
@@ -886,11 +1011,23 @@ const make = Effect.gen(function* () {
       const state = yield* projectState(input.projectId);
       const existing = yield* liveThread(state.threads[topic.id]);
       if (existing !== null) return { threadId: existing.id };
-      const threadId = yield* startThread(project, topic.title, { kept: true });
-      yield* updateProjectState(input.projectId, (current) => ({
-        ...current,
-        threads: { ...current.threads, [topic.id]: threadId },
-      }));
+      // A topic deleted with its notes and brought back by an undo gets its conversation back.
+      const former = yield* liveThread(state.deletedTopicThreads?.[topic.id]);
+      const free =
+        former !== null &&
+        former.projectId === input.projectId &&
+        !Object.values(state.threads).includes(former.id) &&
+        !Object.values(state.sideThreads ?? {}).some((chats) => chats.includes(former.id));
+      const threadId = free ? former.id : yield* startThread(project, topic.title, { kept: true });
+      if (free) yield* keepThreadAsTopic(threadId, topic.title);
+      yield* updateProjectState(input.projectId, (current) => {
+        const { [topic.id]: _former, ...deletedTopicThreads } = current.deletedTopicThreads ?? {};
+        return {
+          ...current,
+          threads: { ...current.threads, [topic.id]: threadId },
+          deletedTopicThreads,
+        };
+      });
       return { threadId };
     },
     (effect) => lock.withPermits(1)(effect),
@@ -1076,6 +1213,8 @@ const make = Effect.gen(function* () {
     update,
     reorder,
     remove,
+    removeWithNotes,
+    summarizeNotes,
     open,
     readConversation,
     adoptConversation,

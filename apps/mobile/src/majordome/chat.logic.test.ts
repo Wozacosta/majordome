@@ -162,7 +162,7 @@ it("gives a topic its own menu: no rename, no delete, and done means the topic",
       ],
       "Fitness",
     ).map((action) => action.id),
-  ).toEqual(["topic-side-chat", "unpin", "mark-unread", "topic-finish"]);
+  ).toEqual(["topic-side-chat", "unpin", "mark-unread", "topic-finish", "topic-remove"]);
 });
 
 it("finds a row by its title or its line, whatever the case", () => {

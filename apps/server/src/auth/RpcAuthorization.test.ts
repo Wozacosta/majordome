@@ -101,6 +101,8 @@ describe("RPC authorization scopes", () => {
       WS_METHODS.majordomeUpdateTopic,
       WS_METHODS.majordomeReorderTopics,
       WS_METHODS.majordomeRemoveTopic,
+      WS_METHODS.majordomeDeleteTopicWithNotes,
+      WS_METHODS.majordomeSummarizeTopicNotes,
       WS_METHODS.majordomeOpenTopic,
       WS_METHODS.majordomeAdoptTopicConversation,
       WS_METHODS.majordomeSetThreadTopic,

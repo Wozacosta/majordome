@@ -93,4 +93,6 @@ export interface ChatTopics {
     topic: { readonly id: string; readonly title: string },
     finished: boolean,
   ) => void;
+  /** Asks first, and offers to delete the topic's notes with it. */
+  readonly remove: (topic: { readonly id: string; readonly title: string }) => void;
 }

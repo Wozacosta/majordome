@@ -2745,6 +2745,14 @@ export const layerWsRpc = (
           Effect.annotateCurrentSpan({ "project.id": input.projectId }).pipe(
             Effect.andThen(majordomeTopics.remove(input)),
           ),
+        [WS_METHODS.majordomeDeleteTopicWithNotes]: (input) =>
+          Effect.annotateCurrentSpan({ "project.id": input.projectId }).pipe(
+            Effect.andThen(majordomeTopics.removeWithNotes(input)),
+          ),
+        [WS_METHODS.majordomeSummarizeTopicNotes]: (input) =>
+          Effect.annotateCurrentSpan({ "project.id": input.projectId }).pipe(
+            Effect.andThen(majordomeTopics.summarizeNotes(input)),
+          ),
         [WS_METHODS.majordomeOpenTopic]: (input) =>
           Effect.annotateCurrentSpan({ "project.id": input.projectId }).pipe(
             Effect.andThen(majordomeTopics.open(input)),

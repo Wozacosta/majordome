@@ -58,7 +58,16 @@ export const MajordomeSettingChange = Schema.Union([
       description: "Every topic id, in the new order.",
     }),
   }),
-  Schema.Struct({ type: Schema.Literal("remove_topic"), topicId: TrimmedNonEmptyString }),
+  Schema.Struct({
+    type: Schema.Literal("remove_topic"),
+    topicId: TrimmedNonEmptyString,
+    deleteNotes: Schema.optionalKey(
+      Schema.Boolean.annotate({
+        description:
+          "Also deletes the topic's folder and every note in it. Only when the owner asked.",
+      }),
+    ),
+  }),
   Schema.Struct({
     type: Schema.Literal("move_routine"),
     routineId: TrimmedNonEmptyString.annotate({

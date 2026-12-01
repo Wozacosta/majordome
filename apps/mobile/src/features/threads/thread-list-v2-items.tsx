@@ -854,6 +854,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   readonly onHideRoutine?: (title: string) => void;
   readonly onStartTopicSideChat?: (topic: TopicRow) => void;
   readonly onSetTopicFinished?: (topic: TopicRow, finished: boolean) => void;
+  readonly onRemoveTopic?: (topic: TopicRow) => void;
 }) {
   const { width: windowWidth, fontScale } = useWindowDimensions();
   const titleTypography = useScaledTextRole("body");
@@ -1955,6 +1956,8 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
                 props.onStartTopicSideChat?.(topic);
               } else if (topic && event.nativeEvent.event === "topic-finish") {
                 props.onSetTopicFinished?.(topic, true);
+              } else if (topic && event.nativeEvent.event === "topic-remove") {
+                props.onRemoveTopic?.(topic);
               } else if (
                 props.routineTitle !== undefined &&
                 event.nativeEvent.event === "routine-hide"

@@ -3,6 +3,26 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**New**
+
+- **Remove a topic and delete its notes.** "Remove topic" now has "Delete its notes too". Tick
+  it and your AI reads the notes and lists what you would lose, with a link to back up first.
+  Afterwards "Undo" brings the notes, the topic and its conversation back, and so does "Undo
+  this" under What it did. You can also just ask your assistant: it shows the same list on a
+  card and waits for your yes. On the phone it is in a topic's touch-and-hold menu, with a
+  "Back up first" button.
+
+**Changed**
+
+- **A new topic goes to the top of the list,** not the bottom.
+
+**Try this**
+
+- In a topic's ⋯ menu choose "Remove topic", tick "Delete its notes too" and read what your AI
+  says you would lose. Go through with it on a topic you don't need, then press "Undo".
+
 ## 0.10.115
 
 **Fixed**

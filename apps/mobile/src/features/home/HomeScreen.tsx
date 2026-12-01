@@ -801,6 +801,7 @@ export function HomeScreen(props: HomeScreenProps) {
           nestedUnderTopic={sideChats?.nested.has(String(thread.id)) === true}
           onStartTopicSideChat={chatTopics.startSideChat}
           onSetTopicFinished={chatTopics.setFinished}
+          onRemoveTopic={chatTopics.remove}
         />
       );
     const topicsBefore = unopenedTopics?.before.get(String(thread.id));

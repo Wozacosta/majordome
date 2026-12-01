@@ -19,6 +19,11 @@ const ProjectTopicState = Schema.Struct({
    * as context, not upstream's side chats: those fork one thread's history and live inside it.
    */
   sideThreads: Schema.optional(Schema.Record(Schema.String, Schema.Array(ThreadId))),
+  /**
+   * Topic id → the conversation of a topic deleted with its notes, so undoing the deletion gives
+   * the topic its conversation back.
+   */
+  deletedTopicThreads: Schema.optional(Schema.Record(Schema.String, ThreadId)),
   suggestionsDismissed: Schema.optional(Schema.Boolean),
   /** The conversation behind the Routines screen. */
   routinesThread: Schema.optional(ThreadId),

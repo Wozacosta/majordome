@@ -173,8 +173,12 @@ export function createMajordomeEnvironmentAtoms<R, E>(
     undoVaultRun: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:majordome:undo-vault-run",
       tag: WS_METHODS.majordomeUndoVaultRun,
+      // The list of topics is a file in the notes, so an undo can change it too.
       onSettled: ({ environmentId }, registry) =>
-        Effect.sync(() => registry.update(historyRevision(environmentId), (value) => value + 1)),
+        Effect.sync(() => {
+          registry.update(historyRevision(environmentId), (value) => value + 1);
+          registry.update(topicsRevision(environmentId), (value) => value + 1);
+        }),
     }),
     /** Read again on every mount: adding or removing a routine changes what is left to offer. */
     readyRoutines: createEnvironmentRpcQueryAtomFamily(runtime, {
@@ -553,6 +557,20 @@ export function createMajordomeEnvironmentAtoms<R, E>(
       label: "environment-data:majordome:remove-topic",
       tag: WS_METHODS.majordomeRemoveTopic,
       onSettled: ({ environmentId }, registry) => bumpTopics(environmentId, registry),
+    }),
+    deleteTopicWithNotes: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:majordome:delete-topic-with-notes",
+      tag: WS_METHODS.majordomeDeleteTopicWithNotes,
+      // The deletion is a step of the notes' history, which "What it did" lists.
+      onSettled: ({ environmentId }, registry) =>
+        Effect.sync(() => {
+          registry.update(historyRevision(environmentId), (value) => value + 1);
+          registry.update(topicsRevision(environmentId), (value) => value + 1);
+        }),
+    }),
+    summarizeTopicNotes: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:majordome:summarize-topic-notes",
+      tag: WS_METHODS.majordomeSummarizeTopicNotes,
     }),
     openTopic: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:majordome:open-topic",

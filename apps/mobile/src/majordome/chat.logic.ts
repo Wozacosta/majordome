@@ -156,6 +156,7 @@ export function topicMenuActions<T extends { readonly id?: string }>(
     { id: "topic-side-chat", title: `New chat about ${title}`, image: "square.and.pencil" },
     ...kept(["pin", "unpin", "mark-unread"]),
     { id: "topic-finish", title: "Close this topic", image: "archivebox" },
+    { id: "topic-remove", title: "Remove topic", image: "trash" },
   ];
 }
 

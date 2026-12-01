@@ -423,7 +423,12 @@ const make = Effect.gen(function* () {
     change: MajordomeSettingChange,
   ): Effect.fn.Return<
     | string
-    | { readonly what: string; readonly apply: Effect.Effect<unknown, MajordomeSettingsError> },
+    | {
+        readonly what: string;
+        /** What the card says it means, when the change's own rule cannot know. */
+        readonly detail?: string;
+        readonly apply: Effect.Effect<unknown, MajordomeSettingsError>;
+      },
     MajordomeSettingsError
   > {
     const configure = (backupChange: Parameters<typeof backup.configure>[0]["change"]) =>
@@ -488,6 +493,20 @@ const make = Effect.gen(function* () {
           return `No topic has the id “${change.topicId}”. Topics: ${
             known.map((candidate) => `${candidate.title} (${candidate.id})`).join("; ") || "none"
           }.`;
+        }
+        if (change.type === "remove_topic" && change.deleteNotes === true) {
+          const { summary } = yield* topics.summarizeNotes({ projectId, topicId: topic.id });
+          return {
+            what: `Remove the topic “${topic.title}” and delete its notes`,
+            detail: [
+              `The folder ${topic.folder} is deleted with every note and file in it. The topic's chats stay, among your recent chats.`,
+              ...(summary === null
+                ? []
+                : [`You would lose: ${summary.split("\n").join("; ").replaceAll(".;", ";")}`]),
+              "A backup made first keeps a copy: Settings, then Back up my brain.",
+            ].join(" "),
+            apply: topics.removeWithNotes({ projectId, topicId: topic.id }),
+          };
         }
         if (change.type === "remove_topic") {
           return {
@@ -578,7 +597,7 @@ const make = Effect.gen(function* () {
         const answer = yield* approvals.request({
           threadId: input.threadId,
           title: planned.what,
-          detail: rule.detail,
+          detail: planned.detail ?? rule.detail,
         });
         if (answer !== "allowed") return { status: answer };
       }

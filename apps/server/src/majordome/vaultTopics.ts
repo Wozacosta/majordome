@@ -438,6 +438,69 @@ export const readTopicFolderFacts = Effect.fn("majordome.readTopicFolderFacts")(
   };
 });
 
+export interface TopicNoteText {
+  /** Relative to the topic's folder. */
+  readonly path: string;
+  readonly text: string;
+}
+
+const NOTE_TEXTS_CHAR_LIMIT = 40_000;
+const NOTE_TEXT_LIMIT = 6_000;
+const OTHER_FILES_DEPTH = 32;
+
+/**
+ * The folder's notes for a model that must read them, not only know of them: newest first, each
+ * cut short, until the budget is spent. `notesLeftOut` counts the ones it had no room for.
+ */
+export const readTopicNoteTexts = Effect.fn("majordome.readTopicNoteTexts")(function* (
+  folderPath: string,
+) {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const { notes, total } = yield* listTopicNotes(folderPath);
+  const texts: Array<TopicNoteText> = [];
+  let budget = NOTE_TEXTS_CHAR_LIMIT;
+  let seen = 0;
+  for (const note of notes) {
+    if (budget < MIN_NOTE_BUDGET) break;
+    seen += 1;
+    const text = yield* fileSystem
+      .readFileString(path.join(folderPath, note.path))
+      .pipe(Effect.orElseSucceed(() => ""));
+    if (text.trim() === "") continue;
+    const cut = note.path.toLowerCase() === "log.md" ? logTail : head;
+    const kept = cut(text, Math.min(NOTE_TEXT_LIMIT, budget));
+    texts.push({ path: note.path, text: kept });
+    budget -= kept.length;
+  }
+  return { notes: texts, notesLeftOut: total - seen };
+});
+
+/** How many files under the folder are not notes: the documents and pictures kept with them. */
+export const countTopicOtherFiles = Effect.fn("majordome.countTopicOtherFiles")(function* (
+  folderPath: string,
+) {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  let count = 0;
+  let level: Array<string> = [folderPath];
+  for (let depth = 1; depth <= OTHER_FILES_DEPTH && level.length > 0; depth += 1) {
+    const next: Array<string> = [];
+    for (const parent of level) {
+      const entries = yield* fileSystem
+        .readDirectoryEntries(parent)
+        .pipe(Effect.orElseSucceed((): ReadonlyArray<FileSystem.DirectoryEntry> => []));
+      for (const entry of entries) {
+        if (!isListedName(entry.name)) continue;
+        if (entry.type === "Directory") next.push(path.join(parent, entry.name));
+        else if (entry.type === "File" && !entry.name.toLowerCase().endsWith(".md")) count += 1;
+      }
+    }
+    level = next;
+  }
+  return count;
+});
+
 const isoDay = (epochMillis: number) =>
   epochMillis === 0 ? null : DateTime.formatIsoDate(DateTime.makeUnsafe(epochMillis));
 

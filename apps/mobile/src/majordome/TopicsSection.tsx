@@ -1,4 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
+import {
+  type AtomCommandResult,
+  squashAtomCommandFailure,
+} from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { EnvironmentId, type MajordomeReadyTopic, ProjectId, ThreadId } from "@t3tools/contracts";
 import * as Haptics from "expo-haptics";
@@ -74,6 +78,17 @@ export function useChatListTopics(
   const openTopic = useAtomCommand(majordomeEnvironment.openTopic);
   const updateTopic = useAtomCommand(majordomeEnvironment.updateTopic, { reportFailure: false });
   const createTopic = useAtomCommand(majordomeEnvironment.createTopic, { reportFailure: false });
+  const removeTopic = useAtomCommand(majordomeEnvironment.removeTopic, { reportFailure: false });
+  const deleteTopicWithNotes = useAtomCommand(majordomeEnvironment.deleteTopicWithNotes, {
+    reportFailure: false,
+  });
+  const summarizeTopicNotes = useAtomCommand(majordomeEnvironment.summarizeTopicNotes, {
+    reportFailure: false,
+  });
+  const backUpNow = useAtomCommand(majordomeEnvironment.backUpNow, { reportFailure: false });
+  const undoVaultRun = useAtomCommand(majordomeEnvironment.undoVaultRun, {
+    reportFailure: false,
+  });
   const canCreate = useAtomValue(
     majordomeEnvironment.createTopic.permissionAtom(vault?.environmentId ?? null),
   );
@@ -164,6 +179,155 @@ export function useChatListTopics(
     );
   };
 
+  type Named = { readonly id: string; readonly title: string };
+  const unreachable = m(msg("Check that your computer can be reached, then try again."));
+  const target = (topic: Named) => ({
+    environmentId: vault!.environmentId,
+    input: { projectId: ProjectId.make(vault!.projectId), topicId: topic.id },
+  });
+
+  const removeNow = async (topic: Named, withNotes: boolean) => {
+    if (vault === null) return;
+    const failed = (result: AtomCommandResult<unknown, unknown>) => {
+      if (result._tag === "Success") return false;
+      const error = squashAtomCommandFailure(result);
+      Dialog.alert(
+        m(msg("Could not remove {title}", { title: topic.title })),
+        error instanceof Error && error.message !== "" ? error.message : unreachable,
+      );
+      return true;
+    };
+    setBusy(topic.id);
+    if (!withNotes) {
+      const result = await removeTopic(target(topic));
+      setBusy(null);
+      failed(result);
+      return;
+    }
+    const result = await deleteTopicWithNotes(target(topic));
+    setBusy(null);
+    if (failed(result) || result._tag !== "Success") return;
+    const commit = result.value.undoCommit;
+    Dialog.alert(
+      m(msg("{title} and its notes are deleted", { title: topic.title })),
+      undefined,
+      commit === null
+        ? [{ text: m(msg("OK")) }]
+        : [
+            { text: m(msg("Undo")), onPress: () => void bringBack(topic, commit) },
+            { text: m(msg("OK")) },
+          ],
+    );
+  };
+
+  const bringBack = async (topic: Named, commit: string) => {
+    if (vault === null) return;
+    const result = await undoVaultRun({
+      environmentId: vault.environmentId,
+      input: { projectId: ProjectId.make(vault.projectId), commit },
+    });
+    if (result._tag === "Success" && result.value.status === "undone") return;
+    Dialog.alert(
+      m(msg("Could not bring {title} back", { title: topic.title })),
+      m(msg("On your computer, open What it did and choose “Undo this”.")),
+    );
+  };
+
+  /** Says what the notes hold before anything is deleted; `backedUp` once a backup was just made. */
+  const confirmDeleteNotes = (
+    topic: Named,
+    loss: { readonly summary: string | null; readonly otherFiles: number },
+    backedUp: boolean,
+  ) => {
+    const parts = [
+      loss.summary === null
+        ? null
+        : `${m(msg("You would lose:"))}\n${loss.summary
+            .split("\n")
+            .map((line) => `• ${line}`)
+            .join("\n")}`,
+      loss.otherFiles === 0
+        ? null
+        : loss.otherFiles === 1
+          ? m(msg("1 file kept with the notes goes too."))
+          : m(msg("{count} files kept with the notes go too.", { count: loss.otherFiles })),
+      backedUp ? m(msg("Your notes were backed up just now.")) : null,
+    ].filter((part) => part !== null);
+    Dialog.alert(
+      m(msg("Delete the notes of {title}?", { title: topic.title })),
+      parts.length === 0
+        ? m(msg("Its folder is deleted with everything in it."))
+        : parts.join("\n\n"),
+      [
+        {
+          text: m(msg("Delete notes")),
+          style: "destructive",
+          onPress: () => void removeNow(topic, true),
+        },
+        ...(backedUp
+          ? []
+          : [{ text: m(msg("Back up first")), onPress: () => void backUpFirst(topic, loss) }]),
+        { text: m(msg("Cancel")), style: "cancel" as const },
+      ],
+    );
+  };
+
+  const backUpFirst = async (topic: Named, loss: Parameters<typeof confirmDeleteNotes>[1]) => {
+    if (vault === null) return;
+    setBusy(topic.id);
+    const result = await backUpNow({
+      environmentId: vault.environmentId,
+      input: { projectId: ProjectId.make(vault.projectId) },
+    });
+    setBusy(null);
+    const status = result._tag === "Success" ? result.value : null;
+    const copied =
+      status !== null &&
+      (status.remote?.backedUp === true ||
+        status.peer?.inStep === true ||
+        (status.folder?.lastBackupAt ?? null) !== null ||
+        (status.drive?.lastBackupAt ?? null) !== null);
+    if (copied) {
+      confirmDeleteNotes(topic, loss, true);
+      return;
+    }
+    Dialog.alert(
+      m(msg("No backup was made")),
+      status === null
+        ? unreachable
+        : m(msg("Set one up on your computer: Settings, then Back up my brain.")),
+    );
+  };
+
+  const askDeleteNotes = async (topic: Named) => {
+    if (vault === null) return;
+    setBusy(topic.id);
+    const result = await summarizeTopicNotes(target(topic));
+    setBusy(null);
+    confirmDeleteNotes(
+      topic,
+      result._tag === "Success" ? result.value : { summary: null, otherFiles: 0 },
+      false,
+    );
+  };
+
+  const remove: ChatTopics["remove"] = (topic) => {
+    if (vault === null || busy !== null) return;
+    Dialog.alert(
+      m(msg("Remove {title} from your topics?", { title: topic.title })),
+      m(msg("Its notes are kept, and its chats stay in this list.")),
+      [
+        { text: m(msg("Remove topic")), onPress: () => void removeNow(topic, false) },
+        {
+          text: m(msg("Remove and delete its notes…")),
+          style: "destructive",
+          onPress: () => void askDeleteNotes(topic),
+        },
+        { text: m(msg("Cancel")), style: "cancel" },
+      ],
+    );
+  };
+
   const addReady = async (ready: MajordomeReadyTopic, opens: boolean) => {
     if (vault === null || busy !== null) return;
     setBusy(ready.id);
@@ -226,6 +390,7 @@ export function useChatListTopics(
       topic.threadId === null ? void start(topic.id, false, carry) : show(topic.threadId, carry),
     startSideChat: (topic) => void start(topic.id, true),
     setFinished: (topic, done) => void setFinished(topic, done),
+    remove,
   };
 }
 
@@ -242,6 +407,7 @@ function TopicRowView(props: { readonly topic: TopicRow; readonly topics: ChatTo
       onPressAction={({ nativeEvent }) => {
         if (nativeEvent.event === "topic-side-chat") topics.startSideChat(topic);
         if (nativeEvent.event === "topic-finish") topics.setFinished(topic, true);
+        if (nativeEvent.event === "topic-remove") topics.remove(topic);
       }}
       shouldOpenOnLongPress
     >
