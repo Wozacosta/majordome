@@ -5,6 +5,11 @@ The section for a version is also the text of its release on GitHub.
 
 ## Next
 
+**Changed**
+
+- **The iPhone app is for iPhone only.** It no longer installs as an iPad app; on an iPad it
+  opens as the iPhone app.
+
 **New**
 
 - **Start a topic from the topic search.** When "Go to a topic" finds nothing with the name you

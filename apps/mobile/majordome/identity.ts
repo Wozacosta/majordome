@@ -159,6 +159,8 @@ export function withMajordomeIdentity(config: ExpoConfig): ExpoConfig {
       // Upstream's Icon Composer projects still draw upstream's logo; the PNG is the cloche.
       icon: renamed.icon,
       appleTeamId: MAJORDOME_APPLE_TEAM_ID,
+      // iPhone only: an iPad build is reviewed on iPad too and needs its own screenshots.
+      supportsTablet: false,
       // Upstream's domains list upstream's app. Majordome's addresses are under majord.link, whose
       // root names this app (infra/broker), so a server's pairing code opens the app.
       associatedDomains: ["applinks:*.majord.link"],
