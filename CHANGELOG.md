@@ -3,7 +3,7 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
-## Next
+## 0.10.116
 
 **New**
 
