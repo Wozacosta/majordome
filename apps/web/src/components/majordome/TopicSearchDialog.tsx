@@ -1,3 +1,4 @@
+import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { threadLinkMatcher } from "../ThreadLinkPicker.logic";
@@ -19,6 +20,8 @@ export function TopicSearchDialog(props: {
   /** In the order to offer them. */
   readonly topics: ReadonlyArray<VaultTopic>;
   readonly onChoose: (topic: VaultTopic) => void;
+  /** Starts a topic with the name typed, when no topic has it. */
+  readonly onCreate: (title: string) => void;
 }) {
   return (
     <CommandDialog open={props.open} onOpenChange={props.onOpenChange}>
@@ -29,6 +32,10 @@ export function TopicSearchDialog(props: {
             props.onOpenChange(false);
             props.onChoose(topic);
           }}
+          onCreate={(title) => {
+            props.onOpenChange(false);
+            props.onCreate(title);
+          }}
         />
       </CommandDialogPopup>
     </CommandDialog>
@@ -38,18 +45,27 @@ export function TopicSearchDialog(props: {
 function TopicSearch(props: {
   readonly topics: ReadonlyArray<VaultTopic>;
   readonly onChoose: (topic: VaultTopic) => void;
+  readonly onCreate: (title: string) => void;
 }) {
   const [query, setQuery] = useState("");
   const matches = threadLinkMatcher(query);
   const found = props.topics.filter((topic) => matches(topic.title));
+  const name = query.trim();
   return (
     <Command mode="none" value={query} onValueChange={setQuery} aria-label="Go to a topic">
       <CommandInput placeholder="Go to a topic…" />
       <CommandList className="max-h-80 overflow-y-auto">
         {found.length === 0 ? (
-          <div className="px-3 py-6 text-center text-sm text-muted-foreground">
-            No topic with that name.
-          </div>
+          name === "" ? (
+            <div className="px-3 py-6 text-center text-sm text-muted-foreground">
+              No topics yet.
+            </div>
+          ) : (
+            <CommandItem value="new-topic" onClick={() => props.onCreate(name)}>
+              <PlusIcon className="size-4 text-muted-foreground" />
+              <span className="min-w-0 flex-1 truncate">New topic “{name}”</span>
+            </CommandItem>
+          )
         ) : (
           found.map((topic) => (
             <CommandItem key={topic.id} value={topic.id} onClick={() => props.onChoose(topic)}>

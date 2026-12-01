@@ -3,6 +3,18 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**New**
+
+- **Start a topic from the topic search.** When "Go to a topic" finds nothing with the name you
+  typed, it offers "New topic" with that name; Enter opens the new-topic window with the name
+  filled in.
+
+**Try this**
+
+- Press Cmd+K, pick "Go to a topic", type a name you have no topic for and press Enter.
+
 ## 0.10.116
 
 **New**

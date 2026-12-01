@@ -525,6 +525,7 @@ function VaultTopics({
         onOpenChange={setTopicSearchOpen}
         topics={[...topics, ...finished]}
         onChoose={(topic) => void open(topic)}
+        onCreate={(title) => actions.openDialog({ kind: "create", title })}
       />
       {topics.length > 0 ? (
         <DndContext

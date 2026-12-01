@@ -57,7 +57,8 @@ The landing page and the README show a short version of this list.
   folder of notes, with its files, to-dos and routines beside it. Ready-made topics to start from,
   offered on Today while there is none. Each topic wears an icon and colour picked from its name,
   by your AI when the name says nothing plain. Removing a topic can delete its notes too, after
-  your AI lists what you would lose, with an undo.
+  your AI lists what you would lose, with an undo. The topic search offers to start a topic when
+  none has the name typed.
 - **Chats under a topic are tabs,** with a "Where things stand" strip above them and one-tap replies
   when the assistant ends with an offer.
 - **Unread chats in one place:** an Unread group at the top of the sidebar while something is
