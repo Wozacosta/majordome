@@ -3,6 +3,22 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Changed**
+
+- **Your assistant's built-in skills now match the app.** "Save this session", "Review my
+  week" and "Import my old vault" write to your memory the same way the nightly memory pass
+  does, one dated line with a link to where it came from. A saved session goes in its topic's
+  log. "Add a todo" uses To-dos.md, the same list the To-dos page shows and adds to, and moves
+  an older todo.md into it. Notes folders started before this get the new skills too, unless
+  you edited them yourself.
+
+**Try this**
+
+- Ask your assistant to "add a todo: call Ana Costa on Friday", then open To-dos: it's there.
+- At the end of a chat in a topic, say "save this session", then open the topic's log.
+
 ## 0.10.113
 
 **New**

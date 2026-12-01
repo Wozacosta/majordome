@@ -1,12 +1,7 @@
-# Session Log
+# Memory
 
-Kept up to date by your AI agent. Tracks what happened, what changed,
-and anything worth carrying forward.
+What your assistant has learned about how you work. Every chat starts with this note.
 
----
+## Preferences
 
-## Patterns
-[Observed habits and preferences — built up over time]
-
-## History
-<!-- session entries append below -->
+## Decisions and dates

@@ -11,10 +11,14 @@ import { collectStarterNotes } from "../../scripts/starter-notes.ts";
 import * as ServerConfig from "../config.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import starter from "./starterNotes.json" with { type: "json" };
-import { isTooBroadForNotes, setUpNotesFolder } from "./starterNotes.ts";
+import { isTooBroadForNotes, refreshStarterFiles, setUpNotesFolder } from "./starterNotes.ts";
 import { readVaultBrainId } from "./vaultBrainId.ts";
 import { readVaultLayout } from "./vaultConfig.ts";
 import { gitIn } from "./vaultTestRepos.ts";
+
+/** The recap skill as Majordome shipped it until 2026-12-01. */
+const OLD_RECAP =
+  '---\nname: recap\ndescription: End-of-session capture. Distills the conversation into a structured note and saves it to the best-matching folder in the brain. Use when the user says "recap", "save this session", "write this down", or is wrapping up.\n---\n\nWrite a short note covering:\n- What we figured out or decided\n- Anything the user should remember later\n- What\'s still open or needs follow-up\n\nName the file with today\'s date and a slug: `YYYY-MM-DD-[topic].md`\n\nSave to the folder that fits best:\n- Work on a specific project → projects/[name]/\n- General research or learning → refs/\n- Nothing specific → daily/ alongside today\'s note\n\nAfter saving, scan memory.md. If this session revealed something new about\nhow the user works or what they care about, append a line under Patterns.\n';
 
 const testLayer = GitVcsDriver.layer.pipe(
   Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "majordome-starter-" })),
@@ -26,7 +30,10 @@ it.layer(testLayer)("starter notes", (it) => {
     Effect.gen(function* () {
       const path = yield* Path.Path;
       const obrain = path.join(import.meta.dirname, "../../../../packages/obrain");
-      assert.deepStrictEqual(starter, yield* Effect.promise(() => collectStarterNotes(obrain)));
+      assert.deepStrictEqual(
+        starter,
+        yield* Effect.promise(() => collectStarterNotes(obrain, starter)),
+      );
     }),
   );
 
@@ -112,6 +119,32 @@ it.layer(testLayer)("starter notes", (it) => {
         yield* gitIn(root, ["status", "--porcelain"]),
         "?? CLAUDE.md\n?? journal.md\n?? memory.md",
       );
+    }),
+  );
+
+  it.effect("brings untouched built-in skills up to date and keeps edited ones", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const parent = yield* fs.makeTempDirectoryScoped({ prefix: "majordome-starter-" });
+      const root = `${parent}/Majordome`;
+      yield* setUpNotesFolder(root);
+      const skill = (name: string) => `${root}/.agents/skills/${name}/SKILL.md`;
+      const editedTodo = `${starter.skills.todo}\n- Ana Costa's list comes first.\n`;
+      yield* fs.writeFileString(skill("recap"), OLD_RECAP);
+      yield* fs.writeFileString(skill("todo"), editedTodo);
+      yield* gitIn(root, ["add", "--all"]);
+      yield* gitIn(root, ["commit", "--quiet", "-m", "Your edits"]);
+
+      assert.deepStrictEqual(yield* refreshStarterFiles(root), [".agents/skills/recap/SKILL.md"]);
+
+      assert.strictEqual(yield* fs.readFileString(skill("recap")), starter.skills.recap);
+      assert.strictEqual(yield* fs.readFileString(skill("todo")), editedTodo);
+      assert.strictEqual(yield* gitIn(root, ["status", "--porcelain"]), "");
+      assert.strictEqual(
+        yield* gitIn(root, ["log", "-1", "--format=%s"]),
+        "Updated the built-in skills",
+      );
+      assert.deepStrictEqual(yield* refreshStarterFiles(root), []);
     }),
   );
 

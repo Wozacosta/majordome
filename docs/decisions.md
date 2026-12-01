@@ -13,6 +13,13 @@ light; the wordmark can show the daemon inside the name: **majord**ome.
   copyright notice kept).
 - Majordome absorbs obrain. obrain moves to `packages/obrain` and is still published to npm as
   `obrain`. It is the one source for the skills, vault templates and setup wizard.
+  - Its skills follow what the app does (2026-12-01). They had drifted: they wrote memory under a
+    heading Majordome's `memory.md` lacks and kept to-dos in `todo.md` while the app adds to
+    `To-dos.md`, because features changed the app's own prompts and patched obrain's text on the
+    way in. So a format the app relies on (memory lines, `me.md`, `To-dos.md`, a topic's
+    `log.md`) changes in obrain first, and the sync refuses a `me.md` whose headings differ.
+  - Each new version brings the built-in skills and `AGENTS.md` up to date in existing folders
+    where they are still exactly as an earlier version wrote them; an edited one stays.
 - Coding stays in the real T3 Code. T3's coding UI is hidden behind a flag that is never exposed,
   kept only to make upstream merges easy.
 - **Add, don't edit.** `upstream` (pingdotgg/t3code) stays a git remote. T3's core (runtime,
@@ -91,9 +98,9 @@ light; the wordmark can show the daemon inside the name: **majord**ome.
     call, and the second is sent as the first chat. After that the assistant saves what it is
     told and searches the notes before it asks. A vault older than `me.md` is not left to the
     owner to fill by asking: the first memory pass after the update is told, once, to start the
-    note from what the vault holds, and runs for that even on a night with no changed note. obrain's `brain-setup` skill and its "Owner
-    Profile" placeholder are left out of Majordome's starter notes (the npm package keeps them):
-    nothing in the app ran it, and it rewrites `AGENTS.md` and opens Obsidian.
+    note from what the vault holds, and runs for that even on a night with no changed note. obrain's `brain-setup` skill is left
+    out of Majordome's starter notes (the npm package keeps it): nothing in the app ran it, and it
+    rewrites `AGENTS.md` and opens Obsidian.
 - Standard markdown links, and Obsidian's `[[wiki links]]` resolve the way Obsidian does. Images in
   `attachments/` next to the note.
 - **A topic's documents live in its folder, in git like notes** (a bill, a lease scan), up to 25 MB

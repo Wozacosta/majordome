@@ -48,5 +48,7 @@ After writing the note, tell the user:
 
 ## Step 4 — Update memory
 
-Append any notable patterns to memory.md under Patterns
-if they reveal something new about how the user works.
+If the week showed something new about how the user works that will still matter in a
+month, add one line for it to memory.md under Preferences:
+`- YYYY-MM-DD: the pattern. ([weekly review](weekly/YYYY-Www.md))`.
+If a line already says it, replace that line instead of adding another.

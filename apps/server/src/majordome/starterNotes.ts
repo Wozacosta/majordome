@@ -1,12 +1,15 @@
 /**
- * Turns a folder into a notes folder Majordome can use: the starter folders and files, the
- * `.majordome` settings and a git history. It only adds what is missing, so a folder that already
- * holds notes keeps every one of them. The starter content comes from obrain
- * (`vp run starter-notes:sync`).
+ * Turns a folder into a notes folder Majordome can use, adding only what is missing, so notes
+ * already there stay. The starter content comes from obrain (`vp run starter-notes:sync`);
+ * `refreshStarterFiles` updates what an older version wrote and nobody edited since.
  */
+
+// @effect-diagnostics-next-line nodeBuiltinImport:off -- A synchronous digest matches obrain's hashes.
+import * as NodeCrypto from "node:crypto";
 
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
+import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
@@ -18,6 +21,7 @@ import { identityEnv, ownerIdentity } from "./vaultAutosave.ts";
 import { VAULT_CONFIG_DIRNAME, withWelcomePending } from "./vaultConfig.ts";
 
 const SETUP_SUBJECT = "Set up for Majordome";
+const REFRESH_SUBJECT = "Updated the built-in skills";
 /** Claude Code reads skills from here; the link keeps one copy for every agent. */
 const CLAUDE_SKILLS_LINK = ".claude/skills";
 /** Folders that hold far more than notes; saving all of one as notes would be a mistake. */
@@ -138,4 +142,58 @@ export const setUpNotesFolder = Effect.fn("majordome.setUpNotesFolder")(function
     ]);
   }
   return { added };
+});
+
+const RETIRED: ReadonlySet<string> = new Set(starter.retired);
+const starterHash = (text: string) => NodeCrypto.createHash("sha256").update(text).digest("hex");
+
+/**
+ * Brings the built-in skills and `AGENTS.md` up to date where the folder still has them exactly
+ * as an earlier version wrote them, and commits that. Anything the owner edited, removed or
+ * wrote themselves stays as it is.
+ */
+export const refreshStarterFiles = Effect.fn("majordome.refreshStarterFiles")(function* (
+  root: string,
+) {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const git = yield* GitVcsDriver.GitVcsDriver;
+  // Older folders have a real `.claude/skills` folder, which Claude Code reads instead.
+  const claudeSkillsIsCopy = Option.isNone(
+    yield* fileSystem.readLink(path.join(root, CLAUDE_SKILLS_LINK)).pipe(Effect.option),
+  );
+  const wanted: Array<readonly [string, string]> = [["AGENTS.md", starter.instructions]];
+  for (const [name, text] of Object.entries(starter.skills)) {
+    wanted.push([`${SKILLS_DIR}/${name}/SKILL.md`, text]);
+    if (claudeSkillsIsCopy) wanted.push([`${CLAUDE_SKILLS_LINK}/${name}/SKILL.md`, text]);
+  }
+
+  const updated: Array<string> = [];
+  for (const [relative, text] of wanted) {
+    const file = path.join(root, relative);
+    const current = yield* fileSystem.readFileString(file).pipe(Effect.option);
+    if (Option.isNone(current) || !RETIRED.has(starterHash(current.value))) continue;
+    yield* fileSystem.writeFileString(file, text);
+    updated.push(relative);
+  }
+  if (updated.length === 0) return updated;
+
+  const run = (args: ReadonlyArray<string>, allowNonZeroExit = false) =>
+    git.execute({ operation: "majordome.refreshStarterFiles", cwd: root, args, allowNonZeroExit });
+  if ((yield* run(["rev-parse", "--is-inside-work-tree"], true)).exitCode !== 0) return updated;
+  const env = identityEnv(yield* ownerIdentity(root));
+  const commit = (args: ReadonlyArray<string>) =>
+    git.execute({ operation: "majordome.refreshStarterFiles", cwd: root, args, env });
+  yield* commit(["add", "--", ...updated]);
+  yield* commit([
+    "-c",
+    "commit.gpgsign=false",
+    "commit",
+    "--quiet",
+    "--message",
+    REFRESH_SUBJECT,
+    "--",
+    ...updated,
+  ]);
+  return updated;
 });

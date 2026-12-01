@@ -335,8 +335,8 @@ function statusReport(brain) {
   else if (broken.length) p.log.warn(`${broken.join(", ")} don't point at AGENTS.md/.agents/skills. Run ${cyan("npx obrain update")}`);
 
   s.personalized
-    ? p.log.success("AGENTS.md is personalized")
-    : p.log.warn(`AGENTS.md is still the template. Run ${cyan("/brain-setup")} in your agent`);
+    ? p.log.success("Your brain knows who you are")
+    : p.log.warn(`me.md is still empty. Run ${cyan("/brain-setup")} in your agent`);
   if (s.globalBlocks.length) p.log.success(`Loaded in every ${and(s.globalBlocks.map((b) => b.label))} session`);
   else p.log.info("Only loaded when an agent runs inside the brain");
   if (s.globalBlocks.length && s.missingGlobalBlocks.length) {
@@ -455,7 +455,7 @@ async function uninstall(brain, flags) {
   if (!flags.yes) {
     const go = answer(
       await p.confirm({
-        message: `Remove obrain from ${tildify(brain)}? Its skills and template AGENTS.md go; your notes, todo.md and memory.md stay.`,
+        message: `Remove obrain from ${tildify(brain)}? Its skills and template AGENTS.md go; your notes, To-dos.md, memory.md and me.md stay.`,
         initialValue: false,
       }),
     );

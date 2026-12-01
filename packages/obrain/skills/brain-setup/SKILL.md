@@ -1,6 +1,6 @@
 ---
 name: brain-setup
-description: One-time onboarding for obrain. Two-step conversation — collects context, then builds a tailored brain with a personalized AGENTS.md, folders, and skills. Use when the user says "brain setup", "set up my brain", or the brain's AGENTS.md still has the placeholder Owner Profile.
+description: One-time onboarding for obrain. Two-step conversation — collects context, then builds a tailored brain with a personalized AGENTS.md, me.md, folders, and skills. Use when the user says "brain setup", "set up my brain", or the brain's me.md has nothing under its headings yet.
 ---
 
 # brain-setup — Configure Your Brain
@@ -18,7 +18,7 @@ Show this prompt and wait for a response:
 1. What does a typical work week look like for you?
 2. What's the stuff that falls off your radar and shouldn't?
 
-(Throw in whether you want personal life tracked too, if you want.)
+(Throw in what I should call you, and whether you want personal life tracked too, if you want.)
 
 ---
 
@@ -89,9 +89,9 @@ import file next to it): it only pulls AGENTS.md in.
 ```markdown
 # AGENTS.md — obrain ([archetype])
 
-## Owner Profile
-[2-3 sentences capturing who they are and what they do.
-Written from the agent's perspective about the user.]
+## Owner
+Who the owner is, and the facts forms and letters ask for (name, address, phone, work,
+household), are in me.md. Read it before you write or fill in anything in their name.
 
 ## How This Brain Is Organized
 [indented tree with one-line descriptions per folder]
@@ -124,16 +124,28 @@ The installer already put `morning`, `weekly`, `recap`, `todo`, `digest` and `im
 
 List it under `## Skills` in AGENTS.md.
 
-### Write memory.md
+### Write me.md
+
+me.md holds the owner's facts that stay true, one `- Label: value` line under each heading.
+Keep its headings (Me, Contact, Work, Identity documents, Money, Household, Emergency
+contact). From what they wrote, fill only what they actually said, for example:
+
 ```markdown
-# Session Log
+## Me
+- Name: [what to call them, if they said]
 
-## Patterns
-[Built up over time as the agent learns how you work]
-
-## History
-<!-- entries below -->
+## Work
+- Role: [one line on what they do]
 ```
+
+Never write a passport, ID card, driving licence, tax, social security or bank account
+number in it.
+
+### memory.md
+
+Leave memory.md as the installer wrote it (`## Preferences` and `## Decisions and dates`).
+Add a line there only for something from their answer that will matter in a month:
+`- YYYY-MM-DD: the fact.`
 
 ## Part D — Context reach
 

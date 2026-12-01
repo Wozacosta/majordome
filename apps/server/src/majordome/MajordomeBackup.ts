@@ -67,6 +67,7 @@ import {
   uploadDriveFile,
 } from "./googleDriveApi.ts";
 import * as VaultActiveRuns from "./VaultActiveRuns.ts";
+import { refreshStarterFiles } from "./starterNotes.ts";
 import { autosaveVault, listLines } from "./vaultAutosave.ts";
 import { VAULT_CONFIG_DIRNAME } from "./vaultConfig.ts";
 import { localIsoDate } from "./vaultContext.ts";
@@ -265,6 +266,8 @@ export const make = Effect.fn("MajordomeBackup.make")(function* (options?: {
   const cycleLock = yield* Semaphore.make(1);
   const ledgerLock = yield* Semaphore.make(1);
   const pending = yield* Ref.make<ReadonlyMap<string, PendingConnect>>(new Map());
+  // Built-in skills only change with a new version, so each vault is checked once per start.
+  const refreshed = yield* Ref.make<ReadonlySet<string>>(new Set());
 
   const initial = Option.getOrElse(
     decodeLedger(yield* fileSystem.readFileString(ledgerPath).pipe(Effect.orElseSucceed(() => ""))),
@@ -343,6 +346,19 @@ export const make = Effect.fn("MajordomeBackup.make")(function* (options?: {
     gitleaks: string | null,
   ) {
     if (yield* activeRuns.isBusy(vaultRoot)) return;
+    if (!(yield* Ref.get(refreshed)).has(vaultRoot)) {
+      yield* Ref.update(refreshed, (roots) => new Set(roots).add(vaultRoot));
+      yield* vaultLock
+        .withLock(vaultRoot, refreshStarterFiles(vaultRoot).pipe(Effect.provide(services)))
+        .pipe(
+          Effect.catchCause((cause) =>
+            Effect.logWarning("Majordome could not update a vault's built-in skills.", {
+              vaultRoot,
+              cause,
+            }),
+          ),
+        );
+    }
     const state = yield* readState(vaultRoot);
     const result = yield* vaultLock
       .withLock(

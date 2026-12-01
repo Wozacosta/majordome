@@ -3,9 +3,9 @@
 Instructions for any AI agent working in this brain (Claude Code, Codex, Cursor,
 OpenCode and others). CLAUDE.md only imports this file; edit this one.
 
-## Owner Profile
-[Run /brain-setup to generate this. You'll answer a few questions
-and the agent builds a profile that loads automatically every session.]
+## Owner
+Who the owner is, and the facts forms and letters ask for (name, address, phone, work,
+household), are in me.md. Read it before you write or fill in anything in their name.
 
 ## How This Brain Is Organized
 
@@ -15,8 +15,9 @@ and the agent builds a profile that loads automatically every session.]
   projects/   — one subfolder per active project
   refs/       — long-term reference material and research
   done/       — completed work gets moved here, nothing gets deleted
-  todo.md     — single task list, managed via /todo
+  To-dos.md   — the task list, managed via /todo
   memory.md   — what the agent has learned about how the owner works
+  me.md       — the owner's own facts: name, contact, work, household
 
   .agents/skills/  — the skills below, one folder each (shared by every agent)
   .majordome/      — settings for the Majordome app; leave it alone
@@ -24,18 +25,23 @@ and the agent builds a profile that loads automatically every session.]
 ## Memory
 - memory.md is the only memory. When you learn something worth keeping about the owner,
   write it there, never into your own app's memory feature.
-- Keep memory.md short: it is loaded at the start of every session. Merge or rewrite
-  entries instead of only appending.
+- One short line per item, under Preferences or Decisions and dates: the date, the fact,
+  and a link to the note it came from, e.g.
+  `- 2026-11-14: The accountant prefers email. ([daily note](daily/2026-11-14.md))`
+- Keep memory.md short: it is loaded at the start of every session. When a newer fact
+  replaces an older one, replace the line; merge lines that say the same thing.
+- A fact about the owner that stays true (address, phone, employer, family) goes in me.md
+  instead, as `- Label: value` under its heading, with no date.
 
 ## On Launch
 - Open daily/[today].md or offer to create it
 - Scan drop/ for new files and read them (handles PDFs, images, anything)
-- Check todo.md for overdue or due-today items
+- Check To-dos.md for overdue or due-today items
 - Mention anything relevant from recent project folders
 
 ## When Working on a Project
-- Read projects/[name]/ before doing anything
-- Cross-reference with todo.md for related tasks
+- Read projects/[name]/ before doing anything, starting with its log.md (newest last)
+- Cross-reference with To-dos.md for related tasks
 
 ## When Writing
 - Read the last few daily notes to match tone and voice

@@ -57,6 +57,11 @@ export function skillNames() {
 
 const shippedSkill = (name) => read(path.join(ROOT, "skills", name, "SKILL.md"));
 const template = () => read(path.join(TEMPLATES, "AGENTS.md"));
+/** AGENTS.md as some version of obrain wrote it, untouched since */
+const isShippedTemplate = (text) => text === template() || SHIPPED_TEMPLATES.has(sha(text));
+/** The task list Majordome's To-dos page adds to; older brains have todo.md */
+export const TODOS_FILE = "To-dos.md";
+const LEGACY_TODOS_FILE = "todo.md";
 
 export function expand(p) {
   if (p === "~") return os.homedir();
@@ -252,6 +257,15 @@ const SHIPPED_SKILLS = new Set([
   "fcb56d6cdafaaecc70573c028a69fb83095b2964e7a884594d55e80b27d97048",
   // 2026.11.5 (the CLI, Claude Code only)
   "4e92a8848ef3b843d6143503efad3b9191f21bb3cf84df875bd4549a08a72c68",
+  // 2026.11.22 (any agent)
+  "8066e0c34192e0231e6a19428ffc4e97c14b8011cb1ad6c0a822d2f38a12dd95",
+  "24dd505ffc5f6873170aa607bf6ecf7d9cc835cd640bdad606ff247e8e2d8caf",
+]);
+
+// SHA-256 of every AGENTS.md template obrain shipped before this version
+const SHIPPED_TEMPLATES = new Set([
+  // 2026.11.22
+  "3c820d3969ba3c97a45aa927ddf6230e9cb6f9cf2ac01349b94c6e7d2e0dfbb7",
 ]);
 
 // SHA-256 of every CLAUDE.md template obrain shipped before AGENTS.md
@@ -271,7 +285,8 @@ export function importFiles() {
  * - CLAUDE.md is the old shipped template: replace it with the new layout.
  * - CLAUDE.md is the user's (no AGENTS.md): move it into AGENTS.md, keep the
  *   original as CLAUDE.md.bak-<timestamp>, and make CLAUDE.md the import.
- * - Both exist: leave both alone.
+ * - AGENTS.md is an older template nobody edited: bring it up to date.
+ * - Otherwise leave both alone.
  */
 export function setupInstructions(brain) {
   const created = [];
@@ -279,7 +294,12 @@ export function setupInstructions(brain) {
   const agentsMd = path.join(brain, "AGENTS.md");
   const claudeMd = path.join(brain, "CLAUDE.md");
 
-  if (!fs.existsSync(agentsMd)) {
+  const current = fs.existsSync(agentsMd) ? read(agentsMd) : null;
+  if (current !== null && current !== template() && isShippedTemplate(current)) {
+    fs.writeFileSync(agentsMd, template());
+    migrated.push("Updated AGENTS.md to the current template");
+  }
+  if (current === null) {
     const theirs = fs.existsSync(claudeMd) ? read(claudeMd) : null;
     if (theirs !== null && !isStub(theirs) && !CLAUDE_TEMPLATES.has(sha(theirs))) {
       const backup = backupName(brain, "CLAUDE.md");
@@ -340,10 +360,12 @@ export function scaffold(brain) {
       created.push(`${folder}/`);
     }
   }
-  const memory = path.join(brain, "memory.md");
-  if (!fs.existsSync(memory)) {
-    fs.copyFileSync(path.join(TEMPLATES, "memory.md"), memory);
-    created.push("memory.md");
+  for (const name of ["memory.md", "me.md"]) {
+    const file = path.join(brain, name);
+    if (!fs.existsSync(file)) {
+      fs.copyFileSync(path.join(TEMPLATES, name), file);
+      created.push(name);
+    }
   }
   const result = upgrade(brain);
   return { ...result, created: [...created, ...result.created] };
@@ -386,7 +408,10 @@ export function status(brain) {
   };
   const file = (name) => path.join(brain, name);
   const instructions = [file("AGENTS.md"), file("CLAUDE.md")].find((f) => fs.existsSync(f));
-  const todo = fs.existsSync(file("todo.md")) ? read(file("todo.md")) : "";
+  const todo = [TODOS_FILE, LEGACY_TODOS_FILE]
+    .filter((name) => fs.existsSync(file(name)))
+    .map((name) => read(file(name)))
+    .join("\n");
   const open = todo.match(/^\s*- \[ \]/gm)?.length ?? 0;
   const overdue = [...todo.matchAll(/^\s*- \[ \].*!due:(\d{4}-\d{2}-\d{2})/gm)].filter(
     (m) => m[1] < today(),
@@ -410,7 +435,7 @@ export function status(brain) {
   return {
     brain,
     agentsMd: fs.existsSync(file("AGENTS.md")),
-    personalized: !!instructions && !read(instructions).includes("[Run /brain-setup"),
+    personalized: knowsOwner(brain, instructions),
     imports,
     majordome: fs.existsSync(path.join(brain, ".majordome", "config.json")),
     todayNote: fs.existsSync(path.join(brain, "daily", `${today()}.md`)),
@@ -423,6 +448,18 @@ export function status(brain) {
     globalBlocks: globalBlocks(),
     missingGlobalBlocks: missingGlobalBlocks(),
   };
+}
+
+/**
+ * True once the brain knows who its owner is: a fact in me.md, or (in brains
+ * from before me.md) an AGENTS.md that is no longer a shipped template.
+ */
+function knowsOwner(brain, instructions) {
+  const me = path.join(brain, "me.md");
+  if (fs.existsSync(me) && /^- [^:\n]+:[ \t]*\S/m.test(read(me))) return true;
+  if (!instructions) return false;
+  const text = read(instructions);
+  return !text.includes("[Run /brain-setup") && !isShippedTemplate(text);
 }
 
 // ── global context block in each agent's user-wide instructions ──────────────
@@ -510,8 +547,8 @@ export function removeGlobalBlock() {
  * Remove what obrain added and keep the notes: the shipped skills, the skill
  * links (unless the user's own skills still need them), the global blocks, the
  * config, and AGENTS.md if it's still the template, with the CLAUDE.md/GEMINI.md
- * imports that pointed at it. todo.md, memory.md, a personalized AGENTS.md and
- * the Majordome settings are the user's and stay.
+ * imports that pointed at it. To-dos.md, memory.md, me.md, a personalized
+ * AGENTS.md and the Majordome settings are the user's and stay.
  */
 export function removeScaffolding(brain) {
   const removed = [];
@@ -541,7 +578,7 @@ export function removeScaffolding(brain) {
   for (const dir of [canonical, path.dirname(canonical), legacyDir, path.join(brain, ".claude")]) rmdirIfEmpty(dir);
 
   const file = (name) => path.join(brain, name);
-  if (fs.existsSync(file("AGENTS.md")) && read(file("AGENTS.md")) === template()) {
+  if (fs.existsSync(file("AGENTS.md")) && isShippedTemplate(read(file("AGENTS.md")))) {
     fs.rmSync(file("AGENTS.md"));
     removed.push("AGENTS.md");
   }

@@ -1,18 +1,22 @@
 ---
 name: todo
-description: Task manager built into the brain. Add, list, complete, and prioritize todos. Stores them in todo.md at the brain root. Trigger on "todo", "add task", "what's on my plate", "mark done", or any task management request.
+description: Task manager built into the brain. Add, list, complete, and prioritize todos. Stores them in To-dos.md at the brain root. Trigger on "todo", "add task", "what's on my plate", "mark done", or any task management request.
 ---
 
-# Todo Manager
+# To-dos
 
-All todos live in `todo.md` at the brain root. This is the single source of truth.
+The task list is `To-dos.md` at the brain root. An unchecked box anywhere else in the notes
+(a project's log, today's daily note) is a to-do too: include those when you list them.
+
+If an older `todo.md` is still there, move its tasks into `To-dos.md` (same sections), tell
+the user, and delete `todo.md` once it's empty.
 
 ## Format
 
-todo.md uses this structure:
+To-dos.md uses this structure:
 
 ```markdown
-# Todo
+# To-dos
 
 ## Now
 [Top priority. Do these today or they slip.]
@@ -46,7 +50,7 @@ Tags are optional but useful:
 Respond to these naturally:
 
 **"todo"** or **"what's on my plate"**
-→ Read todo.md. Show a clean summary grouped by section.
+→ Read To-dos.md. Show a clean summary grouped by section.
    Highlight anything overdue (past !due: date).
    Count: X active, Y waiting, Z someday.
 
@@ -71,7 +75,7 @@ Respond to these naturally:
    Remove completed items older than 2 weeks from the Done section.
 
 **"plan today"** or **"what should I focus on"**
-→ Read todo.md + today's daily note.
+→ Read To-dos.md + today's daily note.
    Pick the top 3 tasks from Now based on deadlines and importance.
    Suggest a focus order.
 
@@ -84,14 +88,16 @@ When adding todos that relate to a project:
 When completing todos:
 - If it's related to a project, note it in today's daily note
 
-## Creating todo.md
+## Creating To-dos.md
 
-If todo.md doesn't exist when the user asks for todos:
+If To-dos.md doesn't exist when the user asks for todos:
 1. Create it with the template above (empty sections)
 2. Ask: "Brain is clean — what's on your mind? I'll capture it."
 
 ## Behavior rules
 
+- Apps (Majordome's To-dos page, a phone) add a task as a plain `- [ ]` line at the end of
+  the file. When you find one below `## Done` or outside any section, move it under Now.
 - Never silently reorder the user's list. Ask first.
 - Keep the file clean. No metadata junk, no timestamps on every line.
 - Dates only appear in !due: tags and the Done section.

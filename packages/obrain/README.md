@@ -55,7 +55,7 @@ builds it, and opens it in Obsidian.
 
 Then open your agent in the brain and run **`/brain-setup`** (in Codex, `$brain-setup`; anywhere,
 "set up my brain" works). The agent asks two questions about how you work and tailors the
-folders, the skills and `AGENTS.md` to you.
+folders, the skills and `AGENTS.md` to you, and starts `me.md` with what you told it.
 
 **Already have a vault?** Point the wizard at it. It adds what's missing and leaves your notes
 alone. A `CLAUDE.md` you wrote moves into `AGENTS.md`, so every agent reads it; the original is
@@ -99,7 +99,7 @@ Add `--yes` to skip every question (handy in scripts) and `--no-install` to neve
 | `/morning` | Start of day. Opens today's note, checks what's new, asks what to focus on. |
 | `/weekly` | End of week. Reviews the daily notes, finds patterns, plans next week. |
 | `/recap` | End of session. Captures what happened and files it. |
-| `/todo` | Task list in `todo.md`: add, finish, reprioritize. |
+| `/todo` | Task list in `To-dos.md`: add, finish, reprioritize. |
 | `/digest` | Reads a folder of files (PDFs, docs, images) and writes markdown summaries. |
 | `/import-vault` | Pulls notes from another Obsidian vault into this brain. |
 
@@ -128,10 +128,11 @@ Then tell your agent: *"digest and sort drop/"*.
 
 ```
 ~/obrain/
-├── AGENTS.md         who you are and how the brain works — loaded every session, by every agent
+├── AGENTS.md         how the brain works — loaded every session, by every agent
 ├── CLAUDE.md         one line, @AGENTS.md, so Claude Code loads it too (and GEMINI.md for Gemini CLI)
-├── memory.md         what your agent has learned about how you work
-├── todo.md           one task list
+├── me.md             who you are: name, contact, work, household (one `- Label: value` per line)
+├── memory.md         what your agent has learned: one dated line per preference or decision
+├── To-dos.md         one task list
 ├── drop/             incoming files and ideas
 ├── daily/            one note per day
 ├── weekly/           weekly reviews
@@ -162,7 +163,7 @@ npx obrain uninstall
 
 This removes the skills and their `.claude/skills` link, the template `AGENTS.md` with the
 `CLAUDE.md`/`GEMINI.md` lines that import it, every `## obrain` block in your agents' global
-instructions and obrain's config. Your notes, `todo.md`, `memory.md`, your own skills, a
+instructions and obrain's config. Your notes, `To-dos.md`, `memory.md`, `me.md`, your own skills, a
 personalized `AGENTS.md` and `.majordome/` stay, and so do Obsidian and your agents.
 
 ## Development

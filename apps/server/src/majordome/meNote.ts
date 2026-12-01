@@ -16,7 +16,9 @@ const ON_DEMAND_HEADINGS = [
   "Household",
   "Emergency contact",
 ] as const;
-const HEADINGS = [...LOADED_HEADINGS, ...ON_DEMAND_HEADINGS];
+/** The note's headings, in order; obrain's `templates/me.md` has the same ones. */
+export const ME_HEADINGS = [...LOADED_HEADINGS, ...ON_DEMAND_HEADINGS];
+const HEADINGS = ME_HEADINGS;
 
 /** A hand-written note can grow; what is loaded everywhere stays small. */
 const LOADED_CHAR_LIMIT = 1_500;

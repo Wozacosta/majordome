@@ -9,6 +9,7 @@ describe("project structure", () => {
   const requiredFiles = [
     "templates/AGENTS.md",
     "templates/memory.md",
+    "templates/me.md",
     "LICENSE",
     "README.md",
     "package.json",
@@ -84,8 +85,9 @@ it("ships no AGENTS.md or CLAUDE.md at the package root (agents working on obrai
 describe("AGENTS.md template", () => {
   const content = fs.readFileSync(path.join(ROOT, "templates", "AGENTS.md"), "utf-8");
 
-  it("keeps the placeholder status uses to spot an unpersonalized brain", () => {
-    assert.ok(content.includes("[Run /brain-setup"));
+  it("sends the agent to me.md for who the owner is", () => {
+    assert.ok(content.includes("are in me.md"));
+    assert.ok(!content.includes("[Run /brain-setup"));
   });
 
   it("is provider-neutral", () => {
@@ -111,7 +113,7 @@ describe("AGENTS.md template", () => {
   });
 
   it("references all brain folders", () => {
-    const folders = ["drop/", "daily/", "weekly/", "projects/", "refs/", "done/", "todo.md"];
+    const folders = ["drop/", "daily/", "weekly/", "projects/", "refs/", "done/", "To-dos.md", "memory.md", "me.md"];
     for (const f of folders) {
       assert.ok(content.includes(f), `AGENTS.md missing folder reference: ${f}`);
     }

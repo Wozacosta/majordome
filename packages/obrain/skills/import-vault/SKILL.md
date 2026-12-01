@@ -81,7 +81,7 @@ Read the source vault's structure and try to map it to the brain:
 - `projects/`, `work/`, `active/` → `projects/`
 - `research/`, `notes/`, `references/`, `zettelkasten/` → `refs/`
 - `archive/`, `done/`, `completed/` → `done/`
-- `tasks/`, `todos/` → read them, merge into `todo.md`
+- `tasks/`, `todos/` → read them, merge into `To-dos.md`
 - `templates/` → skip (Obsidian templates don't transfer meaningfully)
 - `attachments/`, `assets/`, `media/` → `drop/` (user sorts later)
 - Everything else → `drop/`
@@ -95,7 +95,7 @@ Here's how I'll map their folders to your brain:
   projects/     → projects/      (merge)
   references/   → refs/           (merge)
   random-stuff/ → drop/           (sort later)
-  tasks/        → todo.md        (merge into task list)
+  tasks/        → To-dos.md      (merge into task list)
 
 Proceed? Or tell me what to change.
 ```
@@ -147,20 +147,17 @@ Files landed in:
   refs/      [count]
 
 [If todo items were found:]
-  Added [N] tasks to todo.md from their task files.
+  Added [N] tasks to To-dos.md from their task files.
 
 Want me to read through drop/ and sort the rest?
 ```
 
 ## Step 8 — Update memory
 
-Add a note to memory.md:
+Add one line to memory.md under Decisions and dates:
 
 ```
-## Import Log
-- [date]: Imported [X] notes from [source path]
-  Folders merged: [list]
-  Items in inbox awaiting sort: [count]
+- [date]: Imported [X] notes from [source path]; [count] wait in drop/ to be sorted.
 ```
 
 ## Edge cases

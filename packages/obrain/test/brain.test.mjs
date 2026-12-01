@@ -20,6 +20,7 @@ const home = (...p) => path.join(process.env.HOME, ...p);
 const text = (...p) => fs.readFileSync(path.join(...p), "utf8");
 const template = () => text(brainOps.TEMPLATES, "AGENTS.md");
 const OLD_CLAUDE_TEMPLATE = fs.readFileSync(new URL("./fixtures/CLAUDE.md-2026.11.5", import.meta.url), "utf8");
+const OLD_AGENTS_TEMPLATE = fs.readFileSync(new URL("./fixtures/AGENTS.md-2026.11.22", import.meta.url), "utf8");
 
 beforeEach(() => {
   fs.rmSync(sandbox, { recursive: true, force: true });
@@ -28,10 +29,10 @@ beforeEach(() => {
 after(() => fs.rmSync(sandbox, { recursive: true, force: true }));
 
 describe("scaffold", () => {
-  it("creates folders, AGENTS.md, a CLAUDE.md import, memory.md and every skill", () => {
+  it("creates folders, AGENTS.md, a CLAUDE.md import, memory.md, me.md and every skill", () => {
     const { created, skills } = brainOps.scaffold(brain);
     for (const f of brainOps.FOLDERS) assert.ok(fs.existsSync(path.join(brain, f)), f);
-    for (const f of ["AGENTS.md", "CLAUDE.md", "memory.md", ".majordome/config.json"]) assert.ok(created.includes(f), f);
+    for (const f of ["AGENTS.md", "CLAUDE.md", "memory.md", "me.md", ".majordome/config.json"]) assert.ok(created.includes(f), f);
     assert.strictEqual(text(brain, "AGENTS.md"), template());
     assert.strictEqual(text(brain, "CLAUDE.md"), "@AGENTS.md\n");
     assert.ok(!fs.existsSync(path.join(brain, "GEMINI.md")), "no GEMINI.md without Gemini CLI");
@@ -118,6 +119,25 @@ describe("migrating an older brain", () => {
     assert.ok(!created.includes("AGENTS.md"));
     assert.match(migrated.join("\n"), /old CLAUDE\.md template/);
     assert.ok(!fs.readdirSync(brain).some((f) => f.startsWith("CLAUDE.md.bak-")), "no backup of a template");
+  });
+
+  it("brings an untouched older AGENTS.md template up to date, and leaves an edited one", () => {
+    fs.mkdirSync(brain, { recursive: true });
+    fs.writeFileSync(path.join(brain, "AGENTS.md"), OLD_AGENTS_TEMPLATE);
+    assert.match(brainOps.scaffold(brain).migrated.join("\n"), /Updated AGENTS\.md/);
+    assert.strictEqual(text(brain, "AGENTS.md"), template());
+
+    const edited = `${OLD_AGENTS_TEMPLATE}\n- My own rule\n`;
+    fs.writeFileSync(path.join(brain, "AGENTS.md"), edited);
+    assert.deepStrictEqual(brainOps.scaffold(brain).migrated, []);
+    assert.strictEqual(text(brain, "AGENTS.md"), edited);
+  });
+
+  it("knows the owner once me.md holds a fact", () => {
+    brainOps.scaffold(brain);
+    assert.strictEqual(brainOps.status(brain).personalized, false);
+    fs.appendFileSync(path.join(brain, "me.md"), "- Name: Ana Costa\n");
+    assert.strictEqual(brainOps.status(brain).personalized, true);
   });
 
   it("moves a personalized CLAUDE.md into AGENTS.md and keeps a backup", () => {
@@ -238,12 +258,13 @@ describe("status", () => {
     brainOps.scaffold(brain);
     fs.writeFileSync(path.join(brain, "drop", "x.md"), "");
     fs.writeFileSync(
-      path.join(brain, "todo.md"),
+      path.join(brain, "To-dos.md"),
       "## Now\n- [ ] a !due:2000-01-01\n- [ ] b\n- [x] done\n",
     );
+    fs.writeFileSync(path.join(brain, "todo.md"), "- [ ] from before To-dos.md\n");
     const s = brainOps.status(brain);
     assert.strictEqual(s.drop, 1);
-    assert.deepStrictEqual(s.todos, { open: 2, overdue: 1 });
+    assert.deepStrictEqual(s.todos, { open: 3, overdue: 1 });
     assert.strictEqual(s.personalized, false);
     assert.strictEqual(s.agentsMd, true);
     assert.strictEqual(s.majordome, true);

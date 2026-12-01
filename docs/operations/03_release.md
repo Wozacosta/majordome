@@ -63,7 +63,9 @@ calls), kept for upstream merges. It skips itself outside `pingdotgg/t3code`.
 `packages/obrain` is the only source of the `obrain` npm package (`npx obrain`). No workflow
 publishes it. After changing it, set `version` in its `package.json` and `package-lock.json` to
 today's date (`2026.11.22`), then from `packages/obrain` run `npm test`, `npm pack --dry-run` to
-read the file list, and `npm publish`.
+read the file list, and `npm publish`. Run `vp run starter-notes:sync` in `apps/server` in the
+same commit: it updates new notes folders and, through `retired`, older ones whose built-in skills
+are untouched.
 
 Unified release workflow: `.github/workflows/release.yml`. Beta is a product label, not a release channel—channels remain `stable` and `nightly` (plus `preview` for maintainer test builds).
 
