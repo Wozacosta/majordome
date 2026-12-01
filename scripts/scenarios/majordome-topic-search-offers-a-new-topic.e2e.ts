@@ -20,7 +20,7 @@ test(
     await browser.keyboard.press("ControlOrMeta+k");
     await browser.keyboard.type("go to a topic");
     await screen.getByText("Go to a topic").tap();
-    await browser.keyboard.type("Sailing");
+    await screen.getByPlaceholder("Go to a topic…").fill("Sailing");
     await expect(screen.getByText("New topic “Sailing”")).toBeVisible();
     await app.screenshot("search-offers-new-topic");
 
