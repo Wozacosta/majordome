@@ -90,8 +90,10 @@ import {
   remoteWebUrl,
   resolveVaultRemote,
   backgroundSshCommand,
+  githubHttpsUrl,
   gitRemoteTransport,
   syncVault,
+  type VaultRemote,
   VERSION_COPY_PATHSPEC,
   versionCopyOf,
 } from "./vaultSync.ts";
@@ -113,6 +115,7 @@ export function afterSignInRefusal(
 
 const GITHUB_SIGN_IN_NEEDED =
   "GitHub no longer accepts the sign-in saved here. Sign in to GitHub again, under GitHub below.";
+const GITHUB_SIGN_IN_MISSING = "Sign in to GitHub, under GitHub below, to send your notes there.";
 // Nightly: the first save cycle of a new day from this hour on.
 const NIGHTLY_FROM_HOUR = 2;
 const MIN_PASSPHRASE_LENGTH = 8;
@@ -259,8 +262,16 @@ export const make = Effect.fn("MajordomeBackup.make")(function* (options?: {
       .exists(path.join(homeDirectory, ".ssh", name))
       .pipe(Effect.orElseSucceed(() => false)),
   ).pipe(Effect.map((found) => found.some(Boolean)));
-  const clientId =
-    (yield* HostProcess.Environment)[GITHUB_CLIENT_ID_VARIABLE]?.trim() || DEFAULT_GITHUB_CLIENT_ID;
+  const hostEnvironment = yield* HostProcess.Environment;
+  /** False on a machine that was never set up for SSH, such as a hosted server. */
+  const canUseSsh = Effect.gen(function* () {
+    if (yield* hasSshKeyFile) return true;
+    if ((hostEnvironment.SSH_AUTH_SOCK ?? "") !== "") return true;
+    return yield* fileSystem
+      .exists(path.join(homeDirectory, ".ssh", "config"))
+      .pipe(Effect.orElseSucceed(() => false));
+  });
+  const clientId = hostEnvironment[GITHUB_CLIENT_ID_VARIABLE]?.trim() || DEFAULT_GITHUB_CLIENT_ID;
   const layerScope = yield* Effect.scope;
   const ledgerPath = path.join(config.stateDir, "majordome", "backup.json");
   const cycleLock = yield* Semaphore.make(1);
@@ -416,6 +427,30 @@ export const make = Effect.fn("MajordomeBackup.make")(function* (options?: {
   });
 
   /**
+   * Notes moved from a computer keep its `git@github.com:` address, which a machine with no SSH
+   * key can never use. Here the address becomes the HTTPS one, so the GitHub sign-in sends them.
+   */
+  const reachableRemote = Effect.fn("MajordomeBackup.reachableRemote")(function* (
+    vaultRoot: string,
+    remote: VaultRemote,
+  ) {
+    const url = githubHttpsUrl(remote.url);
+    if (url === null || (yield* canUseSsh)) return remote;
+    const changed = yield* vaultLock
+      .withLock(
+        vaultRoot,
+        git.execute({
+          operation: "majordome.githubRemote",
+          cwd: vaultRoot,
+          args: ["remote", "set-url", remote.name, url],
+          writesSharedConfig: true,
+        }),
+      )
+      .pipe(Effect.isSuccess);
+    return changed ? { ...remote, url } : remote;
+  });
+
+  /**
    * The exchange with the owner's other machine. It runs before the backup, so what goes to the
    * backup is what both machines agreed on, and it stands on its own: neither stops the other.
    */
@@ -451,9 +486,14 @@ export const make = Effect.fn("MajordomeBackup.make")(function* (options?: {
     gitleaks: string | null,
   ) {
     const state = yield* readState(vaultRoot);
-    const remote = yield* syncingRemote(vaultRoot);
-    if (remote === null) return;
+    const found = yield* syncingRemote(vaultRoot);
+    if (found === null) return;
+    const remote = yield* reachableRemote(vaultRoot, found);
     const token = yield* githubToken;
+    // Just moved off SSH with no sign-in yet: say what is needed instead of git's own failure.
+    if (remote.url !== found.url && Option.isNone(token)) {
+      return yield* updateState(vaultRoot, { syncError: GITHUB_SIGN_IN_MISSING });
+    }
     const credentialEnv =
       Option.isSome(token) && remote.url.startsWith("https://github.com/")
         ? githubCredentialEnv(token.value)
@@ -524,7 +564,7 @@ export const make = Effect.fn("MajordomeBackup.make")(function* (options?: {
           const next = afterSignInRefusal(refused, state.signInRefusedAt !== undefined);
           if (next === "forget") yield* secrets.remove(GITHUB_TOKEN_SECRET).pipe(Effect.ignore);
           return yield* updateState(vaultRoot, {
-            syncError: GITHUB_SIGN_IN_NEEDED,
+            syncError: Option.isSome(token) ? GITHUB_SIGN_IN_NEEDED : GITHUB_SIGN_IN_MISSING,
             signInRefusedAt: next === "remember" ? yield* nowIso : undefined,
           });
         }

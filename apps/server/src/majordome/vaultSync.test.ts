@@ -10,6 +10,7 @@ import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import { findGitleaks } from "./vaultSecretScan.ts";
 import {
   backgroundSshCommand,
+  githubHttpsUrl,
   gitRemoteTransport,
   remoteHost,
   remoteWebUrl,
@@ -244,6 +245,20 @@ it("names where a remote lives", () => {
     "https://github.com/someone/brain",
   );
   assert.isNull(remoteWebUrl("ssh://me@vps.example.com/srv/brain.git"));
+});
+
+it("turns a GitHub SSH address into the HTTPS one, and nothing else", () => {
+  assert.equal(
+    githubHttpsUrl("git@github.com:someone/brain.git"),
+    "https://github.com/someone/brain.git",
+  );
+  assert.equal(
+    githubHttpsUrl("ssh://git@github.com/someone/brain"),
+    "https://github.com/someone/brain.git",
+  );
+  assert.isNull(githubHttpsUrl("https://github.com/someone/brain.git"));
+  assert.isNull(githubHttpsUrl("ssh://me@vps.example.com/srv/brain.git"));
+  assert.isNull(githubHttpsUrl("/srv/github.com/someone/brain.git"));
 });
 
 it("never lets a background sync wait on an SSH agent prompt", () => {

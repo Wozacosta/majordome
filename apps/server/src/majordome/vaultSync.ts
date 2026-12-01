@@ -85,6 +85,19 @@ export function remoteWebUrl(url: string): string | null {
   return match ? `https://github.com/${match[1]}/${match[2]}` : null;
 }
 
+/**
+ * The HTTPS address of a GitHub repository reached over SSH, null for anything else. A machine
+ * with no SSH key (a hosted server) can only reach GitHub with the owner's sign-in.
+ */
+export function githubHttpsUrl(url: string): string | null {
+  const match =
+    /^(?:ssh:\/\/)?(?:[^/@:]+@)?github\.com(?::\d+\/|[:/])([^/]+)\/([^/]+?)(?:\.git)?\/?$/i.exec(
+      url,
+    );
+  if (match === null || /^https?:/i.test(url)) return null;
+  return `https://github.com/${match[1]}/${match[2]}.git`;
+}
+
 /** A note changed in two places: `path` holds what arrived, `copy` this machine's version. */
 export interface KeptBoth {
   readonly path: string;

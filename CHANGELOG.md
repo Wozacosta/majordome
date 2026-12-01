@@ -3,6 +3,15 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **Notes moved to a Majordome server reach GitHub again.** Notes that came from a computer
+  kept an address only that computer could use, so the server's backup failed with "Host key
+  verification failed". The server now uses your GitHub sign-in instead, and asks for it once
+  under Back up my brain.
+
 ## 0.10.114
 
 **Try this**

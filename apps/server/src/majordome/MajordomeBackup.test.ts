@@ -465,6 +465,32 @@ it.layer(testLayer)("MajordomeBackup", (it) => {
     }),
   );
 
+  it.effect("asks for a GitHub sign-in when notes with an SSH address land where SSH is not", () =>
+    Effect.gen(function* () {
+      const { root, fs } = yield* makeVault();
+      yield* gitIn(root, ["remote", "add", "origin", "git@github.com:owner/majordome-brain.git"]);
+      yield* gitIn(root, ["config", "http.proxy", "http://127.0.0.1:9"]);
+      // A hosted server: a home with no SSH key, no agent, no SSH settings.
+      const home = yield* fs.makeTempDirectoryScoped({ prefix: "majordome-home-" });
+      const backup = yield* backupFor(root).pipe(
+        Effect.provideService(HostProcess.HomeDirectory, home),
+        Effect.provideService(HostProcess.Environment, {}),
+      );
+
+      assert.isFalse((yield* backup.getStatus({ projectId })).remote?.usesSignIn);
+      yield* backup.runCycle(root);
+
+      assert.strictEqual(
+        yield* gitIn(root, ["remote", "get-url", "origin"]),
+        "https://github.com/owner/majordome-brain.git",
+      );
+      const status = yield* backup.getStatus({ projectId });
+      assert.isTrue(status.remote?.usesSignIn);
+      assert.isFalse(status.github.signedIn);
+      assert.include(status.remote?.lastError, "Sign in to GitHub");
+    }),
+  );
+
   it.effect("signing in to GitHub keeps the repository the notes were cloned from", () =>
     Effect.gen(function* () {
       const { root } = yield* makeVault();
