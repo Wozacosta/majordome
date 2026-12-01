@@ -32,6 +32,10 @@ The section for a version is also the text of its release on GitHub.
   verification failed". The server now uses your GitHub sign-in instead, and asks for it once
   under Back up my brain.
 
+**Try this**
+
+- On a Majordome server, open Back up my brain, sign in to GitHub and press "Back up now".
+
 ## 0.10.114
 
 **Try this**
