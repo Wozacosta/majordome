@@ -158,6 +158,7 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.majordomeReorderTopics]: AuthOrchestrationOperateScope,
   [WS_METHODS.majordomeRemoveTopic]: AuthOrchestrationOperateScope,
   [WS_METHODS.majordomeDeleteTopicWithNotes]: AuthOrchestrationOperateScope,
+  [WS_METHODS.majordomeBringNotes]: AuthOrchestrationOperateScope,
   // Asks a model, on the owner's plan.
   [WS_METHODS.majordomeSummarizeTopicNotes]: AuthOrchestrationOperateScope,
   // Starts the topic's thread the first time it is opened.

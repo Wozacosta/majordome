@@ -9,6 +9,7 @@ import { Button } from "../components/ui/Button";
 import { useContentTopInset } from "../components/ui/useBarInset";
 import { HeaderButlerCats } from "./ButlerCat";
 import { openToday } from "./homeNavigation";
+import { NotesFolderPicker } from "./NotesFolderPicker";
 import { useTodaySummary } from "./todaySummary";
 
 /** The day in one line, fixed under home's title; a tap opens the day's page. */
@@ -127,6 +128,7 @@ export function HomeHeader(props: {
           </Pressable>
         </View>
       )}
+      {searching ? null : <NotesFolderPicker />}
       {props.showsToday && !searching ? <TodayStrip /> : null}
     </View>
   );

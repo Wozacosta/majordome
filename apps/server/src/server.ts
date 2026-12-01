@@ -172,6 +172,7 @@ import * as MajordomeLibrary from "./majordome/MajordomeLibrary.ts";
 import * as MajordomeUsage from "./majordome/MajordomeUsage.ts";
 import * as MajordomeTopicFiles from "./majordome/MajordomeTopicFiles.ts";
 import * as MajordomeReadingList from "./majordome/MajordomeReadingList.ts";
+import * as MajordomeNotesMerge from "./majordome/MajordomeNotesMerge.ts";
 import * as MajordomeTopics from "./majordome/MajordomeTopics.ts";
 import * as ThreadCommandExecutor from "./orchestration-v2/ThreadCommandExecutor.ts";
 import * as MajordomeNotesSearch from "./majordome/MajordomeNotesSearch.ts";
@@ -826,6 +827,11 @@ const layerMajordomeTopics = MajordomeTopics.layer.pipe(
   ),
 );
 
+const layerMajordomeNotesMerge = MajordomeNotesMerge.layer.pipe(
+  Layer.provide(layerMajordomeTopics),
+  Layer.provide(RuntimeLayer.layerProjectService),
+);
+
 // One instance, shared by reference: agents ask from /mcp and the owner answers over WebSocket.
 const layerMajordomePrivateDocuments = MajordomePrivateDocuments.layer.pipe(
   Layer.provide(PrivateDocumentsKey.layer.pipe(Layer.provide(ProcessRunner.layer))),
@@ -922,6 +928,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   ),
   layerMajordomeVault,
   layerMajordomeTopics,
+  layerMajordomeNotesMerge,
   MajordomeReadingList.layer.pipe(Layer.provide(VaultLock.layer)),
   MajordomeSkills.layer.pipe(Layer.provide(VaultLock.layer)),
   MajordomeTodos.layer.pipe(Layer.provide(VaultLock.layer)),
@@ -975,6 +982,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
         layerMajordomeBackup,
         layerMajordomeVault,
         layerMajordomeTopics,
+        layerMajordomeNotesMerge,
         layerMajordomePrivateDocuments,
         MajordomeConnectors.layer,
         layerMajordomePush,

@@ -20,6 +20,8 @@ export interface TodayStore {
     readonly environmentId: EnvironmentId;
     readonly projectId: ProjectId;
   } | null;
+  /** The notes folder the owner picked where a computer has several; absent until they pick. */
+  readonly chosenVault?: { readonly environmentId: EnvironmentId; readonly projectId: ProjectId };
   readonly note: { readonly date: string; readonly content: string | null } | null;
   readonly captures: ReadonlyArray<NoteCapture>;
   /** The topics as the server last listed them. */
@@ -66,6 +68,40 @@ export function forgetRemovedComputers(
     return { ...EMPTY_TODAY_STORE, captures };
   }
   return captures.length === store.captures.length ? store : { ...store, captures };
+}
+
+/** A notes folder the phone can show. */
+export interface VaultChoice {
+  readonly environmentId: EnvironmentId;
+  readonly projectId: ProjectId;
+  readonly title: string;
+  /**
+   * Kept in step with another of the owner's computers, so most likely their own notes and not
+   * ones a server started with. Undefined while the computer has not said.
+   */
+  readonly linked: boolean | undefined;
+}
+
+const sameVault = (
+  left: Pick<VaultChoice, "environmentId" | "projectId">,
+  right: Pick<VaultChoice, "environmentId" | "projectId"> | null | undefined,
+) =>
+  right != null && left.environmentId === right.environmentId && left.projectId === right.projectId;
+
+/**
+ * Which notes folder the phone shows: the one the owner picked, else the one kept in step with
+ * their computer, else the first. While that is not known yet, the one shown last stays.
+ */
+export function pickVault(
+  vaults: ReadonlyArray<VaultChoice>,
+  chosen: TodayStore["chosenVault"],
+  lastShown: TodayStore["vault"],
+): VaultChoice | null {
+  const picked = vaults.find((vault) => sameVault(vault, chosen));
+  if (picked !== undefined || vaults.length <= 1) return picked ?? vaults[0] ?? null;
+  const last = vaults.find((vault) => sameVault(vault, lastShown));
+  if (last !== undefined && vaults.some((vault) => vault.linked === undefined)) return last;
+  return vaults.find((vault) => vault.linked === true) ?? vaults[0] ?? null;
 }
 
 /** The topics still going, each with a line saying where its conversation is. */

@@ -35,6 +35,7 @@ import { useEnvironments, usePrimaryEnvironmentId } from "../../state/environmen
 import { useThreadShells, waitForProjectRemoval } from "../../state/entities";
 import { refreshProjectFaviconUrl } from "../../state/assets";
 import { projectEnvironment } from "../../state/projects";
+import { BringNotesRow } from "../majordome/BringNotes";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
@@ -692,6 +693,9 @@ function ProjectDetail({
                   </Button>
                 }
               />
+              {isMajordome && !group.archived ? (
+                <BringNotesRow members={group.memberProjects} />
+              ) : null}
             </>
           ) : null}
         </SettingsSection>

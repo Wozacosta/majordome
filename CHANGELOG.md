@@ -3,6 +3,31 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**New**
+
+- **Two notes folders can become one.** Where a computer holds two, "Bring into…" moves one
+  folder's topics into the other, with their notes and chats. Nothing is written over: a topic
+  whose name or folder is taken gets a new one. The folder they came from is archived, which
+  hides it and deletes nothing; Unarchive brings it back. It is in Settings, Notes folders, on
+  the phone's notes folder menu, and the assistant does it when you ask.
+- **The phone lets you pick the notes folder it shows.** With several, their name appears under
+  "Majordome" on home: tap it to switch. Until you pick, the phone shows the notes it keeps in
+  step with your computer.
+- **Your servers says when a server also holds notes of its own,** such as the ones it started
+  with before yours arrived, and offers to bring them into yours.
+
+**Fixed**
+
+- **The phone no longer shows a server's starter notes instead of yours** after you move your
+  notes to it.
+
+**Try this**
+
+- With two notes folders: Settings, Notes folders, pick one, then Bring into….
+- Ask the assistant: "merge my other notes folder into this one".
+
 ## 0.10.117
 
 **New**

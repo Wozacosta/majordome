@@ -24,6 +24,7 @@ import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
 import { AddComputerButton } from "./AddComputerButton";
 import { machineInSentence } from "./brains.logic";
+import { ServerOwnNotes } from "./BringNotes";
 import { MakeMainButton, MakeMainDialog } from "./MakeMainDialog";
 import { RoutinesClashNotice } from "./RoutinesClashNotice";
 import { Entry, EntryList, Muted, READING_MEASURE_CLASS, Section, StatusLine } from "./paper";
@@ -195,6 +196,7 @@ export function YourServers({
                       ) : null}
                     </StatusLine>
                   ))}
+                  <ServerOwnNotes environmentId={server.environmentId} />
                 </Entry>
               );
             })}

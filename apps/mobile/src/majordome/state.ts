@@ -17,3 +17,13 @@ export const vaultTopicsAtom = Atom.family((key: string) => {
     ),
   ).pipe(Atom.withLabel(`majordome:vault-topics:${key}`));
 });
+
+/** The backup status of each of these projects, which says whether its notes follow another computer. */
+export const vaultBackupStatusesAtom = Atom.family((key: string) => {
+  const refs = JSON.parse(key) as ReadonlyArray<VaultRef>;
+  return Atom.make((get) =>
+    refs.map(([environmentId, projectId]) =>
+      get(majordomeEnvironment.backupStatus({ environmentId, input: { projectId } })),
+    ),
+  ).pipe(Atom.withLabel(`majordome:vault-backup-statuses:${key}`));
+});

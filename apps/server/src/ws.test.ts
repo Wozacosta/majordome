@@ -154,6 +154,7 @@ import * as MajordomeLibrary from "./majordome/MajordomeLibrary.ts";
 import * as MajordomeUsage from "./majordome/MajordomeUsage.ts";
 import * as MajordomeTopicFiles from "./majordome/MajordomeTopicFiles.ts";
 import * as MajordomeReadingList from "./majordome/MajordomeReadingList.ts";
+import * as MajordomeNotesMerge from "./majordome/MajordomeNotesMerge.ts";
 import * as MajordomeTopics from "./majordome/MajordomeTopics.ts";
 import * as MajordomeNotesSearch from "./majordome/MajordomeNotesSearch.ts";
 import * as MajordomeBackup from "./majordome/MajordomeBackup.ts";
@@ -933,6 +934,7 @@ const layerUnusedConfigRpcServices = Layer.mergeAll(
   Layer.mock(MajordomeSavedKeys.MajordomeSavedKeys)({}),
   Layer.mock(MajordomeApprovals.MajordomeApprovals)({}),
   Layer.mock(MajordomeTopics.MajordomeTopics)({}),
+  Layer.mock(MajordomeNotesMerge.MajordomeNotesMerge)({}),
   Layer.mock(MajordomeKeyFacts.MajordomeKeyFacts)({}),
   Layer.mock(MajordomeReadingList.MajordomeReadingList)({}),
   Layer.mock(MajordomeSkills.MajordomeSkills)({}),

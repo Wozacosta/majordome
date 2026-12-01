@@ -10,6 +10,8 @@ import {
   DEFAULT_PROVIDER_INTERACTION_MODE,
   EventId,
   type MajordomeAdoptTopicConversationInput,
+  type MajordomeBringNotesInput,
+  type MajordomeBringNotesResult,
   type MajordomeChatKnowledgeInput,
   type MajordomeChatKnowledgeResult,
   type MajordomeCreateTopicInput,
@@ -168,6 +170,14 @@ export class MajordomeTopics extends Context.Service<
     readonly adoptConversation: (
       input: MajordomeAdoptTopicConversationInput,
     ) => Effect.Effect<MajordomeOpenTopicResult, MajordomeTopicsError>;
+    /**
+     * Copies another notes folder's topics into this one, each with its notes and its
+     * conversation. Nothing here is written over: a folder or title already taken gets a new
+     * name. The other folder is left as it was.
+     */
+    readonly bringFrom: (
+      input: MajordomeBringNotesInput,
+    ) => Effect.Effect<MajordomeBringNotesResult, MajordomeTopicsError>;
     /** Lists a chat under a topic as one of its other chats, or takes it back out. */
     readonly setThreadTopic: (
       input: MajordomeSetThreadTopicInput,
@@ -1121,6 +1131,109 @@ const make = Effect.gen(function* () {
     Effect.mapError(toTopicsError("Could not move this conversation.")),
   );
 
+  const bringFrom: MajordomeTopics["Service"]["bringFrom"] = Effect.fn("MajordomeTopics.bringFrom")(
+    function* (input) {
+      if (input.fromProjectId === input.projectId) {
+        return yield* fail("Choose two different notes folders.");
+      }
+      const into = yield* requireVault(input.projectId);
+      const from = yield* requireVault(input.fromProjectId);
+      const intoRoot = into.project.workspaceRoot;
+      const fromRoot = from.project.workspaceRoot;
+      const source = yield* provideFs(readVaultTopics(fromRoot));
+      const brought = yield* Effect.gen(function* () {
+        const existing = yield* provideFs(readVaultTopics(intoRoot));
+        const titles = new Set(existing.map((topic) => topic.title.toLowerCase()));
+        const ids = new Set(existing.map((topic) => topic.id));
+        const folders = new Set(existing.map((topic) => topic.folder));
+        /** Each copied folder, as it was named there and as it is named here. */
+        const copied: Array<readonly [string, string]> = [];
+        const added = new Map<string, MajordomeVaultTopic>();
+        // Outer folders first: a topic kept inside another's folder comes over with it.
+        const outerFirst = source.toSorted((a, b) => a.folder.length - b.folder.length);
+        for (const topic of outerFirst) {
+          const folder = normalizeTopicFolder(topic.folder);
+          if (folder === null || !canHoldTopic(folder, into.layout)) continue;
+          const outer = copied.find(([there]) => folder.startsWith(`${there}/`));
+          let target = outer === undefined ? folder : `${outer[1]}${folder.slice(outer[0].length)}`;
+          if (outer === undefined) {
+            for (
+              let n = 2;
+              folders.has(target) || (yield* fileSystem.exists(path.join(intoRoot, target)));
+              n += 1
+            ) {
+              target = `${folder}-${n}`;
+            }
+            const there = path.join(fromRoot, folder);
+            const here = path.join(intoRoot, target);
+            if (yield* isFolder(there)) {
+              yield* fileSystem.makeDirectory(path.dirname(here), { recursive: true });
+              yield* fileSystem.copy(there, here);
+            } else {
+              yield* fileSystem.makeDirectory(here, { recursive: true });
+              yield* fileSystem.writeFileString(
+                path.join(here, "README.md"),
+                readmeFor(topic.title),
+              );
+            }
+            copied.push([folder, target]);
+          }
+          folders.add(target);
+          const title = titles.has(topic.title.toLowerCase())
+            ? `${topic.title} (${from.project.title})`
+            : topic.title;
+          titles.add(title.toLowerCase());
+          const id = newTopicId(title, ids);
+          ids.add(id);
+          added.set(topic.id, {
+            id,
+            title,
+            folder: target,
+            ...(topic.icon === undefined ? {} : { icon: topic.icon }),
+            ...(topic.finishedAt === undefined ? {} : { finishedAt: topic.finishedAt }),
+          });
+        }
+        const inOrder = source.flatMap((topic) => {
+          const here = added.get(topic.id);
+          return here === undefined ? [] : [{ there: topic, here }];
+        });
+        yield* provideFs(
+          writeVaultTopics({
+            vaultRoot: intoRoot,
+            topics: [...inOrder.map(({ here }) => here), ...existing],
+          }),
+        );
+        return inOrder;
+      }).pipe(
+        (effect) => vaultLock.withLock(intoRoot, effect),
+        (effect) => lock.withPermits(1)(effect),
+      );
+      // A conversation that cannot come over is no reason to bring the notes twice.
+      const conversations = (yield* projectState(input.fromProjectId)).threads;
+      yield* Effect.forEach(brought, ({ there, here }) =>
+        Effect.gen(function* () {
+          const thread = yield* liveThread(conversations[there.id]);
+          if (thread === null) return;
+          const { messages } = yield* readConversation({
+            projectId: input.fromProjectId,
+            topicId: there.id,
+          });
+          if (messages.length === 0) return;
+          yield* adoptConversation({
+            projectId: input.projectId,
+            topicId: here.id,
+            sourceKey: `brought:${thread.id}`,
+            messages,
+          });
+        }).pipe(Effect.ignore({ log: true })),
+      );
+      return {
+        topics: brought.map(({ here }) => ({ title: here.title, folder: here.folder })),
+      };
+    },
+    Effect.mapError(toTopicsError("Could not bring these notes over.")),
+  );
+
   const setThreadTopic: MajordomeTopics["Service"]["setThreadTopic"] = Effect.fn(
     "MajordomeTopics.setThreadTopic",
   )(
@@ -1218,6 +1331,7 @@ const make = Effect.gen(function* () {
     open,
     readConversation,
     adoptConversation,
+    bringFrom,
     setThreadTopic,
     openRoutinesConversation,
     openSetupConversation,

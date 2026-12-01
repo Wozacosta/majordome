@@ -197,6 +197,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.majordomeReorderTopics]: "majordome",
   [WS_METHODS.majordomeRemoveTopic]: "majordome",
   [WS_METHODS.majordomeDeleteTopicWithNotes]: "majordome",
+  [WS_METHODS.majordomeBringNotes]: "majordome",
   [WS_METHODS.majordomeSummarizeTopicNotes]: "majordome",
   [WS_METHODS.majordomeOpenTopic]: "majordome",
   [WS_METHODS.majordomeReadTopicConversation]: "majordome",

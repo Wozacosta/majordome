@@ -154,6 +154,7 @@ import * as MajordomeLibrary from "./majordome/MajordomeLibrary.ts";
 import * as MajordomeUsage from "./majordome/MajordomeUsage.ts";
 import * as MajordomeTopicFiles from "./majordome/MajordomeTopicFiles.ts";
 import * as MajordomeReadingList from "./majordome/MajordomeReadingList.ts";
+import * as MajordomeNotesMerge from "./majordome/MajordomeNotesMerge.ts";
 import * as MajordomeTopics from "./majordome/MajordomeTopics.ts";
 import * as MajordomeNotesSearch from "./majordome/MajordomeNotesSearch.ts";
 import * as MajordomeBackup from "./majordome/MajordomeBackup.ts";
@@ -1559,6 +1560,7 @@ export const layerWsRpc = (
       const savedKeys = yield* MajordomeSavedKeys.MajordomeSavedKeys;
       const majordomeApprovals = yield* MajordomeApprovals.MajordomeApprovals;
       const majordomeTopics = yield* MajordomeTopics.MajordomeTopics;
+      const majordomeNotesMerge = yield* MajordomeNotesMerge.MajordomeNotesMerge;
       const chatSetupContext =
         yield* Effect.context<Effect.Services<ReturnType<typeof drawChatSetup>>>();
       const majordomeReadingList = yield* MajordomeReadingList.MajordomeReadingList;
@@ -2748,6 +2750,10 @@ export const layerWsRpc = (
         [WS_METHODS.majordomeDeleteTopicWithNotes]: (input) =>
           Effect.annotateCurrentSpan({ "project.id": input.projectId }).pipe(
             Effect.andThen(majordomeTopics.removeWithNotes(input)),
+          ),
+        [WS_METHODS.majordomeBringNotes]: (input) =>
+          Effect.annotateCurrentSpan({ "project.id": input.projectId }).pipe(
+            Effect.andThen(majordomeNotesMerge.bringInto(input)),
           ),
         [WS_METHODS.majordomeSummarizeTopicNotes]: (input) =>
           Effect.annotateCurrentSpan({ "project.id": input.projectId }).pipe(

@@ -558,6 +558,11 @@ export function createMajordomeEnvironmentAtoms<R, E>(
       tag: WS_METHODS.majordomeRemoveTopic,
       onSettled: ({ environmentId }, registry) => bumpTopics(environmentId, registry),
     }),
+    bringNotes: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:majordome:bring-notes",
+      tag: WS_METHODS.majordomeBringNotes,
+      onSettled: ({ environmentId }, registry) => bumpTopics(environmentId, registry),
+    }),
     deleteTopicWithNotes: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:majordome:delete-topic-with-notes",
       tag: WS_METHODS.majordomeDeleteTopicWithNotes,

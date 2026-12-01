@@ -15,6 +15,15 @@ const readHomeFile = Effect.fn("firstRun.readHomeFile")(function* (name: string)
   return yield* fs.readFileString(path.join(FIRST_RUN_HOME, name));
 }, Effect.provide(NodeServices.layer));
 
+const writeHomeFile = Effect.fn("firstRun.writeHomeFile")(function* (name: string, text: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const target = path.join(FIRST_RUN_HOME, name);
+  yield* fs.makeDirectory(path.dirname(target), { recursive: true });
+  yield* fs.writeFileString(target, text);
+  return target;
+}, Effect.provide(NodeServices.layer));
+
 export interface FirstRun {
   /** Opens the app, paired, on whatever a new owner sees first. */
   readonly open: () => Promise<void>;
@@ -22,6 +31,8 @@ export interface FirstRun {
   readonly openedInBrowser: () => Promise<ReadonlyArray<string>>;
   /** A note of the notes folder the owner started, by its path inside it. */
   readonly note: (name: string) => Promise<string>;
+  /** Writes a file in the owner's home folder, as they would have it; answers its full path. */
+  readonly writeInHome: (name: string, text: string) => Promise<string>;
 }
 
 export const test = base.extend<{ firstRun: FirstRun }>({
@@ -32,6 +43,7 @@ export const test = base.extend<{ firstRun: FirstRun }>({
         await expect(browser).not.toHaveURL(/\/pair(?:[?#]|$)/, { timeout: 60_000 });
       },
       note: (name) => Effect.runPromise(readHomeFile(`owner/Majordome/${name}`)),
+      writeInHome: (name, text) => Effect.runPromise(writeHomeFile(`owner/${name}`, text)),
       openedInBrowser: () =>
         Effect.runPromise(
           readHomeFile("opened.txt").pipe(

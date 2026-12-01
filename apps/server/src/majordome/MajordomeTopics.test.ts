@@ -13,6 +13,7 @@ import {
   TextGenerationError,
   ThreadId,
 } from "@t3tools/contracts";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
@@ -232,7 +233,7 @@ const setUp = Effect.fn("test.setUp")(function* (
       ),
     ),
   );
-  return { service, fake, vault, fs, prompts };
+  return { service, fake, vault, fs, prompts, roots };
 });
 
 const gitLayer = GitVcsDriver.layer.pipe(
@@ -583,6 +584,82 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("MajordomeTopics"
       assert.equal(
         errorMessage(yield* Effect.exit(adopt)),
         "That conversation already belongs to other notes.",
+      );
+    }),
+  );
+
+  it.effect("brings another notes folder's topics over, with notes and conversations", () =>
+    Effect.gen(function* () {
+      const { service, fake, vault, fs, roots } = yield* setUp();
+      const other = yield* fs.makeTempDirectoryScoped({ prefix: "majordome-topics-other-" });
+      const otherProject = ProjectId.make("other-vault");
+      roots[otherProject] = other;
+      yield* fs.makeDirectory(`${other}/.majordome`, { recursive: true });
+      yield* fs.writeFileString(`${other}/.majordome/config.json`, "{}");
+      // Here: a Fitness topic already. There: Fitness too, Trips, and Lisbon inside Trips.
+      yield* service.create({
+        projectId: vaultProject,
+        title: "Fitness",
+        folder: "personal/fitness",
+        createFolder: false,
+      });
+      const there = (title: string, folder: string) =>
+        service.create({ projectId: otherProject, title, folder, createFolder: true });
+      const fitness = yield* there("Fitness", "personal/fitness");
+      yield* there("Trips", "projects/trips");
+      yield* there("Lisbon", "projects/trips/lisbon");
+      yield* fs.writeFileString(`${other}/personal/fitness/plan.md`, "Swim on Fridays\n");
+      yield* fs.writeFileString(`${other}/projects/trips/lisbon/tram.md`, "Tram 28\n");
+      const talk = yield* service.open({ projectId: otherProject, topicId: fitness.id });
+      fake.messages.set(talk.threadId, [
+        {
+          role: "user",
+          text: "Plan a swim",
+          streaming: false,
+          createdAt: DateTime.makeUnsafe("2026-11-01T09:00:00.000Z"),
+        } as never,
+      ]);
+
+      const { topics } = yield* service.bringFrom({
+        projectId: vaultProject,
+        fromProjectId: otherProject,
+      });
+      // A title or folder already taken here gets a new name; nothing here is written over.
+      assert.deepEqual(topics.map((topic) => [topic.title, topic.folder]).toSorted(), [
+        ["Fitness (Notes)", "personal/fitness-2"],
+        ["Lisbon", "projects/trips/lisbon"],
+        ["Trips", "projects/trips"],
+      ]);
+      assert.equal(yield* fs.readFileString(`${vault}/personal/fitness/log.md`), "- Ran 5k\n");
+      assert.equal(
+        yield* fs.readFileString(`${vault}/personal/fitness-2/plan.md`),
+        "Swim on Fridays\n",
+      );
+      assert.equal(yield* fs.readFileString(`${vault}/projects/trips/lisbon/tram.md`), "Tram 28\n");
+      // The folder they came from keeps everything.
+      assert.isTrue(yield* fs.exists(`${other}/personal/fitness/plan.md`));
+
+      const listed = (yield* service.list({ projectId: vaultProject })).topics;
+      assert.deepEqual(listed.map((topic) => topic.title).toSorted(), [
+        "Fitness",
+        "Fitness (Notes)",
+        "Lisbon",
+        "Trips",
+      ]);
+      const brought = listed.find((topic) => topic.title === "Fitness (Notes)");
+      assert.deepEqual(
+        fake.messages.get(brought!.threadId!)?.map((message) => message.text),
+        ["Plan a swim"],
+      );
+      assert.equal(fake.threads.get(brought!.threadId!)?.projectId, vaultProject);
+
+      assert.equal(
+        errorMessage(
+          yield* Effect.exit(
+            service.bringFrom({ projectId: vaultProject, fromProjectId: vaultProject }),
+          ),
+        ),
+        "Choose two different notes folders.",
       );
     }),
   );

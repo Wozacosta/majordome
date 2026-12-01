@@ -69,6 +69,13 @@ export const MajordomeSettingChange = Schema.Union([
     ),
   }),
   Schema.Struct({
+    type: Schema.Literal("bring_notes_into"),
+    fromProjectId: TrimmedNonEmptyString.annotate({
+      description:
+        "The `id` of one of `otherNotesFolders`. Its topics, with their notes and conversations, come into this conversation's notes folder, and it is then archived.",
+    }),
+  }),
+  Schema.Struct({
     type: Schema.Literal("move_routine"),
     routineId: TrimmedNonEmptyString.annotate({
       description: "The routine's `scheduledTaskId`.",
@@ -141,6 +148,11 @@ export const SETTING_CHANGE_RULES: {
     risk: "approval",
     detail:
       "The topic leaves the sidebar. Its folder and notes stay, and its conversation moves to the recent chats.",
+  },
+  bring_notes_into: {
+    risk: "approval",
+    detail:
+      "Nothing in these notes is written over: a topic whose name or folder is already taken gets a new one. The other folder is then archived, which hides it and deletes nothing. Bring it back in Settings, Notes folders.",
   },
   remove_private_document: {
     risk: "approval",

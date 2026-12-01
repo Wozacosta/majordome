@@ -25,6 +25,7 @@ const status: MajordomeSettings.MajordomeStatus = {
   connections: [],
   routines: null,
   topics: [{ id: "taxes", title: "Taxes", folder: "admin/taxes" }],
+  otherNotesFolders: [],
   privateDocuments: ["Passport"],
   notifications: { devices: [] },
 };

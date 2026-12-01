@@ -36,6 +36,10 @@ The landing page and the README show a short version of this list.
   assistant fills the note as you mention things, and passport, tax and bank numbers stay out of
   it, encrypted with your saved keys, and are answered masked (`4*******1`) unless you ask for all of one. New notes greet you on Today, on the computer or the phone, ask what
   to call you and show how Majordome works in three steps. [About you](./user/about-you.md)
+- **Two notes folders become one.** "Bring into…" moves one folder's topics, with their notes and
+  chats, into another on the same computer, writes over nothing and archives the folder they came
+  from. The phone picks which folder to show, and a server that started notes of its own offers
+  to join them to yours.
 - **The notes layout and skills from [obrain](../packages/obrain)**, which lives in this
   repository and is published to npm as `obrain`.
 

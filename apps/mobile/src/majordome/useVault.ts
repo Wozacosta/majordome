@@ -4,9 +4,15 @@ import { AsyncResult } from "effect/reactivity";
 import { useEffect, useMemo } from "react";
 
 import { useProjects } from "../state/entities";
-import { vaultTopicsAtom } from "./state";
+import { vaultBackupStatusesAtom, vaultTopicsAtom } from "./state";
 import { finishedTopics, type FinishedTopic } from "./topic.logic";
-import { topicRows, type TodayStore, type TopicRow } from "./today.logic";
+import {
+  pickVault,
+  topicRows,
+  type TodayStore,
+  type TopicRow,
+  type VaultChoice,
+} from "./today.logic";
 import { updateTodayStore } from "./todayStore";
 
 const sameRows = (left: ReadonlyArray<TopicRow>, right: ReadonlyArray<TopicRow>) =>
@@ -22,13 +28,48 @@ export function useVault(store: TodayStore | null): {
   readonly finished: ReadonlyArray<FinishedTopic>;
   /** The ready-made topics not added yet; none while the server cannot be reached. */
   readonly readyTopics: ReadonlyArray<MajordomeReadyTopic>;
+  /** Every notes folder the phone could show; more than one where a computer holds several. */
+  readonly choices: ReadonlyArray<VaultChoice>;
 } {
   const projects = useProjects().filter((project) => !project.archivedAt && !project.isScratch);
   const key = JSON.stringify(projects.map((project) => [project.environmentId, project.id]));
   const results = useAtomValue(vaultTopicsAtom(key));
-  const index = results.findIndex(
-    (result) => AsyncResult.getOrElse(result, () => null)?.isVault === true,
+  const vaultIndexes = results.flatMap((result, at) =>
+    AsyncResult.getOrElse(result, () => null)?.isVault === true ? [at] : [],
   );
+  // Asked only where there is a choice to make: which folder follows the owner's computer.
+  const statuses = useAtomValue(
+    vaultBackupStatusesAtom(
+      JSON.stringify(
+        vaultIndexes.length > 1
+          ? vaultIndexes.map((at) => [projects[at]!.environmentId, projects[at]!.id])
+          : [],
+      ),
+    ),
+  );
+  const choicesKey = JSON.stringify(
+    vaultIndexes.map((at, position): VaultChoice => {
+      const status = statuses[position];
+      return {
+        environmentId: projects[at]!.environmentId,
+        projectId: projects[at]!.id,
+        title: projects[at]!.title,
+        linked:
+          status === undefined || status._tag === "Initial"
+            ? undefined
+            : AsyncResult.getOrElse(status, () => null)?.peer != null,
+      };
+    }),
+  );
+  const choices = useMemo(() => JSON.parse(choicesKey) as ReadonlyArray<VaultChoice>, [choicesKey]);
+  const picked = pickVault(choices, store?.chosenVault, store?.vault ?? null);
+  const index =
+    picked === null
+      ? -1
+      : projects.findIndex(
+          (project) =>
+            project.environmentId === picked.environmentId && project.id === picked.projectId,
+        );
   const found = index === -1 ? undefined : projects[index];
   const listed = index === -1 ? null : AsyncResult.getOrElse(results[index]!, () => null);
   const topics = listed ? topicRows(listed.topics) : null;
@@ -70,5 +111,5 @@ export function useVault(store: TodayStore | null): {
     () => JSON.parse(readyKey) as ReadonlyArray<MajordomeReadyTopic>,
     [readyKey],
   );
-  return { vault, topics: shown, finished, readyTopics };
+  return { vault, topics: shown, finished, readyTopics, choices };
 }

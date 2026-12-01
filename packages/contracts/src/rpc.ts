@@ -258,6 +258,8 @@ import {
   MajordomeTopicRefInput,
   MajordomeTopicNotesSummary,
   MajordomeDeleteTopicResult,
+  MajordomeBringNotesInput,
+  MajordomeBringNotesResult,
   MajordomeTopicsError,
   MajordomeTopicsInput,
   MajordomeChatKnowledgeInput,
@@ -1005,6 +1007,7 @@ export const WS_METHODS = {
   majordomeReorderTopics: "majordome.reorderTopics",
   majordomeRemoveTopic: "majordome.removeTopic",
   majordomeDeleteTopicWithNotes: "majordome.deleteTopicWithNotes",
+  majordomeBringNotes: "majordome.bringNotes",
   majordomeSummarizeTopicNotes: "majordome.summarizeTopicNotes",
   majordomeOpenTopic: "majordome.openTopic",
   majordomeReadTopicConversation: "majordome.readTopicConversation",
@@ -3135,6 +3138,12 @@ const WsMajordomeDeleteTopicWithNotesRpc = Rpc.make(WS_METHODS.majordomeDeleteTo
   error: Schema.Union([MajordomeTopicsError, EnvironmentAuthorizationError]),
 });
 
+const WsMajordomeBringNotesRpc = Rpc.make(WS_METHODS.majordomeBringNotes, {
+  payload: MajordomeBringNotesInput,
+  success: MajordomeBringNotesResult,
+  error: Schema.Union([MajordomeTopicsError, EnvironmentAuthorizationError]),
+});
+
 const WsMajordomeSummarizeTopicNotesRpc = Rpc.make(WS_METHODS.majordomeSummarizeTopicNotes, {
   payload: MajordomeTopicRefInput,
   success: MajordomeTopicNotesSummary,
@@ -3814,6 +3823,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsMajordomeReorderTopicsRpc,
   WsMajordomeRemoveTopicRpc,
   WsMajordomeDeleteTopicWithNotesRpc,
+  WsMajordomeBringNotesRpc,
   WsMajordomeSummarizeTopicNotesRpc,
   WsMajordomeOpenTopicRpc,
   WsMajordomeReadTopicConversationRpc,

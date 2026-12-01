@@ -18,7 +18,7 @@ const dependencies = [
 
 const GetMajordomeStatusTool = Tool.make("get_majordome_status", {
   description:
-    "Read how the Majordome app is set up for this notes folder, as its settings screens show it: the backup (where, last saved and sent, problems, sign-ins needed), the accounts each AI reaches, routines (which computer runs them, what blocks them, limits), topics, private document names, and devices that get notifications. A null part could not be read.",
+    "Read how the Majordome app is set up for this notes folder, as its settings screens show it: the backup (where, last saved and sent, problems, sign-ins needed), the accounts each AI reaches, routines (which computer runs them, what blocks them, limits), topics, other notes folders on this computer, private document names, and devices that get notifications. A null part could not be read.",
   // No `parameters`: Tool.make defaults to Tool.EmptyParams, which serializes as an object schema.
   success: MajordomeSettings.MajordomeStatus,
   failure: OrchestratorMcpFailure,
@@ -33,7 +33,7 @@ const GetMajordomeStatusTool = Tool.make("get_majordome_status", {
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const ChangeMajordomeSettingTool = Tool.make("change_majordome_setting", {
-  description: `Make one change the owner asked for to how the Majordome app is set up for this notes folder. ${SETTING_CHANGES_GUIDE} \`message\` says what happened: done, the owner said no (tell them, don't ask again), still waiting (call again with the same \`change\`), or not possible. A \`topicId\` is the topic's \`id\` in \`get_majordome_status\`; a new topic's \`folder\` is where its notes go, such as \`projects/fitness\`. \`remove_topic\` keeps the notes unless \`deleteNotes\`: then first say what the folder holds and offer \`back_up_now\`. \`move_routine\` files a routine under a topic: its results arrive in that topic's conversation and the sidebar lists it there. Making or changing routines and reminders: \`schedule_task\`.`,
+  description: `Make one change the owner asked for to how the Majordome app is set up for this notes folder. ${SETTING_CHANGES_GUIDE} \`message\` says what happened: done, the owner said no (tell them, don't ask again), still waiting (call again with the same \`change\`), or not possible. A \`topicId\` is the topic's \`id\` in \`get_majordome_status\`; a new topic's \`folder\` is where its notes go, such as \`projects/fitness\`. \`remove_topic\` keeps the notes unless \`deleteNotes\`: then first say what the folder holds and offer \`back_up_now\`. \`move_routine\` files a routine under a topic: its results arrive in that topic's conversation and the sidebar lists it there. \`bring_notes_into\` merges another notes folder into this one, when the owner has two and wants one. Making or changing routines and reminders: \`schedule_task\`.`,
   parameters: Schema.Struct({ change: MajordomeSettingChange }),
   success: Schema.Struct({
     status: Schema.Literals([

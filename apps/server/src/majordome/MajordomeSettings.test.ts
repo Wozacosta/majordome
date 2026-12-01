@@ -20,6 +20,7 @@ import * as MajordomePrivateDocuments from "./MajordomePrivateDocuments.ts";
 import * as MajordomePush from "./MajordomePush.ts";
 import * as MajordomeRoutines from "./MajordomeRoutines.ts";
 import * as MajordomeSettings from "./MajordomeSettings.ts";
+import * as MajordomeNotesMerge from "./MajordomeNotesMerge.ts";
 import * as MajordomeTopics from "./MajordomeTopics.ts";
 import * as MajordomeVaultService from "./MajordomeVaultService.ts";
 import { type MajordomeSettingChange, SETTING_CHANGE_RULES } from "./settingsChanges.ts";
@@ -45,6 +46,7 @@ const SAMPLES: {
   disconnect_google_drive: { type: "disconnect_google_drive" },
   forget_github_sign_in: { type: "forget_github_sign_in" },
   remove_topic: { type: "remove_topic", topicId: "taxes" },
+  bring_notes_into: { type: "bring_notes_into", fromProjectId: "old-notes" },
   remove_private_document: { type: "remove_private_document", name: "passport" },
   run_routines_here: { type: "run_routines_here" },
   keep_or_remove_skill: { type: "keep_or_remove_skill" },
@@ -71,6 +73,7 @@ const ACTS: Partial<Record<MajordomeSettingChange["type"], string>> = {
   disconnect_google_drive: 'backup.configure {"type":"disconnect-google-drive"}',
   forget_github_sign_in: 'backup.configure {"type":"disconnect-github"}',
   remove_topic: "topics.remove taxes",
+  bring_notes_into: "notesMerge.bringInto old-notes",
   remove_private_document: `privateDocuments.remove ${PASSPORT_ID}`,
   run_routines_here: "routines.runHere",
   move_routine: "routines.place routine-1 in thread:taxes",
@@ -144,6 +147,17 @@ const withSettings = <A, E>(
     }),
     Layer.mock(ProjectStore.ProjectStoreV2)({
       get: () => Effect.succeedSome({ workspaceRoot: "/home/user/notes" } as never),
+      list: () =>
+        Effect.succeed(
+          [
+            { projectId: "old-notes", title: "Old notes", workspaceRoot: "/home/user/old" },
+            { projectId: "hidden", title: "Hidden", workspaceRoot: "/h", archivedAt: "2026-11-01" },
+          ].map((row) => ({ archivedAt: null, ...row })) as never,
+        ),
+    }),
+    Layer.mock(MajordomeNotesMerge.MajordomeNotesMerge)({
+      bringInto: ({ fromProjectId }) =>
+        did(`notesMerge.bringInto ${fromProjectId}`).pipe(Effect.as({ topics: [] })),
     }),
     Layer.mock(MajordomeApprovals.MajordomeApprovals)({
       request: ({ title, detail }) =>
@@ -442,6 +456,7 @@ describe("MajordomeSettings.status", () => {
             pausedForToday: false,
           },
           topics: [{ id: "taxes", title: "Taxes", folder: "admin/taxes" }],
+          otherNotesFolders: [{ id: "old-notes", title: "Old notes" }],
           privateDocuments: ["Passport"],
           notifications: { devices: ["iPhone · Safari"] },
         });

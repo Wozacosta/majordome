@@ -31,6 +31,7 @@ import * as MajordomeConnectors from "./MajordomeConnectors.ts";
 import * as MajordomePrivateDocuments from "./MajordomePrivateDocuments.ts";
 import * as MajordomePush from "./MajordomePush.ts";
 import * as MajordomeRoutines from "./MajordomeRoutines.ts";
+import * as MajordomeNotesMerge from "./MajordomeNotesMerge.ts";
 import * as MajordomeTopics from "./MajordomeTopics.ts";
 import * as MajordomeVaultService from "./MajordomeVaultService.ts";
 import { findDocumentByName } from "./privateDocumentStore.ts";
@@ -124,6 +125,10 @@ export const MajordomeStatus = Schema.Struct({
       }),
     ),
   ),
+  /** The other notes folders on this computer, which `bring_notes_into` can bring into this one. */
+  otherNotesFolders: Schema.NullOr(
+    Schema.Array(Schema.Struct({ id: Schema.String, title: Schema.String })),
+  ),
   privateDocuments: Schema.NullOr(Schema.Array(Schema.String)),
   notifications: Schema.NullOr(Schema.Struct({ devices: Schema.Array(Schema.String) })),
 });
@@ -163,6 +168,7 @@ const NOT_A_NOTES_FOLDER: MajordomeStatus = {
   connections: null,
   routines: null,
   topics: null,
+  otherNotesFolders: null,
   privateDocuments: null,
   notifications: null,
 };
@@ -313,7 +319,23 @@ const make = Effect.gen(function* () {
   const push = yield* MajordomePush.MajordomePush;
   const routines = yield* MajordomeRoutines.MajordomeRoutines;
   const topics = yield* MajordomeTopics.MajordomeTopics;
+  const notesMerge = yield* MajordomeNotesMerge.MajordomeNotesMerge;
   const vault = yield* MajordomeVaultService.MajordomeVaultService;
+
+  /** The notes folders on this computer other than `projectId`, archived ones left out. */
+  const otherNotesFolders = Effect.fn("MajordomeSettings.otherNotesFolders")(function* (
+    projectId: ProjectId,
+  ) {
+    const others = (yield* projects.list()).filter(
+      (project) => project.projectId !== projectId && project.archivedAt === null,
+    );
+    const vaults = yield* Effect.filter(others, (project) =>
+      fileSystem
+        .exists(path.join(project.workspaceRoot, VAULT_CONFIG_DIRNAME))
+        .pipe(Effect.orElseSucceed(() => false)),
+    );
+    return vaults.map((project) => ({ id: project.projectId, title: project.title }));
+  });
 
   /** The notes folder the conversation works in, as its project; null when it has none. */
   const vaultOf = Effect.fn("MajordomeSettings.vaultOf")(
@@ -397,6 +419,7 @@ const make = Effect.gen(function* () {
               ),
             ),
           ),
+          otherNotesFolders: part("other notes folders", otherNotesFolders(projectId)),
           privateDocuments: part(
             "private documents",
             privateDocuments
@@ -480,6 +503,19 @@ const make = Effect.gen(function* () {
             createFolder: true,
           }),
         };
+      case "bring_notes_into": {
+        const others = yield* otherNotesFolders(projectId).pipe(Effect.orElseSucceed(() => []));
+        const from = others.find((candidate) => candidate.id === change.fromProjectId);
+        if (from === undefined) {
+          return `No other notes folder has the id “${change.fromProjectId}”. Other notes folders: ${
+            others.map((candidate) => `${candidate.title} (${candidate.id})`).join("; ") || "none"
+          }.`;
+        }
+        return {
+          what: `Bring the topics of “${from.title}” into these notes`,
+          apply: notesMerge.bringInto({ projectId, fromProjectId: from.id }),
+        };
+      }
       case "reorder_topics":
         return {
           what: "Change the order of topics",

@@ -218,6 +218,21 @@ export const MajordomeDeleteTopicResult = Schema.Struct({
 });
 export type MajordomeDeleteTopicResult = typeof MajordomeDeleteTopicResult.Type;
 
+/** Brings another notes folder's topics, with their notes and conversations, into this one. */
+export const MajordomeBringNotesInput = Schema.Struct({
+  /** The notes folder that receives the topics. */
+  projectId: ProjectId,
+  /** The notes folder on the same computer whose topics come over; it is archived afterwards. */
+  fromProjectId: ProjectId,
+});
+export type MajordomeBringNotesInput = typeof MajordomeBringNotesInput.Type;
+
+export const MajordomeBringNotesResult = Schema.Struct({
+  /** The topics as they now are in the receiving folder, in the order they were brought. */
+  topics: Schema.Array(Schema.Struct({ title: Schema.String, folder: Schema.String })),
+});
+export type MajordomeBringNotesResult = typeof MajordomeBringNotesResult.Type;
+
 export const MajordomeOpenTopicInput = Schema.Struct({
   ...MajordomeTopicRefInput.fields,
   /** Starts another chat about the topic, apart from its conversation. */
