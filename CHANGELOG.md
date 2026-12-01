@@ -3,12 +3,7 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
-## Next
-
-**Changed**
-
-- **The iPhone app is for iPhone only.** It no longer installs as an iPad app; on an iPad it
-  opens as the iPhone app.
+## 0.10.117
 
 **New**
 
@@ -19,6 +14,11 @@ The section for a version is also the text of its release on GitHub.
 **Try this**
 
 - Press Cmd+K, pick "Go to a topic", type a name you have no topic for and press Enter.
+
+**Changed**
+
+- **The iPhone app is for iPhone only.** It no longer installs as an iPad app; on an iPad it
+  opens as the iPhone app.
 
 ## 0.10.116
 
