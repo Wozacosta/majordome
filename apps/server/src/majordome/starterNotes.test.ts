@@ -133,7 +133,19 @@ it.layer(testLayer)("starter notes", (it) => {
       yield* fs.writeFileString(skill("recap"), OLD_RECAP);
       yield* fs.writeFileString(skill("todo"), editedTodo);
       yield* gitIn(root, ["add", "--all"]);
-      yield* gitIn(root, ["commit", "--quiet", "-m", "Your edits"]);
+      // CI has no git identity of its own.
+      yield* gitIn(root, [
+        "-c",
+        "user.name=Owner",
+        "-c",
+        "user.email=owner@example.com",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "--quiet",
+        "-m",
+        "Your edits",
+      ]);
 
       assert.deepStrictEqual(yield* refreshStarterFiles(root), [".agents/skills/recap/SKILL.md"]);
 
