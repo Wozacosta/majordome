@@ -1,0 +1,44 @@
+name: obrain publish
+# Publishes packages/obrain to npm when its version changes on main. npm trusts this workflow
+# (trusted publishing, set up with `npm trust github obrain`), so no npm token is stored anywhere.
+on:
+  push:
+    branches: [main]
+    paths: [packages/obrain/package.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: obrain-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish obrain
+    if: github.repository == 'Wozacosta/majordome'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: packages/obrain
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install --global npm@latest
+      - run: npm ci
+      - run: npm test
+      - name: Publish the version unless npm has it already
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if npm view "obrain@$version" version >/dev/null 2>&1; then
+            echo "obrain $version is already on npm."
+          else
+            npm publish --provenance --access public
+          fi
