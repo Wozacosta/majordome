@@ -47,21 +47,19 @@ export function useVault(store: TodayStore | null): {
       ),
     ),
   );
-  const choicesKey = JSON.stringify(
-    vaultIndexes.map((at, position): VaultChoice => {
-      const status = statuses[position];
-      return {
-        environmentId: projects[at]!.environmentId,
-        projectId: projects[at]!.id,
-        title: projects[at]!.title,
-        linked:
-          status === undefined || status._tag === "Initial"
-            ? undefined
-            : AsyncResult.getOrElse(status, () => null)?.peer != null,
-      };
-    }),
-  );
-  const choices = useMemo(() => JSON.parse(choicesKey) as ReadonlyArray<VaultChoice>, [choicesKey]);
+  // No memo of its own: the compiler keeps it while the folders and their statuses are the same.
+  const choices = vaultIndexes.map((at, position): VaultChoice => {
+    const status = statuses[position];
+    return {
+      environmentId: projects[at]!.environmentId,
+      projectId: projects[at]!.id,
+      title: projects[at]!.title,
+      linked:
+        status === undefined || status._tag === "Initial"
+          ? undefined
+          : AsyncResult.getOrElse(status, () => null)?.peer != null,
+    };
+  });
   const picked = pickVault(choices, store?.chosenVault, store?.vault ?? null);
   const index =
     picked === null
