@@ -148,7 +148,7 @@ And when you want them:
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/setups-dark.png">
-    <img src="assets/readme/setups-light.png" width="880" alt="Three setups: just your Mac, free; Mac and phone, free; and always on, with a Majordome server hosted for you at 14 euros a month or a server rented in your name for about 5 euros a month.">
+    <img src="assets/readme/setups-light.png" width="880" alt="A phone, a Mac and an optional server. Your phone: chat with it from anywhere. Your Mac: Majordome and your notes live here, free. A server, optional, so it keeps working while your Mac sleeps: plug in your own for about 5 euros a month, or rent one from us for 14 euros a month.">
   </picture>
 </p>
 
