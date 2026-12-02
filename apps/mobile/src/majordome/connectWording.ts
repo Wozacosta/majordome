@@ -163,7 +163,33 @@ export const MAJORDOME_USE_COMPUTER = {
   ],
   send: "Send the link to your Mac",
   scan: "Scan the code",
+  add: "Add my computer",
+  addDetail: "Free app for Mac",
+  notYet: "Get Majordome on my computer",
 } as const;
+
+/**
+ * The same three steps for someone signed in to a Majordome account: the last one is a sign-in
+ * on the computer, which this phone then finds without a code.
+ */
+export function computerSteps(account: { readonly email: string | null } | null) {
+  const [open, download, code] = MAJORDOME_USE_COMPUTER.steps;
+  if (account === null) return { open, download, last: code, byAccount: false };
+  return {
+    open,
+    download,
+    last: `In its Settings, open Your account. ${accountSignInStep(account.email)}`,
+    byAccount: true,
+  };
+}
+
+/** The computers the account lists now that it did not when the steps were opened. */
+export function computersAddedSince(
+  before: ReadonlyArray<string>,
+  now: ReadonlyArray<{ readonly environmentId: string }>,
+): boolean {
+  return now.some((server) => !before.includes(server.environmentId));
+}
 
 /** Getting a Majordome server from the iPhone app. Shown only where Apple or Google Play sells it. */
 export const MAJORDOME_SERVER = {

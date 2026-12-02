@@ -13,6 +13,7 @@ import { SymbolView } from "../components/ui/AppSymbol";
 import { hasAccountPublicConfig } from "../features/cloud/publicConfig";
 import { openSettings } from "../features/settings/settings-navigation";
 import { useEnvironmentQuery } from "../state/query";
+import { MAJORDOME_USE_COMPUTER } from "./connectWording";
 import { AssistantSetup, FinishSetup } from "./FinishSetup";
 import { HomeAsk, useHomeJournal } from "./homeAsk";
 import { HomeHeader } from "./homeHeader";
@@ -179,6 +180,15 @@ function HomeMissing(props: { readonly home: HomeSetup }) {
       {connectedComputer === null ? null : (
         <FinishSetup environmentId={EnvironmentId.make(connectedComputer)} />
       )}
+      <View className="-ml-5">
+        <Button
+          label={MAJORDOME_USE_COMPUTER.add}
+          tone="text"
+          size="compact"
+          icon="desktopcomputer"
+          onPress={() => openSettings(navigation, "SettingsUseComputer")}
+        />
+      </View>
     </ScrollView>
   );
 }

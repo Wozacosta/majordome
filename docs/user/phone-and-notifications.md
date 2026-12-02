@@ -40,6 +40,10 @@ choose **Sign in** with your Majordome account, or scan the code from the page. 
 Screen step. To get notifications, open **Settings > Notifications** in the app and turn on
 **Notifications on this phone**.
 
+Started on the phone with a Majordome server and want your computer too? In the app, open
+**Settings > Your account** and choose **Add my computer**. It gives the three steps: get
+Majordome on your Mac, open **Settings > Your account** there, and sign in with the same account.
+
 If you have a server of your own, the page sets the phone up on the server, not on this computer:
 the server runs your routines and never sleeps. The page names the computer your phone connects to.
 

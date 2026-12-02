@@ -13,6 +13,7 @@ import { SettingsSection } from "./components/SettingsSection";
 import { AppText as Text } from "../../components/ui/AppText";
 import { ListActionRow } from "../../components/ui/ListActionRow";
 import { isMajordome } from "../../majordome/env";
+import { MAJORDOME_USE_COMPUTER } from "../../majordome/connectWording";
 import { MAJORDOME_COMPUTERS } from "../../majordome/settingsComputers";
 import { CloudEnvironmentRows } from "../connection/CloudEnvironmentRows";
 import { LocalEnvironmentList } from "../connection/LocalEnvironmentList";
@@ -168,6 +169,11 @@ export function SettingsEnvironmentsRouteScreen() {
               icon="plus"
               label={MAJORDOME_COMPUTERS.add}
               onPress={() => navigation.navigate("SettingsEnvironmentNew")}
+            />
+            <ListActionRow
+              icon="desktopcomputer"
+              label={MAJORDOME_USE_COMPUTER.notYet}
+              onPress={() => navigation.navigate("SettingsUseComputer")}
             />
           </SettingsSection>
         ) : (

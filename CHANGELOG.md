@@ -9,6 +9,10 @@ The section for a version is also the text of its release on GitHub.
 
 - **The iPhone app is on the App Store.** Get it at <https://apps.apple.com/app/id6838492113>, sign in with your
   Majordome account or scan the code from Settings, Phone & notifications.
+- **The phone app shows how to add your computer when your account already has a server.**
+  "Add my computer" is in Settings under Your account and under Computers, and on home while
+  a new server is being set up. Signed in, there is no code to scan: sign in to the same account
+  in Majordome on your Mac and the phone finds it.
 - **Majordome runs on Intel Macs again.** Each version comes as two installers, one for Apple
   silicon and one for Intel. An Intel Mac that stopped at 0.10.21 updates by itself from here.
 

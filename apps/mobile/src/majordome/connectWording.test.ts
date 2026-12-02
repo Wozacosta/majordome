@@ -3,6 +3,8 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   accountConnectErrorForOwner,
   accountSignInStep,
+  computersAddedSince,
+  computerSteps,
   connectErrorForOwner,
   welcomeAccountRow,
 } from "./connectWording";
@@ -86,5 +88,34 @@ describe("accountSignInStep", () => {
     expect(accountSignInStep(email)).toBe(
       "Sign in with this same account, then follow what it says.",
     );
+  });
+});
+
+describe("computerSteps", () => {
+  it("ends on the computer's code for someone not signed in", () => {
+    const steps = computerSteps(null);
+    expect(steps.byAccount).toBe(false);
+    expect(steps.last).toMatch(/Show the code/);
+  });
+
+  it("ends on a sign-in with the same account for someone signed in", () => {
+    const steps = computerSteps({ email: "ana@example.com" });
+    expect(steps.byAccount).toBe(true);
+    expect(steps.last).toBe(
+      "In its Settings, open Your account. Sign in as ana@example.com, then follow what it says.",
+    );
+  });
+});
+
+describe("computersAddedSince", () => {
+  it("is false while the account lists only what it did, such as its server", () => {
+    expect(computersAddedSince(["server"], [{ environmentId: "server" }])).toBe(false);
+    expect(computersAddedSince([], [])).toBe(false);
+  });
+
+  it("is true once a computer joins the account", () => {
+    expect(
+      computersAddedSince(["server"], [{ environmentId: "server" }, { environmentId: "mac" }]),
+    ).toBe(true);
   });
 });

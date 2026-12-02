@@ -39,6 +39,7 @@ import {
   accountSignInStep,
   MAJORDOME_ACCOUNT,
   MAJORDOME_SERVER,
+  MAJORDOME_USE_COMPUTER,
   MAJORDOME_WELCOME,
 } from "./connectWording";
 import { BROKER_URL, connectToServer, manageSubscription } from "./hostedSignup";
@@ -247,6 +248,16 @@ function SignedIn() {
               onConnected={leaveOnceConnected}
             />
           ))
+        )}
+        {waitingForComputer ? null : (
+          <ListSection>
+            <ListRow
+              icon="desktopcomputer"
+              label={MAJORDOME_USE_COMPUTER.add}
+              description={MAJORDOME_USE_COMPUTER.addDetail}
+              onPress={() => openSettings(navigation, "SettingsUseComputer")}
+            />
+          </ListSection>
         )}
         <ListSection>
           {serverOffer === null ? null : (
