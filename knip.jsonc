@@ -32,6 +32,8 @@
       "entry": [
         // These fixture scripts are injected into a browser page by path.
         "fixtures/*/*.js",
+        // Vercel runs this by path when it publishes the site (site/vercel.json).
+        "site-pages.mjs",
         // e2e reads this config through `--config`; it names the tests and their app command.
         "first-run.e2e.config.ts",
         "majordome.e2e.config.ts",

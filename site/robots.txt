@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin
+Disallow: /api/
+Disallow: /connect
+Disallow: /open
+
+Sitemap: https://majord.me/sitemap.xml

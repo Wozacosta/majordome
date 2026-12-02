@@ -1,7 +1,10 @@
 import { BrokerError } from "./errors.ts";
 
-/** The systems Majordome does not run on yet, and that a person can ask to hear about. */
-const PLATFORMS = ["linux", "windows"] as const;
+/**
+ * What a person can ask to hear about: a system Majordome does not run on yet, or "news", the
+ * list for an email when something big ships.
+ */
+const PLATFORMS = ["linux", "windows", "news"] as const;
 export type WaitlistPlatform = (typeof PLATFORMS)[number];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -43,7 +46,7 @@ export function makeWaitlist(options: {
         throw new BrokerError("invalid_request", "That does not look like an email address.");
       }
       if (!Array.isArray(platforms) || platforms.length === 0 || !platforms.every(isPlatform)) {
-        throw new BrokerError("invalid_request", "Choose Linux, Windows or both.");
+        throw new BrokerError("invalid_request", "Choose what to hear about.");
       }
       const createdAt = options.now();
       const added = await options.store.addedByIp({ clientIp, since: createdAt - DAY_MS });

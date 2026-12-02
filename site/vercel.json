@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "git fetch -q --depth=1 origin \"$VERCEL_GIT_PREVIOUS_SHA\" 2>/dev/null; git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- . || exit 1",
+  "buildCommand": "node ../scripts/site-pages.mjs",
+  "outputDirectory": ".",
+  "ignoreCommand": "git fetch -q --depth=1 origin \"$VERCEL_GIT_PREVIOUS_SHA\" 2>/dev/null; git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- . ../docs/user ../CHANGELOG.md ../scripts/site-pages.mjs || exit 1",
   "redirects": [
     { "source": "/legal", "destination": "/privacy", "permanent": false },
     { "source": "/privacy-policy", "destination": "/privacy", "permanent": false },

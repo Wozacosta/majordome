@@ -57,10 +57,11 @@ and file names listed in `src/voice.ts` are served (a test holds that list to th
 `packages/client-runtime/src/speaking/voiceCatalog.json`); anything else is a 404, so it is not a
 proxy. Nothing is stored and no secret is involved.
 
-## Linux and Windows list
+## Email lists
 
 `POST /v1/waitlist` with `{ "email": "...", "platforms": ["linux", "windows"] }` keeps an email
-for the day Majordome runs on those systems. The form is on majord.me, the one site allowed to
+for the day Majordome runs on those systems; `"news"` keeps it for news of Majordome, in the same
+table. The forms are on majord.me, the one site allowed to
 call it from a browser. One visitor can add six rows a day. Read the list, or take someone off
 it, from this folder:
 

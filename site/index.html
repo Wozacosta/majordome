@@ -2061,6 +2061,9 @@
         font-size: 0.95rem;
         scroll-margin-top: 120px;
       }
+      .soon + .soon {
+        margin-top: 14px;
+      }
       .soon .tag {
         margin-right: 8px;
         padding: 2px 9px;
@@ -2375,9 +2378,7 @@
             <a class="link" href="#how">How it works</a>
             <a class="link" href="#free">No lock-in</a>
             <a class="link" href="#features">What it does</a>
-            <a class="link" href="https://github.com/Wozacosta/majordome/tree/main/docs/user"
-              >Guides</a
-            >
+            <a class="link" href="/guides">Guides</a>
             <a class="link" href="https://github.com/Wozacosta/majordome">GitHub</a>
             <a class="button small" href="/download">Download</a>
           </nav>
@@ -2815,9 +2816,7 @@
                 <div class="more">
                   <div>
                     <p>Say what and when. It runs on schedule and posts where you choose.</p>
-                    <a href="https://github.com/Wozacosta/majordome/blob/main/docs/user/routines.md"
-                      >How routines work</a
-                    >
+                    <a href="/guides/routines">How routines work</a>
                   </div>
                 </div>
               </div>
@@ -2854,9 +2853,7 @@
                       Save a key or a password once. The assistant uses it without it showing in the
                       chat.
                     </p>
-                    <a href="https://github.com/Wozacosta/majordome/blob/main/docs/user/secrets.md"
-                      >How keys are kept</a
-                    >
+                    <a href="/guides/secrets">How keys are kept</a>
                   </div>
                 </div>
               </div>
@@ -2926,9 +2923,7 @@
                 Each run leaves one line saying what it changed in your notes. One press takes it
                 back. Try it.
               </p>
-              <a href="https://github.com/Wozacosta/majordome/blob/main/docs/user/memory.md"
-                >How its memory works</a
-              >
+              <a href="/guides/memory">How its memory works</a>
               <div class="undo" id="undo">
                 <div class="k">While you slept</div>
                 <div class="ran"><time>03:30</time><b>Tidy my memory</b></div>
@@ -2977,10 +2972,7 @@
             </div>
           </div>
           <div class="pair rise">
-            <a
-              class="card tile"
-              href="https://github.com/Wozacosta/majordome/blob/main/docs/user/voice-input.md#talking-with-the-assistant"
-            >
+            <a class="card tile" href="/guides/voice-input#talking-with-the-assistant">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 4a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z" />
                 <path d="M6 11a6 6 0 0 0 12 0M12 17v3" />
@@ -2991,10 +2983,7 @@
                 same AI, nothing more to pay.
               </p>
             </a>
-            <a
-              class="card tile"
-              href="https://github.com/Wozacosta/majordome/blob/main/docs/user/voice-input.md#reading-replies-aloud"
-            >
+            <a class="card tile" href="/guides/voice-input#reading-replies-aloud">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M5 10v4h3l4 4V6l-4 4z" />
                 <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
@@ -3004,10 +2993,7 @@
             </a>
           </div>
           <div class="pair rise">
-            <a
-              class="card tile"
-              href="https://github.com/Wozacosta/majordome/blob/main/docs/user/backup.md"
-            >
+            <a class="card tile" href="/guides/backup">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 4v10M8 10l4 4 4-4" />
                 <path d="M5 16v3h14v-3" />
@@ -3057,10 +3043,7 @@
                 A passport scan, a tax return, a contract. Encrypted, and opened only after your
                 yes, each time. Try it.
               </p>
-              <a
-                href="https://github.com/Wozacosta/majordome/blob/main/docs/user/private-documents.md"
-                >How private documents work</a
-              >
+              <a href="/guides/private-documents">How private documents work</a>
               <div class="box doc" id="doc">
                 <div class="held">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -3097,9 +3080,7 @@
                 kept here too: your notes only say that the number exists and what it is called. Ask
                 for one and it answers with the first and last characters.
               </p>
-              <a href="https://github.com/Wozacosta/majordome/blob/main/docs/user/secrets.md"
-                >How passwords and keys work</a
-              >
+              <a href="/guides/secrets">How passwords and keys work</a>
               <div class="box">
                 <ul class="keys" aria-hidden="true">
                   <li>
@@ -3714,7 +3695,7 @@
             </div>
             <p class="fineprint">
               Work in progress, updated often.
-              <a href="https://github.com/Wozacosta/majordome/blob/main/CHANGELOG.md">What's new</a>
+              <a href="/changelog">What's new</a>
             </p>
             <form class="soon" id="soon">
               <p>
@@ -3739,6 +3720,22 @@
               </div>
               <p class="soon-status" role="status"></p>
             </form>
+            <form class="soon" id="news">
+              <p>Get an email when something big ships.</p>
+              <div class="soon-row">
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  maxlength="254"
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  aria-label="Your email address"
+                />
+                <button class="button small" type="submit">Subscribe</button>
+              </div>
+              <p class="soon-status" role="status"></p>
+            </form>
           </div>
         </section>
       </main>
@@ -3753,7 +3750,7 @@
         </p>
         <div>
           <a href="https://github.com/Wozacosta/majordome">GitHub</a>
-          <a href="https://github.com/Wozacosta/majordome/tree/main/docs/user">Guides</a>
+          <a href="/guides">Guides</a>
           <a href="https://github.com/Wozacosta/majordome/releases">Releases</a>
           <a href="https://github.com/Wozacosta/majordome/issues">Report a problem</a>
           <a href="/account">How signing in works</a>
@@ -3991,7 +3988,6 @@
         undoButton.setAttribute("aria-pressed", String(off));
       });
       const soon = document.getElementById("soon");
-      const soonStatus = soon.querySelector(".soon-status");
       const soonBoxes = [...soon.querySelectorAll("[name=platform]")];
       // A visitor on one of the two systems starts with only theirs ticked. Android says Linux too.
       const visitorOn = /Android/i.test(navigator.userAgent)
@@ -4002,36 +3998,48 @@
             ? "linux"
             : null;
       if (visitorOn) for (const box of soonBoxes) box.checked = box.value === visitorOn;
-      soon.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const platforms = soonBoxes.filter((box) => box.checked).map((box) => box.value);
-        if (platforms.length === 0) {
-          soonStatus.textContent = "Tick Linux, Windows or both.";
-          return;
-        }
-        const button = soon.querySelector("button");
-        button.disabled = true;
-        soonStatus.textContent = "";
-        try {
-          const answer = await fetch("https://broker.majord.link/v1/waitlist", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ email: soon.elements.email.value, platforms }),
-          });
-          if (!answer.ok) {
-            const body = await answer.json().catch(() => ({}));
-            throw new Error(typeof body.message === "string" ? body.message : "");
+      /** Sends a list form's email to the broker, then swaps the field for one line. */
+      const listForm = (form, chosen, done) =>
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const status = form.querySelector(".soon-status");
+          const platforms = chosen();
+          if (platforms.length === 0) {
+            status.textContent = "Tick Linux, Windows or both.";
+            return;
           }
-          soon.querySelector(".soon-row").remove();
-          soonStatus.textContent =
-            "Noted. You will get one email when it is ready, and nothing else.";
-        } catch (error) {
-          button.disabled = false;
-          soonStatus.textContent =
-            (error instanceof Error && !(error instanceof TypeError) && error.message) ||
-            "That did not go through. Try again in a moment.";
-        }
-      });
+          const button = form.querySelector("button");
+          button.disabled = true;
+          status.textContent = "";
+          try {
+            const answer = await fetch("https://broker.majord.link/v1/waitlist", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ email: form.elements.email.value, platforms }),
+            });
+            if (!answer.ok) {
+              const body = await answer.json().catch(() => ({}));
+              throw new Error(typeof body.message === "string" ? body.message : "");
+            }
+            form.querySelector(".soon-row").remove();
+            status.textContent = done;
+          } catch (error) {
+            button.disabled = false;
+            status.textContent =
+              (error instanceof Error && !(error instanceof TypeError) && error.message) ||
+              "That did not go through. Try again in a moment.";
+          }
+        });
+      listForm(
+        soon,
+        () => soonBoxes.filter((box) => box.checked).map((box) => box.value),
+        "Noted. You will get one email when it is ready, and nothing else.",
+      );
+      listForm(
+        document.getElementById("news"),
+        () => ["news"],
+        "Noted. To stop, write to privacy@majord.me.",
+      );
       if (still) {
         const tour = document.querySelector("video");
         tour.removeAttribute("autoplay");

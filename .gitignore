@@ -55,3 +55,8 @@ node_modules/
 
 # The Firebase project file for the Android app: kept on the builder's Mac, never here.
 google-services.json
+
+# Written by scripts/site-pages.mjs when the site is published.
+/site/guides/
+/site/changelog/
+/site/sitemap.xml

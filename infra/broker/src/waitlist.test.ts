@@ -34,6 +34,12 @@ describe("waitlist", () => {
     ]);
   });
 
+  it("keeps an email for news of Majordome", async () => {
+    const { rows, waitlist } = setup();
+    await waitlist.join({ email: "ana@example.com", platforms: ["news"], clientIp: "1.1.1.1" });
+    expect(rows.map((row) => [row.email, row.platform])).toEqual([["ana@example.com", "news"]]);
+  });
+
   it.each([
     { email: "not-an-email", platforms: ["linux"] },
     { email: 42, platforms: ["linux"] },

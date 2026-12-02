@@ -8,7 +8,9 @@ obrain wires [Obsidian](https://obsidian.md) into your AI agent: [Claude Code](h
 [Codex](https://github.com/openai/codex), Cursor, OpenCode, Gemini CLI or Mistral Vibe. Your notes, files and
 projects live in one folder, and the agent reads it before you type a word.
 
-It's also the brain behind Majordome, the T3 Code fork that runs your day from that same vault.
+Want it as an app? [Majordome](https://majord.me) runs your day from that same vault: a free,
+open-source Mac and iPhone app whose assistant knows your notes and keeps working while you are
+away.
 
 [![npm](https://img.shields.io/npm/v/obrain?color=7c3aed)](https://www.npmjs.com/package/obrain)
 ![node 20.12+](https://img.shields.io/badge/node-20.12%2B-0e7490)

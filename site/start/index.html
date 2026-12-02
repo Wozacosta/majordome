@@ -9,6 +9,16 @@
       content="Get a Majordome server that is always on, and manage the one you have."
     />
     <meta name="robots" content="noindex" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Majordome" />
+    <meta property="og:title" content="A Majordome server" />
+    <meta
+      property="og:description"
+      content="Always on, so Majordome keeps working while your computer is off."
+    />
+    <meta property="og:url" content="https://majord.me/start" />
+    <meta property="og:image" content="https://majord.me/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#14161c" media="(prefers-color-scheme: dark)" />
@@ -633,6 +643,7 @@
         if (paid === null) return view(clerk);
         // Back from paying. The address is cleaned so a reload does not ask again.
         history.replaceState(null, "", location.pathname);
+        window.majordomeCount?.("Paid for a server");
         return making(clerk, { checkoutSession: paid });
       }
 
@@ -676,6 +687,7 @@
         });
         press("buy", async (clerk) => {
           const startedOn = matchMedia("(pointer: coarse)").matches ? "phone" : "computer";
+          window.majordomeCount?.("Go to pay for a server");
           location.assign((await ask(clerk, "/v1/billing/checkout", { startedOn })).url);
         });
         press("portal", async (clerk) => {

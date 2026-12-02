@@ -5,6 +5,13 @@ The section for a version is also the text of its release on GitHub.
 
 ## Next
 
+**New**
+
+- **The guides and this list of changes are on the website.** Read them at
+  <https://majord.me/guides> and <https://majord.me/changelog>; they were on GitHub only.
+- **The website takes your email for news.** At the bottom of <https://majord.me>, leave it to
+  get an email when something big ships.
+
 **Fixed**
 
 - **On the phone, a chat's "Key facts and files" says "1 topic" when it draws on one other topic.**
