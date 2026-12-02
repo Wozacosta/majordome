@@ -197,34 +197,231 @@
         color: inherit;
         text-underline-offset: 3px;
       }
+      main {
+        max-width: 62rem;
+      }
+      h1 {
+        font-size: clamp(2.4rem, 5vw, 3.4rem);
+      }
+      .lede {
+        font-size: 1.1rem;
+      }
+      .pair {
+        --face-top: color-mix(in srgb, #fff 75%, var(--surface));
+        --face-left: color-mix(in srgb, var(--ink) 6%, var(--surface));
+        --face-right: color-mix(in srgb, var(--ink) 17%, var(--surface));
+        --face-tile: var(--bg);
+        --shade: color-mix(in srgb, var(--ink) 13%, transparent);
+        --wire: #14161c40;
+        --live: #3ddc84;
+        --tint: #3ddc8433;
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 18px;
+        margin-top: 40px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .pair {
+          --face-top: color-mix(in srgb, var(--ink) 20%, var(--surface));
+          --face-left: color-mix(in srgb, var(--ink) 10%, var(--surface));
+          --face-right: color-mix(in srgb, var(--ink) 2%, var(--bg));
+          --face-tile: color-mix(in srgb, var(--ink) 5%, var(--surface));
+          --shade: #00000055;
+          --wire: #f4efe64d;
+          --tint: #3ddc8438;
+        }
+      }
       .get {
-        margin-top: 36px;
-        padding: 24px 24px 26px;
+        display: flex;
+        flex-direction: column;
+        padding: 12px 28px 28px;
         border: 1px solid var(--line);
-        border-radius: 16px;
+        border-radius: 18px;
         background: var(--surface);
+        box-shadow: 0 18px 40px -28px #14161c59;
         scroll-margin-top: 20px;
       }
+      .get:target {
+        border-color: var(--live);
+      }
+      .art svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 0 auto;
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .art .top {
+        fill: var(--face-top);
+      }
+      .art .left {
+        fill: var(--face-left);
+      }
+      .art .right {
+        fill: var(--face-right);
+      }
+      .art .tile {
+        fill: var(--face-tile);
+      }
+      .art .tile.dashed {
+        stroke-dasharray: 6 6;
+        stroke-width: 1.6;
+      }
+      .art .glass {
+        fill: var(--bg);
+        stroke-width: 1.4;
+      }
+      .art .bubble {
+        fill: var(--surface);
+        stroke-width: 1.4;
+      }
+      .art .thin {
+        stroke-width: 1.4;
+      }
+      .art .faint {
+        stroke: var(--wire);
+        stroke-width: 1.5;
+      }
+      .art .rule {
+        stroke: var(--line);
+        stroke-width: 1.2;
+      }
+      .art .keys {
+        stroke: var(--wire);
+        stroke-width: 3.2;
+        stroke-linecap: butt;
+        stroke-dasharray: 5.4 2.2;
+      }
+      .art .green {
+        fill: var(--tint);
+        stroke: none;
+      }
+      .art .lamp {
+        fill: var(--live);
+        stroke: none;
+      }
+      .art .shadow {
+        fill: var(--shade);
+        stroke: none;
+      }
+      .art .halo {
+        stroke: none;
+      }
+      .art .night {
+        stroke: var(--live-text);
+        fill: var(--tint);
+        stroke-width: 1.6;
+      }
+      .art {
+        height: 190px;
+        margin: 0 auto;
+      }
+      .art svg {
+        width: auto;
+        height: 100%;
+      }
       .get h2 {
-        margin-top: 0;
+        margin: 10px 0 4px;
+        font-size: 1.7rem;
       }
       .get .cta {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 10px 18px;
-        margin-top: 18px;
+        gap: 10px 16px;
+        margin-top: 20px;
+        min-height: 52px;
       }
       .get a.button {
-        display: inline-block;
-        padding: 12px 24px;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 13px 24px;
         text-decoration: none;
+      }
+      .get a.button svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
       .get .appstore img {
         display: block;
       }
-      .get .small {
+      .small {
         font-size: 0.9rem;
+      }
+      main .get ol {
+        list-style: none;
+        counter-reset: step;
+        margin: 22px 0 0;
+        padding: 18px 0 0;
+        border-top: 1px solid var(--line);
+      }
+      main .get ol li {
+        counter-increment: step;
+        position: relative;
+        padding: 5px 0 5px 36px;
+        font-size: 0.97rem;
+      }
+      main .get ol li::before {
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        top: 6px;
+        width: 23px;
+        height: 23px;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        font-size: 0.78rem;
+        font-weight: 600;
+        line-height: 21px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .get .foot {
+        margin-top: auto;
+        padding-top: 16px;
+      }
+      .more {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .more a {
+        display: block;
+        padding: 14px 18px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: border-color 0.2s ease;
+      }
+      .more a:hover {
+        border-color: var(--ink);
+      }
+      .more span {
+        display: block;
+        font-weight: 400;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      @media (max-width: 760px) {
+        .pair,
+        .more {
+          grid-template-columns: 1fr;
+        }
+        .art {
+          height: 150px;
+        }
       }
     </style>
     <script defer src="/analytics.js"></script>
@@ -239,47 +436,168 @@
           alt="Majordome"
       /></a>
       <h1>Get Majordome</h1>
-      <p class="muted">Free and open source.</p>
+      <p class="muted lede">
+        Free and open source. Start on your Mac, add your phone when you like.
+      </p>
 
-      <section class="get" id="mac">
-        <h2>On your Mac</h2>
-        <p class="muted">Majordome and your notes live here. No account needed.</p>
-        <div class="cta">
-          <a class="button" href="/download">Download for Mac</a>
-          <span class="muted small"
-            >For Apple silicon. <a href="/download/intel">Intel Mac?</a></span
-          >
-        </div>
-        <ol>
-          <li>Open the file you downloaded and drag Majordome into Applications.</li>
-          <li>
-            Open it and answer two questions: which AI you already have (Claude, ChatGPT or
-            Mistral), and where your notes go.
-          </li>
-          <li>It opens on Today. Ask it something.</li>
-        </ol>
-      </section>
+      <div class="pair">
+        <section class="get" id="mac">
+          <div class="art">
+            <svg viewBox="0 0 300 204" aria-hidden="true">
+              <path class="right" d="M271.24 126L150 196L150 200L271.24 130Z" />
+              <path class="left" d="M28.76 126L150 196L150 200L28.76 130Z" />
+              <path class="tile" d="M150 56L271.24 126L150 196L28.76 126Z" />
+              <path class="shadow" d="M128.35 83.5L239.2 147.5L178.58 182.5L67.73 118.5Z" />
+              <path
+                class="left"
+                d="M62.11 113.5L62.2 112.85L62.46 112.21L62.89 111.6L63.49 111.03L64.26 110.5L117.96 79.5L118.87 79.05L119.86 78.7L120.92 78.46L122.03 78.31L123.15 78.26L124.28 78.31L125.38 78.46L126.44 78.7L127.44 79.05L128.35 79.5L223.61 134.5L224.39 135.03L224.99 135.6L225.42 136.21L225.68 136.85L225.76 137.5L225.76 141.5L225.68 142.15L225.42 142.79L224.99 143.4L224.39 143.97L223.61 144.5L169.92 175.5L169.01 175.95L168.01 176.3L166.95 176.54L165.85 176.69L164.72 176.74L163.6 176.69L162.49 176.54L161.43 176.3L160.44 175.95L159.53 175.5L64.26 120.5L63.49 119.97L62.89 119.4L62.46 118.79L62.2 118.15L62.11 117.5Z"
+              />
+              <path
+                class="top"
+                d="M128.35 79.5L223.61 134.5C226.48 136.16 226.48 138.84 223.61 140.5L169.92 171.5C167.05 173.16 162.4 173.16 159.53 171.5L64.26 116.5C61.39 114.84 61.39 112.16 64.26 110.5L117.96 79.5C120.83 77.84 125.48 77.84 128.35 79.5Z"
+              />
+              <path
+                class="keys"
+                d="M119.69 87.5L209.76 139.5M113.19 91.25L203.26 143.25M106.7 95L196.77 147M100.2 98.75L190.27 150.75"
+              />
+              <path
+                class="faint"
+                d="M122.72 126.25L142.64 137.75C143.83 138.44 143.83 139.56 142.64 140.25L132.25 146.25C131.05 146.94 129.11 146.94 127.92 146.25L108 134.75C106.8 134.06 106.8 132.94 108 132.25L118.39 126.25C119.59 125.56 121.52 125.56 122.72 126.25Z"
+              />
+              <path
+                class="right"
+                d="M121.49 73.46L121.6 72.54L132.92 13.62L133.14 12.76L133.47 12.02L133.88 11.39L134.37 10.88L134.93 10.49L135.53 10.24L138.06 9.51L138.71 9.39L139.39 9.42L140.1 9.6L140.81 9.93L237.81 65.93L238.5 66.41L239.12 67L239.68 67.69L240.16 68.46L240.56 69.3L240.88 70.18L241.09 71.1L241.2 72.03L241.21 72.97L241.09 73.89L229.78 132.81L229.55 133.67L229.23 134.41L228.81 135.04L228.32 135.55L227.77 135.94L227.16 136.19L224.64 136.92L223.99 137.04L223.3 137.01L222.6 136.83L221.88 136.5L124.89 80.5L124.2 80.02L123.57 79.43L123.01 78.74L122.53 77.97L122.13 77.13L121.82 76.25L121.6 75.33L121.49 74.4Z"
+              />
+              <path
+                class="top"
+                d="M138.29 10.66L235.29 66.66C237.68 68.04 239.15 71.6 238.57 74.62L227.26 133.54C226.68 136.56 224.27 137.88 221.88 136.5L124.89 80.5C122.49 79.12 121.02 75.56 121.6 72.54L132.92 13.62C133.49 10.6 135.9 9.28 138.29 10.66Z"
+              />
+              <path
+                class="glass"
+                d="M139.52 16.82L232.18 70.32C233.62 71.15 234.5 73.29 234.15 75.09L224.09 127.47C223.75 129.28 222.3 130.08 220.87 129.25L128.2 75.75C126.77 74.92 125.89 72.78 126.23 70.97L136.29 18.59C136.64 16.79 138.08 15.99 139.52 16.82Z"
+              />
+              <!-- the folder of notes -->
+              <path
+                class="bubble"
+                d="M141.19 25.66L147.68 29.41L149.65 34.19L158.74 39.44L156.44 51.44L138.25 40.94Z"
+              />
+              <path
+                class="faint"
+                d="M136.79 48.58L154.97 59.08M135.53 55.13L149.39 63.13M134.27 61.67L151.59 71.67M133.01 68.22L143.41 74.22"
+              />
+              <path class="rule" d="M166.93 36.89L157.08 88.18" />
+              <!-- the assistant answering -->
+              <path
+                class="green"
+                d="M201.8 59.45L223.88 72.2C226.16 73.51 227.55 76.89 227 79.76L227 79.76C226.45 82.62 224.17 83.88 221.89 82.56L199.81 69.81C197.54 68.5 196.14 65.12 196.69 62.26L196.69 62.26C197.24 59.39 199.53 58.14 201.8 59.45Z"
+              />
+              <path
+                class="bubble"
+                d="M174.07 59.8L206.98 78.8C209.37 80.18 210.84 83.75 210.27 86.76L208.8 94.4C208.22 97.41 205.81 98.74 203.42 97.36L170.51 78.36C168.12 76.97 166.65 73.41 167.23 70.4L168.7 62.76C169.27 59.75 171.68 58.42 174.07 59.8Z"
+              />
+              <path class="faint" d="M173.68 66.85L204.86 84.85M172.53 72.85L192.45 84.35" />
+              <path
+                class="lamp"
+                d="M168.17 83.06L168.17 83.06C169.36 83.75 170.1 85.53 169.81 87.04L169.81 87.04C169.52 88.55 168.31 89.21 167.12 88.52L167.12 88.52C165.92 87.83 165.19 86.05 165.48 84.54L165.48 84.54C165.77 83.03 166.97 82.37 168.17 83.06Z"
+              />
+              <path class="faint" d="M174.14 89.54L203.58 106.54" />
+            </svg>
+          </div>
+          <h2>On your Mac</h2>
+          <p class="muted">Majordome and your notes live here. No account needed.</p>
+          <div class="cta">
+            <a class="button" href="/download">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4v11M7 10.500l5 5 5-5M5 20h14" />
+              </svg>
+              Download for Mac
+            </a>
+            <span class="muted small"
+              >For Apple silicon. <a href="/download/intel">Intel Mac?</a></span
+            >
+          </div>
+          <ol>
+            <li>Open the file you downloaded and drag Majordome into Applications.</li>
+            <li>
+              Open it and answer two questions: which AI you already have (Claude, ChatGPT or
+              Mistral), and where your notes go.
+            </li>
+            <li>It opens on Today. Ask it something.</li>
+          </ol>
+        </section>
 
-      <section class="get" id="iphone">
-        <h2>On your iPhone</h2>
-        <p class="muted">Chat with it from anywhere.</p>
-        <div class="cta">
-          <a class="appstore" href="https://apps.apple.com/app/id6838492113"
-            ><img
-              src="/img/app-store-badge.svg"
-              alt="Download on the App Store"
-              width="150"
-              height="50"
-          /></a>
-        </div>
-        <ol>
-          <li>Install Majordome on your Mac first: the phone talks to it.</li>
-          <li>Get the app, sign in, and it finds your Mac.</li>
-        </ol>
-        <p class="muted small" style="margin-top: 14px">
-          Another phone? Open <a href="/open">majord.me/open</a> in its browser.
-        </p>
-      </section>
+        <section class="get" id="iphone">
+          <div class="art">
+            <svg viewBox="0 0 200 204" aria-hidden="true">
+              <path class="right" d="M190.07 126L100 178L100 182L190.07 130Z" />
+              <path class="left" d="M9.93 126L100 178L100 182L9.93 130Z" />
+              <path class="tile" d="M100 74L190.07 126L100 178L9.93 126Z" />
+              <path class="shadow" d="M120.78 119L133.77 126.5L99.13 146.5L86.14 139Z" />
+              <path
+                class="right"
+                d="M68.65 52.21L68.69 50.73L68.9 49.24L69.28 47.78L69.8 46.37L70.47 45.04L71.26 43.81L72.16 42.72L73.18 41.77L74.28 41.01L100.26 26.01L101.4 25.47L102.52 25.19L103.61 25.14L104.63 25.32L108.44 26.58L109.39 26.98L110.25 27.59L111.01 28.4L111.63 29.4L112.12 30.58L112.44 31.93L125.41 109.84L125.55 111.3L125.51 112.78L125.3 114.27L124.92 115.73L124.4 117.14L123.73 118.47L122.94 119.7L122.04 120.79L121.02 121.74L119.92 122.5L93.94 137.5L92.8 138.04L91.67 138.32L90.59 138.37L89.57 138.19L85.76 136.93L84.8 136.53L83.94 135.92L83.19 135.11L82.57 134.11L82.08 132.93L81.76 131.58L68.79 53.67Z"
+              />
+              <path
+                class="top"
+                d="M78.09 42.27L104.07 27.27C107.9 25.07 111.65 27.15 112.44 31.93L125.41 109.84C126.2 114.62 123.75 120.29 119.92 122.5L93.94 137.5C90.11 139.71 86.36 137.62 85.57 132.84L72.61 54.93C71.81 50.15 74.27 44.48 78.09 42.27Z"
+              />
+              <path
+                class="glass"
+                d="M79.16 45.81L104.27 31.31C106.66 29.93 109 31.23 109.5 34.22L122.29 111.05C122.78 114.04 121.25 117.58 118.86 118.96L93.74 133.46C91.35 134.84 89.01 133.54 88.51 130.55L75.73 53.72C75.23 50.73 76.76 47.19 79.16 45.81Z"
+              />
+              <path class="thin" d="M89.15 45.97L96.08 41.97" />
+              <path
+                class="green"
+                d="M94.43 50.63L103.53 45.38C105.8 44.07 108.02 45.31 108.5 48.15L108.5 48.15C108.97 50.99 107.51 54.35 105.24 55.66L96.14 60.91C93.87 62.22 91.65 60.99 91.18 58.15L91.18 58.15C90.7 55.31 92.16 51.94 94.43 50.63Z"
+              />
+              <path
+                class="bubble"
+                d="M86.78 71.66L101.5 63.16C103.89 61.78 106.23 63.08 106.73 66.07L108.17 74.72C108.67 77.71 107.13 81.25 104.74 82.63L90.02 91.13C87.63 92.51 85.29 91.21 84.79 88.22L83.35 79.57C82.85 76.58 84.39 73.04 86.78 71.66Z"
+              />
+              <path class="faint" d="M87.95 78.69L102.67 70.19M88.94 84.64L98.47 79.14" />
+              <path
+                class="green"
+                d="M104.56 88.67L110.19 85.42C112.46 84.11 114.69 85.35 115.16 88.18L115.16 88.18C115.63 91.02 114.17 94.39 111.9 95.7L106.27 98.95C104 100.26 101.77 99.02 101.3 96.18L101.3 96.18C100.83 93.35 102.29 89.98 104.56 88.67Z"
+              />
+              <path class="faint" d="M90.7 118.02L109.75 107.02" />
+              <path
+                class="lamp"
+                d="M114.5 101.32L114.5 101.32C115.69 100.63 116.86 101.28 117.11 102.77L117.11 102.77C117.36 104.27 116.59 106.04 115.4 106.73L115.4 106.73C114.2 107.42 113.03 106.77 112.78 105.27L112.78 105.27C112.53 103.78 113.3 102.01 114.5 101.32Z"
+              />
+              <path class="thin" d="M100.2 123.8L110.59 117.8" />
+            </svg>
+          </div>
+          <h2>On your iPhone</h2>
+          <p class="muted">Chat with it from anywhere.</p>
+          <div class="cta">
+            <a class="appstore" href="https://apps.apple.com/app/id6838492113"
+              ><img
+                src="/img/app-store-badge.svg"
+                alt="Download on the App Store"
+                width="150"
+                height="50"
+            /></a>
+          </div>
+          <ol>
+            <li>Install Majordome on your Mac first: the phone talks to it.</li>
+            <li>Get the app, sign in, and it finds your Mac.</li>
+          </ol>
+          <p class="muted small foot">
+            Another phone? Open <a href="/open">majord.me/open</a> in its browser.
+          </p>
+        </section>
+      </div>
+
+      <div class="more">
+        <a href="/#setup"
+          >Want it working while your Mac sleeps?<span
+            >Add a server later: your own, or one rented from us.</span
+          ></a
+        >
+        <a href="/#soon"
+          >On Linux or Windows?<span>Leave your email and hear when it is ready.</span></a
+        >
+      </div>
     </main>
   </body>
 </html>
