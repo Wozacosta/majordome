@@ -9,6 +9,8 @@ The section for a version is also the text of its release on GitHub.
 
 - **The iPhone app is on the App Store.** Get it at <https://apps.apple.com/app/id6838492113>, sign in with your
   Majordome account or scan the code from Settings, Phone & notifications.
+- **Majordome runs on Intel Macs again.** Each version comes as two installers, one for Apple
+  silicon and one for Intel. An Intel Mac that stopped at 0.10.21 updates by itself from here.
 
 ## 0.10.118
 

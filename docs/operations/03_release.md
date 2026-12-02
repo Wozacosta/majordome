@@ -4,9 +4,8 @@
 
 ## Majordome releases
 
-`.github/workflows/majordome-release.yml` builds the macOS app for Apple silicon (the Intel build
-is switched off for now), signs and
-notarizes it, and publishes `Majordome-<version>-<arch>.dmg`, the zips and the update feed
+`.github/workflows/majordome-release.yml` builds the macOS app for Apple silicon and Intel, signs
+and notarizes it, and publishes `Majordome-<version>-<arch>.dmg`, the zips and the update feed
 (`latest-mac.yml`) as a GitHub Release of `Wozacosta/majordome`. Installed apps check that
 repository's latest release for updates. The workflow publishes nothing else: no web app, Windows
 or Linux build. The `obrain` npm package is published by hand, see [obrain](#obrain).
