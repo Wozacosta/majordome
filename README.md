@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="https://majord.me/download"><b>Download for Mac</b></a> ·
+  <a href="https://apps.apple.com/app/id6838492113">iPhone app</a> ·
   <a href="https://majord.me">majord.me</a> ·
   <a href="docs/README.md">Guides</a> ·
   <a href="CHANGELOG.md">What's new</a>
@@ -189,8 +190,8 @@ Majordome runs on a Mac.
 Then, when you want them, each is one page in Settings:
 
 - **Your account.** Sign in with an email, Apple or Google, and your computer joins your account.
-- **Your phone.** Open [majord.me/open](https://majord.me/open) on it, sign in with the same
-  account, press Open.
+- **Your phone.** Get the [iPhone app](https://apps.apple.com/app/id6838492113), or open
+  [majord.me/open](https://majord.me/open) on it. Sign in with the same account, press Open.
 - **Back up my brain.** Pick a folder such as iCloud Drive and a passphrase. A copy is made every
   night.
 

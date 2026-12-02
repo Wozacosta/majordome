@@ -3,6 +3,13 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**New**
+
+- **The iPhone app is on the App Store.** Get it at <https://apps.apple.com/app/id6838492113>, sign in with your
+  Majordome account or scan the code from Settings, Phone & notifications.
+
 ## 0.10.118
 
 **New**

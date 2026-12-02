@@ -35,9 +35,10 @@ without accounts, these steps are the page.
 
 ### With the Majordome app
 
-In the app, choose **Sign in** with your Majordome account, or scan the code from the page. There
-is no Home Screen step. To get notifications, open **Settings > Notifications** in the app and turn
-on **Notifications on this phone**.
+Get the iPhone app on the [App Store](https://apps.apple.com/app/id6838492113). In the app,
+choose **Sign in** with your Majordome account, or scan the code from the page. There is no Home
+Screen step. To get notifications, open **Settings > Notifications** in the app and turn on
+**Notifications on this phone**.
 
 If you have a server of your own, the page sets the phone up on the server, not on this computer:
 the server runs your routines and never sleeps. The page names the computer your phone connects to.
