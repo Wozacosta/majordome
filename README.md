@@ -25,7 +25,7 @@
 <p align="center">
   <a href="https://github.com/Wozacosta/majordome/releases/latest"><img src="https://img.shields.io/github/v/release/Wozacosta/majordome?label=release&color=17804a" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-14161c" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/macOS-Apple%20silicon-14161c" alt="macOS, Apple silicon">
+  <img src="https://img.shields.io/badge/macOS-Apple%20silicon%20%7C%20Intel-14161c" alt="macOS, Apple silicon and Intel">
 </p>
 
 <p align="center">
@@ -179,7 +179,8 @@ a spoken conversation with a free voice on the Mac and the phone, and a server o
 
 Majordome runs on a Mac.
 
-1. **[Download](https://majord.me/download)** the app, for Macs with Apple silicon.
+1. **[Download](https://majord.me/download)** the app
+   ([Intel Mac](https://majord.me/download/intel)).
 2. **Drag** Majordome to Applications and open it.
 3. **Sign in to Claude, ChatGPT, Gemini or Mistral** on the welcome screen. It installs what it needs.
    Each AI runs on your own account and under its maker's terms. We advise against Gemini: Google

@@ -16,6 +16,11 @@ The section for a version is also the text of its release on GitHub.
 - **Majordome runs on Intel Macs again.** Each version comes as two installers, one for Apple
   silicon and one for Intel. An Intel Mac that stopped at 0.10.21 updates by itself from here.
 
+**Try this**
+
+- On your iPhone, install Majordome from the App Store and sign in with your Majordome account.
+- On an Intel Mac, download Majordome from <https://majord.me/download/intel>.
+
 ## 0.10.118
 
 **New**
