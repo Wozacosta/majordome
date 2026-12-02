@@ -11,7 +11,7 @@ import {
 } from "./billing.ts";
 import { BrokerError } from "./errors.ts";
 import { type HostClient, HostError } from "./hosting.ts";
-import { subscriptionFacts, verifyStripeSignature } from "./stripe.ts";
+import { priceFor, subscriptionFacts, verifyStripeSignature } from "./stripe.ts";
 
 const START = 1_800_000_000_000;
 const DAY = 24 * 60 * 60 * 1000;
@@ -931,6 +931,23 @@ describe("paying in the Android app", () => {
 });
 
 describe("Stripe's words", () => {
+  it("names the price in the visitor's currency where the price fixes one", () => {
+    const price = {
+      unit_amount: 1400,
+      currency: "eur",
+      recurring: { interval: "month" },
+      currency_options: { eur: { unit_amount: 1400 }, usd: { unit_amount: 1400 }, gbp: {} },
+    };
+    const euros = { amount: 1400, currency: "eur", interval: "month" };
+    expect(priceFor(price, "US")).toEqual({ amount: 1400, currency: "usd", interval: "month" });
+    expect(priceFor(price, "FR")).toEqual(euros);
+    // No amount fixed for pounds, none at all for Canadian dollars, and a visitor from nowhere.
+    expect(priceFor(price, "GB")).toEqual(euros);
+    expect(priceFor(price, "CA")).toEqual(euros);
+    expect(priceFor(price, null)).toEqual(euros);
+    expect(priceFor({ currency: "eur" }, "US")).toBeNull();
+  });
+
   it("reads a subscription's state and period from either place Stripe has put it", () => {
     const base = { id: "sub_1", customer: "cus_1", metadata: { account: ACCOUNT } };
     expect(

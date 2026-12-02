@@ -3860,6 +3860,28 @@
         tour.pause();
         tour.controls = true;
       }
+      // The server's price is written in euros; a visitor charged in another currency reads theirs.
+      void (async () => {
+        const price = await fetch("https://broker.majord.link/v1/billing/price")
+          .then((answer) => (answer.ok ? answer.json() : null))
+          .catch(() => null);
+        if (price === null || price.currency === "eur" || price.interval !== "month") return;
+        const euros = "€14";
+        const theirs = new Intl.NumberFormat("en", {
+          style: "currency",
+          currency: price.currency,
+          minimumFractionDigits: price.amount % 100 === 0 ? 0 : 2,
+        }).format(price.amount / 100);
+        const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (texts.nextNode()) {
+          const text = texts.currentNode;
+          if (text.nodeValue.includes(euros))
+            text.nodeValue = text.nodeValue.replaceAll(euros, theirs);
+        }
+        for (const button of document.querySelectorAll(`[data-says*="${euros}"]`)) {
+          button.dataset.says = button.dataset.says.replaceAll(euros, theirs);
+        }
+      })();
     </script>
   </body>
 </html>

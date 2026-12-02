@@ -102,8 +102,11 @@ export interface StripeClient {
     readonly trialDays: number;
     readonly startedOn: string;
   }) => Promise<{ readonly url: string }>;
-  /** What the website sells: the price in the currency's smallest unit, and how often. */
-  readonly offer: () => Promise<{
+  /**
+   * What the website sells to a visitor from `country`: the price in the currency's smallest
+   * unit, and how often.
+   */
+  readonly offer: (country?: string | null) => Promise<{
     readonly amount: number;
     readonly currency: string;
     readonly interval: string;
@@ -440,7 +443,11 @@ export function makeBilling(deps: {
     /** Whether purchases made in the Android app from Google Play are taken. */
     takesGoogle: deps.google !== null,
 
-    status: async (accountId: string): Promise<PaidStatus> => {
+    /** The website's price for a visitor from `country`, signed in or not; null when it sells none. */
+    price: async (country: string | null) =>
+      deps.stripe === null ? null : deps.stripe.offer(country),
+
+    status: async (accountId: string, country: string | null = null): Promise<PaidStatus> => {
       const row = await rowFor(accountId);
       const at = deps.now();
       return {
@@ -454,7 +461,7 @@ export function makeBilling(deps: {
         offer:
           deps.stripe === null
             ? null
-            : { ...(await deps.stripe.offer()), trialDays: trialFor(row) },
+            : { ...(await deps.stripe.offer(country)), trialDays: trialFor(row) },
         // A server still being made is not one yet: whoever asks goes on making it.
         server:
           row.appName === null || row.madeAt === null

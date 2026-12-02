@@ -15,6 +15,34 @@ const STATES: Readonly<Record<string, PaidState>> = {
   incomplete_expired: "ended",
 };
 
+/** A price as Stripe returns it with `currency_options` expanded. */
+export interface StripePrice {
+  readonly unit_amount?: number | null;
+  readonly currency?: string;
+  readonly recurring?: { readonly interval?: string };
+  readonly currency_options?: Readonly<
+    Record<string, { readonly unit_amount?: number | null } | undefined>
+  >;
+}
+
+// Where Stripe's checkout charges a currency other than the price's own, when the price names
+// an amount in it. Anywhere else pays in the price's own currency.
+const CURRENCY_OF: Readonly<Record<string, string>> = { US: "usd", CA: "cad", GB: "gbp" };
+
+/**
+ * What a visitor from `country` is charged: the amount the price fixes for their currency, or
+ * the price's own. Null when Stripe's answer holds no price.
+ */
+export function priceFor(price: StripePrice, country: string | null) {
+  if (typeof price.unit_amount !== "number" || typeof price.currency !== "string") return null;
+  const interval = price.recurring?.interval ?? "month";
+  const local = country === null ? undefined : CURRENCY_OF[country.toUpperCase()];
+  const amount = local === undefined ? undefined : price.currency_options?.[local]?.unit_amount;
+  return typeof amount === "number" && local !== undefined
+    ? { amount, currency: local, interval }
+    : { amount: price.unit_amount, currency: price.currency, interval };
+}
+
 const hex = (bytes: ArrayBuffer) =>
   Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
@@ -115,29 +143,16 @@ export function makeStripeClient(config: {
   };
 
   // The price changes a few times a year at most; it is asked for once per warm Worker.
-  let offer: {
-    readonly amount: number;
-    readonly currency: string;
-    readonly interval: string;
-  } | null = null;
+  let price: StripePrice | null = null;
 
   return {
-    offer: async () => {
-      if (offer === null) {
-        const price = (await call("GET", `/prices/${encodeURIComponent(config.priceId)}`)) as {
-          readonly unit_amount?: number;
-          readonly currency?: string;
-          readonly recurring?: { readonly interval?: string };
-        };
-        if (typeof price.unit_amount !== "number" || typeof price.currency !== "string") {
-          throw new HostError(502, "Stripe returned no price.");
-        }
-        offer = {
-          amount: price.unit_amount,
-          currency: price.currency,
-          interval: price.recurring?.interval ?? "month",
-        };
-      }
+    offer: async (country) => {
+      price ??= (await call(
+        "GET",
+        `/prices/${encodeURIComponent(config.priceId)}?expand[]=currency_options`,
+      )) as StripePrice;
+      const offer = priceFor(price, country ?? null);
+      if (offer === null) throw new HostError(502, "Stripe returned no price.");
       return offer;
     },
     createCheckout: async ({ accountId, email, customerId, trialDays, startedOn }) => {

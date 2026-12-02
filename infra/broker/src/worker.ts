@@ -558,6 +558,13 @@ async function handle(request: Request, env: Env, later: Later): Promise<Respons
     );
   }
   const billing = host === null ? null : billingFor(env, host);
+  // The site's pages name the price before anyone signs in.
+  if (billing !== null && pathname === "/v1/billing/price" && request.method === "GET") {
+    const price = await billing.price(countryOf(request));
+    if (price !== null) {
+      return Response.json(price, { headers: { "cache-control": "private, max-age=3600" } });
+    }
+  }
   if (billing !== null && pathname.startsWith("/v1/billing/") && request.method === "POST") {
     const answer = await handleBilling(pathname.slice("/v1/billing/".length), request, env, {
       billing,
@@ -668,6 +675,12 @@ async function alertOwner(env: Env, message: string) {
   );
 }
 
+/** The country Cloudflare places the request in, such as "US". */
+const countryOf = (request: Request): string | null => {
+  const country = (request as { readonly cf?: { readonly country?: unknown } }).cf?.country;
+  return typeof country === "string" ? country : null;
+};
+
 /** Work that goes on after the answer is sent. */
 type Later = (work: Promise<unknown>) => void;
 
@@ -731,7 +744,7 @@ async function handleBilling(
   const accountId = await accountOf(env, fields);
   switch (route) {
     case "status":
-      return Response.json(await billing.status(accountId), {
+      return Response.json(await billing.status(accountId, countryOf(request)), {
         headers: { "cache-control": "no-store" },
       });
     case "checkout":

@@ -13,6 +13,9 @@ The section for a version is also the text of its release on GitHub.
   "Add my computer" is in Settings under Your account and under Computers, and on home while
   a new server is being set up. Signed in, there is no code to scan: sign in to the same account
   in Majordome on your Mac and the phone finds it.
+- **A Majordome server has a fixed price in dollars and pounds.** On the website it is $14 a
+  month in the United States, CA$17 in Canada and £12 in the United Kingdom, as in the iPhone
+  app, and the pages show the price in your currency. It was €14 converted at the day's rate.
 - **Majordome runs on Intel Macs again.** Each version comes as two installers, one for Apple
   silicon and one for Intel. An Intel Mac that stopped at 0.10.21 updates by itself from here.
 
