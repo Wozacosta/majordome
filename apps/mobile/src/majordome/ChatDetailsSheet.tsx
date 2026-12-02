@@ -312,7 +312,11 @@ function ChatKnowledge({ environmentId, threadId }: ChatTarget) {
         <Section title={othersTitle}>
           <Row
             icon="bubble.left"
-            label={`${view.others.length + view.rest.length} topics`}
+            label={
+              view.others.length + view.rest.length === 1
+                ? "1 topic"
+                : `${view.others.length + view.rest.length} topics`
+            }
             detail={othersOpen ? "Tap to hide" : "Tap to show where each one stands"}
             accessibilityLabel={`${othersTitle}, ${othersOpen ? "shown" : "hidden"}`}
             onPress={() => setOthersOpen((open) => !open)}

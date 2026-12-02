@@ -3,6 +3,17 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **On the phone, a chat's "Key facts and files" says "1 topic" when it draws on one other topic.**
+  It said "1 topics".
+
+**Try this**
+
+- On the App Store, look at Majordome's page: it has new pictures of the app.
+
 ## 0.10.119
 
 **New**
