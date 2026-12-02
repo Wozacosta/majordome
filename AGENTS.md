@@ -37,8 +37,8 @@ Every change a user can see ships with both of these, in the same commit:
   what changed, and under "Try this" what is worth trying.
 - **What sets Majordome apart.** If the change adds, removes or hides something T3 Code does not
   have, a line in [docs/vs-t3-code.md](docs/vs-t3-code.md). When it is headline-worthy, also update
-  the short versions: the `#t3code` section of `site/index.html` and "What it adds to T3 Code" in
-  `README.md`.
+  the short versions: the FAQ answer "How does it differ from T3 Code?" in `site/index.html` and
+  "What it adds to T3 Code" in `README.md`.
 
 ## From upstream T3 Code's AGENTS.md (kept for upstream merges)
 

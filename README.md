@@ -38,7 +38,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/made-of-dark.png">
-    <img src="assets/readme/made-of-light.png" width="880" alt="Your markdown notes plus Claude, ChatGPT, Mistral or Gemini make Majordome. One conversation reads your note Money.md to answer what you spent this week, and writes the train ticket you mention back into the note.">
+    <img src="assets/readme/made-of-light.png" width="880" alt="Your markdown notes, a folder per topic, plus Claude, ChatGPT, Mistral, Gemini or another AI make Majordome. In the Money topic's conversation it reads Money/log.md to answer what you spent this week, and writes the train ticket you mention back into it.">
   </picture>
 </p>
 

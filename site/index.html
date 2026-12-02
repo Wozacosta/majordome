@@ -387,12 +387,6 @@
         background: var(--bg);
         border-bottom-left-radius: 4px;
       }
-      .chat .when {
-        align-self: center;
-        padding: 0;
-        font-size: 0.76rem;
-        color: var(--muted);
-      }
       .file {
         font-family: var(--mono);
         font-size: 0.84rem;
@@ -473,23 +467,78 @@
       .tree .hot span {
         background: var(--tint);
       }
+      .tree .ti,
+      .chat .ti,
+      .badge .ti {
+        fill: none;
+        stroke: var(--c);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .tree li.topic {
+        gap: 7px;
+      }
+      .tree li.topic span {
+        margin-left: -6px;
+      }
+      .tree li.in {
+        padding-left: 40px;
+      }
+      .chat .topic,
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--c) 20%, transparent);
+        font-weight: 600;
+      }
+      .chat .topic {
+        align-self: flex-start;
+        padding: 3px 11px 3px 9px;
+        font-size: 0.8rem;
+      }
+      .badge {
+        gap: 4px;
+        padding: 0 7px 0 5px;
+        vertical-align: -2px;
+      }
       .models {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         margin: auto 0;
         font-size: 0.9rem;
         color: var(--muted);
       }
       .models b {
-        padding: 9px 18px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 13px 8px 11px;
         border: 1px solid var(--line);
         border-radius: 999px;
         background: var(--bg);
         color: var(--ink);
-        font-size: 1.02rem;
+        font-size: 0.96rem;
         font-weight: 600;
+      }
+      .models svg {
+        flex: none;
+        fill: currentColor;
+      }
+      .models .ai-claude {
+        fill: #d97757;
+      }
+      .models .ai-mistral {
+        fill: #fa520f;
+      }
+      .models b.more {
+        padding: 8px 12px;
+        color: var(--muted);
+        letter-spacing: 0.06em;
       }
       .wires {
         position: relative;
@@ -1518,8 +1567,7 @@
         border-radius: 16px;
         padding: 16px 22px 18px;
       }
-      .opt ul,
-      .fork ul {
+      .opt ul {
         list-style: none;
         margin: 12px 0 0;
         padding: 0;
@@ -1631,42 +1679,6 @@
       table.compare tbody tr:last-child td:nth-child(2) {
         border-bottom: 1.5px solid var(--live);
         border-radius: 0 0 14px 14px;
-      }
-
-      .fork {
-        display: grid;
-        grid-template-columns: 1fr 44px 1.6fr;
-        margin-top: 44px;
-      }
-      .fork .card:not(.main) > .k {
-        color: var(--muted);
-      }
-      .fork li {
-        padding: 5px 12px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        background: var(--bg);
-        font-size: 0.9rem;
-      }
-      .fork .out li {
-        color: var(--muted);
-        text-decoration: line-through;
-        background: transparent;
-      }
-      .fork .sub {
-        margin-top: 18px;
-        font-size: 0.8rem;
-        color: var(--muted);
-      }
-      .fork .out {
-        margin-top: 8px;
-      }
-      .plus {
-        display: grid;
-        place-items: center;
-        min-height: 44px;
-        font: 300 2rem/1 var(--sans);
-        color: var(--muted);
       }
 
       .path {
@@ -2132,7 +2144,6 @@
         .swaps,
         .vaults,
         .setups,
-        .fork,
         .path {
           grid-template-columns: 1fr;
         }
@@ -2355,15 +2366,104 @@
                     brain/
                   </li>
                   <li data-note="memory.md"><span>memory.md</span></li>
-                  <li data-note="Money.md" class="hot"><span>Money.md</span></li>
-                  <li><span>Health.md</span></li>
-                  <li><span>Reading list.md</span></li>
+                  <li class="topic" style="--c: #d9a21b">
+                    <svg class="ti" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                      <path
+                        d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
+                      />
+                      <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg
+                    ><span>Money/</span>
+                  </li>
+                  <li class="in hot" data-note="Money/log.md"><span>log.md</span></li>
+                  <li class="topic" style="--c: #3b82f6">
+                    <svg class="ti" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                      <path
+                        d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.300L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.500 5.300c.3.4.8.5 1.300.3l.5-.2c.4-.3.6-.7.5-1.2Z"
+                      /></svg
+                    ><span>Trips/</span>
+                  </li>
+                  <li class="topic" style="--c: #e5484d">
+                    <svg class="ti" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                      <path
+                        d="M19 14c1.490-1.460 3-3.210 3-5.500A5.500 5.500 0 0 0 16.500 3c-1.760 0-3 .5-4.500 2-1.500-1.500-2.740-2-4.500-2A5.500 5.500 0 0 0 2 8.500c0 2.300 1.500 4.050 3 5.500l7 7Z"
+                      /></svg
+                    ><span>Health/</span>
+                  </li>
                 </ul>
-                <div class="cap">Plain markdown, in a folder you own</div>
+                <div class="cap">A folder per topic, in plain markdown you own</div>
               </div>
               <div class="card src">
                 <div class="k">Your AI</div>
-                <div class="models"><b>Claude</b><b>ChatGPT</b><b>Mistral</b><b>Gemini</b></div>
+                <div class="models">
+                  <b
+                    ><svg
+                      class="ai-claude"
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"
+                      /></svg
+                    >Claude</b
+                  >
+                  <b
+                    ><svg
+                      class="ai-openai"
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"
+                      /></svg
+                    >ChatGPT</b
+                  >
+                  <b
+                    ><svg
+                      class="ai-mistral"
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M17.143 3.429v3.428h-3.429v3.429h-3.428V6.857H6.857V3.43H3.43v13.714H0v3.428h10.286v-3.428H6.857v-3.429h3.429v3.429h3.429v-3.429h3.428v3.429h-3.428v3.428H24v-3.428h-3.43V3.429z"
+                      /></svg
+                    >Mistral</b
+                  >
+                  <b
+                    ><svg
+                      class="ai-gemini"
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <linearGradient
+                          id="gem"
+                          x1="0"
+                          y1="24"
+                          x2="24"
+                          y2="0"
+                          gradientUnits="userSpaceOnUse"
+                        >
+                          <stop offset="0" stop-color="#4285f4" />
+                          <stop offset=".55" stop-color="#9b72cb" />
+                          <stop offset="1" stop-color="#d96570" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        fill="url(#gem)"
+                        d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"
+                      /></svg
+                    >Gemini</b
+                  >
+                  <b class="more" title="and more" aria-label="and more">…</b>
+                </div>
                 <div class="cap">On the plan you already have</div>
               </div>
             </div>
@@ -2393,16 +2493,26 @@
                 <div class="asks" role="group" aria-label="Things to say to it">
                   <button type="button" aria-pressed="true">Log a spend</button>
                   <button type="button" aria-pressed="false">Tell it something</button>
-                  <button type="button" aria-pressed="false">Three weeks later</button>
+                  <button type="button" aria-pressed="false">Ask from Trips</button>
                 </div>
               </div>
               <div class="inside" aria-live="polite">
                 <div class="chat">
+                  <div class="topic" style="--c: #d9a21b">
+                    <svg class="ti" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                      <path
+                        d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
+                      />
+                      <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg
+                    >Money
+                  </div>
                   <div class="you">Train to Lyon was 61 €. What did I spend this week?</div>
-                  <div class="it">Noted in <mark>Money.md</mark>. That makes 145 € this week.</div>
+                  <div class="it">
+                    Noted in <mark>Money/log.md</mark>. That makes 145 € this week.
+                  </div>
                 </div>
                 <div class="file">
-                  <div class="fname">Money.md</div>
+                  <div class="fname">Money/log.md</div>
                   <div><b># Money</b></div>
                   <div>- [ ] Call the bank</div>
                   <div>
@@ -2524,8 +2634,8 @@
               </div>
               <ul class="files">
                 <li>memory.md</li>
-                <li>Money.md</li>
-                <li>Health.md</li>
+                <li>Money/</li>
+                <li>Trips/</li>
                 <li>Reading list.md</li>
               </ul>
               <div class="cap">
@@ -2565,7 +2675,7 @@
                     receipt.jpg
                   </span>
                   →
-                  <span class="chip">Money.md</span>
+                  <span class="chip">Money/</span>
                 </div>
                 <div class="line">Lunch 18 €, Mon<span>written</span></div>
               </div>
@@ -3202,68 +3312,6 @@
           </p>
         </section>
 
-        <section id="t3code">
-          <div class="intro">
-            <h2>What it adds to T3 Code.</h2>
-            <p>
-              <a href="https://github.com/pingdotgg/t3code">T3 Code</a> runs coding agents on your
-              projects. Majordome points the same engine at your notes.
-            </p>
-          </div>
-          <div class="fork">
-            <div class="card">
-              <div class="k">From T3 Code</div>
-              <ul>
-                <li>The engine behind every chat</li>
-                <li>Claude, ChatGPT, Mistral and other AI</li>
-                <li>Desktop and web app</li>
-                <li>Linked machines</li>
-                <li>Scheduled tasks</li>
-              </ul>
-              <div class="sub">Left in T3 Code</div>
-              <ul class="out">
-                <li>Projects</li>
-                <li>Pull requests</li>
-                <li>Terminal</li>
-                <li>T3 account</li>
-              </ul>
-            </div>
-            <div class="plus" aria-hidden="true">+</div>
-            <div class="card main">
-              <div class="k"><span class="dot"></span>Majordome's own</div>
-              <ul>
-                <li>Notes folder as memory</li>
-                <li>Today</li>
-                <li>To-dos from every note</li>
-                <li>Reading list</li>
-                <li>Topics</li>
-                <li>Key facts</li>
-                <li>A note about you</li>
-                <li>A map of what it can see and do</li>
-                <li>Routines in your words</li>
-                <li>What it did, with undo</li>
-                <li>Skills it writes itself</li>
-                <li>Apps connected once, for every AI</li>
-                <li>Private documents</li>
-                <li>Passwords and keys</li>
-                <li>Gmail, Calendar, Drive</li>
-                <li>Back up my brain</li>
-                <li>Phone, nothing to install</li>
-                <li>Talk with it, free voice</li>
-                <li>Sign in to find your servers</li>
-                <li>Your own server, set up for you</li>
-                <li>Set up by asking</li>
-                <li>Plain words</li>
-              </ul>
-            </div>
-          </div>
-          <p class="note">
-            <a href="https://github.com/Wozacosta/majordome/blob/main/docs/vs-t3-code.md"
-              >The full list, kept up to date</a
-            >.
-          </p>
-        </section>
-
         <section id="install">
           <div class="intro">
             <h2>Two questions, then Today.</h2>
@@ -3400,6 +3448,22 @@
                   Each run leaves one line saying what it changed, with an undo. Your notes keep
                   their history. Private documents open only after your yes, each time. You can have
                   a locked copy made every night.
+                </p>
+              </details>
+              <details>
+                <summary>How does it differ from T3 Code?</summary>
+                <p>
+                  Majordome is built on <a href="https://github.com/pingdotgg/t3code">T3 Code</a>,
+                  which runs coding agents on your projects. It keeps the engine behind every chat,
+                  the AI sign-ins, the desktop and web app, linked machines and scheduled tasks, and
+                  points them at your notes. It leaves out projects, pull requests, the terminal and
+                  the T3 account. It adds Today, topics, to-dos from every note, the reading list,
+                  routines in your words, private documents, passwords and keys, Gmail, Calendar and
+                  Drive, nightly backups, the phone app with free voice, and a server set up for
+                  you.
+                  <a href="https://github.com/Wozacosta/majordome/blob/main/docs/vs-t3-code.md"
+                    >The full list</a
+                  >
                 </p>
               </details>
               <details>
@@ -3540,32 +3604,53 @@
       const file = demo.querySelector(".file");
       const knot = how.querySelector(".knot");
       const notes = [...how.querySelectorAll(".tree li[data-note]")];
+      // A topic's conversation reads its own folder, memory.md is for every topic, and a
+      // question that touches another topic names it as a badge.
+      const topicIcons = Object.fromEntries(
+        [...how.querySelectorAll(".tree li.topic")].map((li) => [
+          li.textContent.trim().replace("/", ""),
+          { color: li.style.getPropertyValue("--c"), icon: li.querySelector("svg") },
+        ]),
+      );
       const scenes = [
         {
+          topic: "Money",
           ask: "Train to Lyon was 61 €. What did I spend this week?",
-          note: "Money.md",
+          note: "Money/log.md",
           lines: [
             ["# Money", "bold"],
             ["- [ ] Call the bank"],
             ["Groceries 84 €, Thu", "read"],
             ["Train 61 €, Tue", "written"],
           ],
-          reply: [["Noted in "], ["Money.md", true], [". That makes 145 € this week."]],
+          reply: [["Noted in "], ["Money/log.md", true], [". That makes 145 € this week."]],
         },
         {
+          topic: "Money",
           ask: "My accountant is Claire Morel.",
           note: "memory.md",
           lines: [["- Lease ends 30 June"], ["- Accountant: Claire Morel", "written"]],
-          reply: [["Noted in "], ["memory.md", true], ["."]],
+          reply: [["Noted in "], ["memory.md", true], [", for every topic."]],
         },
         {
-          when: "Three weeks later",
-          ask: "Who is my accountant?",
-          note: "memory.md",
-          lines: [["- Lease ends 30 June"], ["- Accountant: Claire Morel", "read"]],
-          reply: [["Claire Morel", true], [". You told me on 2 November."]],
+          topic: "Trips",
+          ask: "Can I spend 300 € on a Lisbon weekend?",
+          note: "Money/log.md",
+          lines: [
+            ["# Money", "bold"],
+            ["Budget 900 € a month", "read"],
+            ["Spent so far 410 €", "read"],
+          ],
+          reply: [["Yes. "], ["Money", "topic"], [" has 490 € left this month."]],
         },
       ];
+      const topicTag = (tagName, name, className) => {
+        const { color, icon } = topicIcons[name];
+        const tag = make(tagName, className);
+        tag.style.setProperty("--c", color);
+        tag.append(icon.cloneNode(true));
+        return tag;
+      };
       const make = (tag, className, text) => {
         const node = document.createElement(tag);
         if (className) node.className = className;
@@ -3593,7 +3678,9 @@
           [
             0,
             () => {
-              if (scene.when) chat.append(make("div", "when", scene.when));
+              const topic = topicTag("div", scene.topic, "topic");
+              topic.append(scene.topic);
+              chat.append(topic);
               chat.append(make("div", "you", scene.ask));
             },
           ],
@@ -3627,7 +3714,12 @@
               const bubble = make("div", "it");
               let count = 0;
               for (const [text, marked] of scene.reply) {
-                const into = marked ? make("mark") : bubble;
+                const into =
+                  marked === "topic"
+                    ? topicTag("span", text, "badge")
+                    : marked
+                      ? make("mark")
+                      : bubble;
                 for (const word of text.split(/(?<= )/)) {
                   const span = make("span", "", word);
                   span.style.animationDelay = 0.3 + count++ * 0.05 + "s";
