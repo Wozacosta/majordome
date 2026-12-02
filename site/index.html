@@ -272,6 +272,20 @@
         gap: 12px;
         margin-top: 36px;
       }
+      .appstore {
+        display: inline-flex;
+        align-items: center;
+        transition: transform 0.15s ease;
+      }
+      .appstore:hover {
+        transform: translateY(-1px);
+      }
+      .appstore img {
+        display: block;
+      }
+      .cell > .appstore {
+        align-self: flex-start;
+      }
       .fineprint {
         margin-top: 18px;
         font-size: 0.9rem;
@@ -906,7 +920,7 @@
         overflow: hidden;
         padding-bottom: 0;
       }
-      .cell.phone img {
+      .cell.phone > img {
         display: block;
         width: 230px;
         max-width: 80%;
@@ -2287,11 +2301,18 @@
               </svg>
               Download for Mac
             </a>
+            <a class="appstore" href="https://apps.apple.com/app/id6838492113">
+              <img
+                src="img/app-store-badge.svg"
+                alt="Download on the App Store"
+                width="150"
+                height="50"
+              />
+            </a>
             <a class="button quiet" href="https://github.com/Wozacosta/majordome">View on GitHub</a>
           </div>
           <p class="fineprint">
             For Apple silicon. No account needed.
-            <a href="https://apps.apple.com/app/id6838492113">Get the iPhone app</a> ·
             <a href="#soon">On Linux or Windows?</a>
           </p>
 
@@ -2732,7 +2753,14 @@
                 The same app on your phone. Sign in and it finds your computer, with no code to
                 scan.
               </p>
-              <a href="https://apps.apple.com/app/id6838492113">Get it on the App Store</a>
+              <a class="appstore" href="https://apps.apple.com/app/id6838492113">
+                <img
+                  src="img/app-store-badge.svg"
+                  alt="Download on the App Store"
+                  width="120"
+                  height="40"
+                />
+              </a>
               <a href="/account">How signing in works</a>
               <img
                 src="img/phone.webp"
@@ -3431,6 +3459,14 @@
                   <path d="M12 4v11M7 10.500l5 5 5-5M5 20h14" />
                 </svg>
                 Download for Mac
+              </a>
+              <a class="appstore" href="https://apps.apple.com/app/id6838492113">
+                <img
+                  src="img/app-store-badge.svg"
+                  alt="Download on the App Store"
+                  width="150"
+                  height="50"
+                />
               </a>
               <a class="button quiet" href="/start">A server, €14 a month →</a>
             </div>
