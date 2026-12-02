@@ -172,6 +172,8 @@ jobs:
           path: release-publish/*
           if-no-files-found: error
           compression-level: 0
+          # Only carries the build to the release job; the GitHub Release keeps the copy.
+          retention-days: 1
 
   release:
     name: Publish GitHub Release
