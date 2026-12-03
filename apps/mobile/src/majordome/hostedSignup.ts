@@ -82,7 +82,6 @@ import {
 
 // Spelled out in full: Expo only inlines `process.env.EXPO_PUBLIC_*` written this way.
 export const BROKER_URL = brokerUrl(process.env.EXPO_PUBLIC_MAJORDOME_BROKER_URL);
-const PRODUCT_ID = serverProductId(process.env.EXPO_PUBLIC_MAJORDOME_SERVER_PRODUCT_ID);
 /**
  * The Google Play build, told apart by the update channel written into it, which no update can
  * change. Play lets it sell a server only through Play Billing and forbids pointing to another
@@ -91,6 +90,7 @@ const PRODUCT_ID = serverProductId(process.env.EXPO_PUBLIC_MAJORDOME_SERVER_PROD
 const PLAY_BUILD = Platform.OS === "android" && Updates.channel === "play";
 /** Who takes the payment for a server bought in the app: Apple, or Google Play in its build. */
 const STORE: Store = PLAY_BUILD ? "google" : "apple";
+const PRODUCT_ID = serverProductId(STORE, process.env.EXPO_PUBLIC_MAJORDOME_SERVER_PRODUCT_ID);
 /** What the purchase screens say, in the words of the store that takes the payment. */
 export const SERVER_WORDS = serverWording(STORE);
 /** Servers are sold in the app through Apple and Google Play only, to a Majordome account. */

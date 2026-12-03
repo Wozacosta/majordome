@@ -344,12 +344,13 @@ In Play Console, for the app `io.github.wozacosta.majordome`:
    and subscriptions**. Google can take up to a day to let a new service account in: until
    then it answers 401 and the Worker logs it.
 2. Monetize with Play > Products > Subscriptions: a subscription with the product id
-   `io.github.wozacosta.majordome.server.monthly` (the same as Apple's, the app asks both for
-   it), named "Majordome server".
-   - One base plan, id `monthly`: auto-renewing, every month, 14.00 EUR with the other countries'
-     prices converted from it. Grace period 14 days; account hold as short as Play allows (a
-     server is stopped on hold and deleted after `RETENTION_DAYS`). Resubscribe allowed.
-     Activate it.
+   `majordome.server.monthly` (Play allows 40 characters, too few for Apple's id; the app asks
+   each store for its own), named "Majordome server".
+   - One base plan, id `monthly`: auto-renewing, every month. Play adds VAT to the price you
+     type, so enter 11.67 EUR for all countries: the euro countries then show 13.99 EUR. Grace
+     period 14 days; account hold 16 days, the shortest Play allows (the two must add up to 30
+     to 60; a server is stopped on hold and deleted after `RETENTION_DAYS`). Resubscribe
+     allowed. Activate it.
    - One offer on it, id `free-week`: eligibility **New customer acquisition**, never had this
      subscription; one phase, **Free trial**, 1 week, the same as `TRIAL_DAYS` and Apple's offer.
      Activate it.

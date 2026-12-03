@@ -22,7 +22,7 @@ import {
   type BillingStatusResult,
 } from "./serverPurchase.logic";
 
-const PRODUCT = serverProductId(undefined);
+const PRODUCT = serverProductId("apple", undefined);
 const monthly = {
   displayPrice: "€9.99",
   subscriptionPeriodUnitIOS: "month",
@@ -63,8 +63,10 @@ const read = async (fields: Record<string, unknown>): Promise<BillingStatusResul
 
 it("uses Majordome's product unless the build names another", () => {
   expect(PRODUCT).toBe("io.github.wozacosta.majordome.server.monthly");
-  expect(serverProductId("  ")).toBe(PRODUCT);
-  expect(serverProductId(" com.example.server ")).toBe("com.example.server");
+  expect(serverProductId("google", undefined)).toBe("majordome.server.monthly");
+  expect(serverProductId("google", undefined).length).toBeLessThanOrEqual(40);
+  expect(serverProductId("apple", "  ")).toBe(PRODUCT);
+  expect(serverProductId("google", " com.example.server ")).toBe("com.example.server");
 });
 
 it("says the price and its period as the App Store gives them", () => {

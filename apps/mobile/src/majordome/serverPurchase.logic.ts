@@ -13,15 +13,19 @@ import {
 } from "./hostedSignup.logic";
 import { readEndedServer, type EndedServer } from "./serverEnded.logic";
 
-const DEFAULT_PRODUCT_ID = "io.github.wozacosta.majordome.server.monthly";
+/** Google Play caps product ids at 40 characters, so it sells the subscription under a shorter one. */
+const DEFAULT_PRODUCT_ID: Record<Store, string> = {
+  apple: "io.github.wozacosta.majordome.server.monthly",
+  google: "majordome.server.monthly",
+};
 
 /** Who takes the payment for a purchase made in the app. */
 export type Store = "apple" | "google";
 
-/** The one subscription the App Store and Google Play sell for a server, under the same id. */
-export function serverProductId(override: string | undefined): string {
+/** The one subscription the App Store and Google Play sell for a server. */
+export function serverProductId(store: Store, override: string | undefined): string {
   const trimmed = (override ?? "").trim();
-  return trimmed === "" ? DEFAULT_PRODUCT_ID : trimmed;
+  return trimmed === "" ? DEFAULT_PRODUCT_ID[store] : trimmed;
 }
 
 type PeriodUnit = "day" | "week" | "month" | "year";
