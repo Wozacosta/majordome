@@ -117,7 +117,7 @@ jobs:
         run: vp run i18n:check
 
       - name: Check AGENTS.md stays a map
-        run: node scripts/check-agents-map.mjs
+        run: node scripts/check-docs-map.mjs
 
       - name: Check
         run: vp check

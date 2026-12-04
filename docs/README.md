@@ -1,6 +1,6 @@
-# T3 Code docs
+# Majordome docs
 
-## Using T3 Code
+## Using Majordome
 
 - [Install Majordome](./user/install.md)
 - [Messages and context](./user/composer.md)
@@ -49,9 +49,9 @@
 
 ---
 
-## Working on T3 Code
+## Working on Majordome
 
-Start with the [contributor map](./contributing/index.md), [Majordome's principles](./principles/index.md),
+Start with the [contributor map](./contributing/README.md), [Majordome's principles](./principles/README.md),
 the [development runbook](./operations/00_development.md),
 [contribution policy](../CONTRIBUTING.md), and [trademark policy](../TRADEMARK.md).
 

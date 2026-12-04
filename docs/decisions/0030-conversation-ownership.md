@@ -2,6 +2,7 @@
 
 - **Status:** accepted; copies on other servers dropped
 - **Date:** 2026-11-15
+- **Area:** Servers and sync
 
 Sessions:
 

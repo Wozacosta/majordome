@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-28
+- **Area:** Phone
 
 **Push notifications, only four kinds:** a run is waiting for you, "Start my day" finished (its
 first line), a run couldn't finish, and an agent's `notify_me` when you asked it to tell you

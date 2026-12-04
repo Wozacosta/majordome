@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-15
+- **Area:** Credentials and documents
 
 **Tier A, integration keys.** Config holds references, never values. Sources: macOS Keychain,
 encrypted file, env, `exec` (Infisical, 1Password…). Values are injected when a request goes out;

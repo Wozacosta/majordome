@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-15
+- **Area:** Product
 
 **Opinionated, for non-technical people.** Screens use plain words ("History", "Undo this",
 "Back up", "Your phone"), not git, GitHub, Tailscale, terminal or API key. Early versions may

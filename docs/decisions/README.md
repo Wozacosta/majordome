@@ -8,7 +8,9 @@ out.
 
 - Copy [0000-template.md](./0000-template.md) to the next free number, with a short name:
   `0037-what-it-decides.md`. If another change took the number first, take the next one.
-- Add a line to the list below.
+- Give it an `Area` from the list below, or a new one, then run
+  `node scripts/check-docs-map.mjs --write`: it rewrites the list. The same check refuses two
+  decisions with one number.
 - A decision that changes keeps its file: rewrite the text and add the date of the change. When a
   new decision replaces an old one, write the new file and set the old one's status to
   `superseded by` with a link.
@@ -19,6 +21,8 @@ template's three headings. [historical/](./historical/) holds the build order an
 T3 Code at the start: records, not decisions.
 
 ## The decisions
+
+<!-- decisions:start (written by scripts/check-docs-map.mjs --write) -->
 
 ### Product
 
@@ -76,6 +80,8 @@ T3 Code at the start: records, not decisions.
 ### AI accounts
 
 - [0036: Three model levels, not a model list](./0036-model-levels.md)
+
+<!-- decisions:end -->
 
 ### Historical
 

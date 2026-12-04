@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-15
+- **Area:** Product
 
 A public, open-source second brain and always-on agent app. A hard fork of T3 Code (MIT, T3's
 copyright notice kept).

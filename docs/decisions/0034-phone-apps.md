@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-23
+- **Area:** Phone
 
 A native iPhone app, after the home-screen web app. It pairs with the owner's server like the PWA and adds what
 a web app can't: it opens with no connection, and what is typed offline is kept and sent when

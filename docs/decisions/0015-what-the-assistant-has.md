@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-26
+- **Area:** Notes and memory
 
 **What the assistant has, drawn on request** (2026-11-26). Asked in a chat what it knows, can do
 or can reach, the assistant calls `describe_setup`. The server gives the facts (the notes it

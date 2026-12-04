@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-22
+- **Area:** Phone
 
 **Phone access:** a home-screen web app over HTTPS, which iPhone web push needs. The main way
 (2026-11-22) is a public `*.majord.link` address: installing Tailscale on the phone was the step

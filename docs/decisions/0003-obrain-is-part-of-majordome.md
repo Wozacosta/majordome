@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-15
+- **Area:** Product
 
 Majordome absorbs obrain. obrain moves to `packages/obrain` and is still published to npm as
 `obrain`. It is the one source for the skills, vault templates and setup wizard.

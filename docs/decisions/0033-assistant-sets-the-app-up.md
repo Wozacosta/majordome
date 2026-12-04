@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-15
+- **Area:** Always-on
 
 **The assistant sets the app up too.** An agent reads what the settings screens show with
 `get_majordome_status` and makes one change at a time with `change_majordome_setting`. One table

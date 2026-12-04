@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-25
+- **Area:** AI accounts
 
 **Choosing the model again.** Done 2026-11-25, as three levels, not a model list (the
 owner's shape): Quick for the small jobs Majordome does itself (titles, key facts,

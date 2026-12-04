@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-28
+- **Area:** Phone
 
 Settings on the phone leads with state, and can be talked to (2026-11-28). The computer and
 the AI accounts are the first rows and say how they are doing; each computer's page owns its

@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-24
+- **Area:** Servers and sync
 
 **How a hosted server is paid for (2026-11-24).** Three ways, one record: by card on
 `majord.me/start` through Stripe (Managed Payments, so Stripe's Link is the seller of record and

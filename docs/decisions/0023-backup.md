@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-15
+- **Area:** Servers and sync
 
 **Back up my brain** offers two choices: connect GitHub (device sign-in, Majordome creates a private
 repo) or choose a folder (iCloud Drive, Dropbox, USB), which gets a nightly `age`-encrypted

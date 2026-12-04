@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-27
+- **Area:** Notes and memory
 
 **The owner's own facts (2026-11-27).** Name, address, phone, employer and household had no
 home: an address sat in one dated memory line, exposed to the nightly merge-or-drop. They go in

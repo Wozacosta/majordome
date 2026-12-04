@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-27
+- **Area:** Notes and memory
 
 New notes welcome their owner once (2026-11-27). The setup page's fields only exist on the
 computer, and a phone owner is sent to a browser for setup, so the name is also asked by a

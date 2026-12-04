@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-23
+- **Area:** Servers and sync
 
 **One package, one container image.** The same server runs on a Mac, a VPS or, later, a per-user
 cloud machine. **Hosted Majordome** is the next piece of work (2026-11-23): one isolated machine per user, paid, offered as a

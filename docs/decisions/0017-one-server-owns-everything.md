@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-15
+- **Area:** Servers and sync
 
 **One server owns everything by default.** The vault, its history, big files and sensitive
 documents live on one Majordome server; the desktop app and the phone are windows onto it, so

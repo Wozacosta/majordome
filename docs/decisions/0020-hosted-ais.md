@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-29
+- **Area:** Servers and sync
 
 **Which AIs a hosted server offers (2026-11-29).** A paid server offers only the AIs whose
 makers clearly allow use on a server someone else sells: Claude and Mistral. OpenAI asks for

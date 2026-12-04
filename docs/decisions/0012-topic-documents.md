@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-15
+- **Area:** Notes and memory
 
 **A topic's documents live in its folder, in git like notes** (a bill, a lease scan), up to 25 MB
 each, with no git-lfs and no gitignore: one place to look, one backup, and the agent reads them

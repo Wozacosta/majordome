@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-15
+- **Area:** Servers and sync
 
 **One-button move.** _Done, for Hetzner; untested against real accounts._ "Set up a server for
 me" in Settings > Always-on server: the owner pastes a Hetzner API token and a Tailscale OAuth

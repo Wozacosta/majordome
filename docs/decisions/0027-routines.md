@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-15
+- **Area:** Always-on
 
 v1: routines and an inbox watcher, posting to the feed. The Majordome app is the main way in.
 Telegram, email and other channels come in v2.

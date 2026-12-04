@@ -1,3 +1,4 @@
 vp staged
 node scripts/check-private-terms.mjs --staged
-node scripts/check-agents-map.mjs
+# Worktrees share this hook; one that has not caught up with main has no such script yet.
+[ ! -f scripts/check-docs-map.mjs ] || node scripts/check-docs-map.mjs

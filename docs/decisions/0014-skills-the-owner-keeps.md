@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-22
+- **Area:** Notes and memory
 
 **The assistant writes skills for itself, and the owner keeps them** (2026-11-22, after Hermes
 Agent). A skill is a `SKILL.md` in the vault's `.agents/skills/`, so it travels with the brain

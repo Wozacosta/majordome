@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-28
+- **Area:** Phone
 
 The phone opens on the topics, not on Today (2026-11-28). A greeting and a box gave nothing
 to read; the list shows what moved. There is no tab bar: the list is the only root, Today is

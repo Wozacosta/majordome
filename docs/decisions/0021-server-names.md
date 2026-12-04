@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-23
+- **Area:** Servers and sync
 
 **What a server is called (2026-11-23).** One the owner runs is "Your server" ("your server"
 in a sentence), not "Always-on server". One Majordome hosts is "Majordome server" ("your

@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-25
+- **Area:** Notes and memory
 
 **What one topic knows of the others.** Done 2026-11-25. Every conversation is given the
 other open topics by name, folder and where each stands (up to 40, one line each), not

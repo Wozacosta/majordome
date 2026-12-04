@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-23
+- **Area:** Servers and sync
 
 **Accounts are identity only (2026-11-23).** A Majordome account (Clerk, on `majord.me`) is
 optional on the owner's own computer and required for a hosted server. A server remembers one

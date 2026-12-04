@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-15
+- **Area:** Always-on
 
 **Feed:** one screen, newest first: each routine or thread run with its status (done, failed,
 waiting for you), the start of the agent's reply, the notes it changed and **Undo this**.

@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-15
+- **Area:** Product
 
 `servo` is the codename; **Majordome** is the public name.
 

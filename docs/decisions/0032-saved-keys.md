@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-25
+- **Area:** Credentials and documents
 
 **Saved keys (2026-11-25).** The owner also saves keys for the assistant itself: an API key for
 a service it should read. They live in the server's encrypted key file, the one `majord secret`

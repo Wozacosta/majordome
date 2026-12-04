@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-15
+- **Area:** Notes and memory
 
 **Topics.** The sidebar's main list is the owner's long-running topics ("Accounting", "Trips",
 "Fitness log"), not chats. A topic is one continuing conversation tied to one folder

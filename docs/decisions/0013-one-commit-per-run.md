@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-15
+- **Area:** Notes and memory
 
 The agent writes to the vault directly, one git commit per run, with the diff in the feed.
 A run's edits to the files that steer later runs wait for the owner: the root `CLAUDE.md` and

@@ -4,7 +4,7 @@ This was upstream T3 Code's `AGENTS.md`, kept close to its words so upstream mer
 upstream changes its `AGENTS.md`, the change is applied here and Majordome's own
 [AGENTS.md](../../AGENTS.md) stays the short map. In it, "we", "us", "our users" and "a note from
 Theo" speak for T3 Code's maintainers and their product, not for Majordome. Its engineering
-guidance applies here too; where it disagrees with [Majordome's principles](../principles/index.md),
+guidance applies here too; where it disagrees with [Majordome's principles](../principles/README.md),
 the principle wins.
 
 T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.

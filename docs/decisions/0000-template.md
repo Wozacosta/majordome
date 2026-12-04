@@ -2,6 +2,8 @@
 
 - **Status:** accepted <!-- accepted | superseded by [NNNN](./NNNN-slug.md) -->
 - **Date:** YYYY-MM-DD
+- **Area:** Product <!-- the heading it is listed under in README.md -->
+- **Area:**
 
 ## Context
 

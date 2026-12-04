@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-15
+- **Area:** Servers and sync
 
 **No forge.** The server's vault already is the git repo. For people who edit in Obsidian on a
 laptop, the server can expose it as a git remote (advanced).

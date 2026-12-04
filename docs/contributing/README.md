@@ -4,7 +4,7 @@ The map for anyone, person or agent, changing this repository.
 
 | You want to                         | Read                                                                                                                   |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Know the rules that are Majordome's | [Principles](../principles/index.md)                                                                                   |
+| Know the rules that are Majordome's | [Principles](../principles/README.md)                                                                                  |
 | Know the engineering rules          | [T3 Code's guide](./t3-code-guide.md): surfaces to cover, taste, what never to do on this machine                      |
 | Set up and run it                   | [Development runbook](../operations/00_development.md)                                                                 |
 | Check a change before pushing       | [Verifying](./t3-code-guide.md#verifying)                                                                              |
@@ -15,3 +15,6 @@ The map for anyone, person or agent, changing this repository.
 | Change text a model reads           | [Evals](../../evals/README.md)                                                                                         |
 | Release                             | [Ship it yourself](../principles/ship-it-yourself.md), [release runbook](../operations/03_release.md)                  |
 | Merge upstream T3 Code              | Merge, never rebase. Apply upstream's changes to its `AGENTS.md` in [T3 Code's guide](./t3-code-guide.md)              |
+
+The root [CONTRIBUTING.md](../../CONTRIBUTING.md) is something else: T3 Code's policy for pull requests
+from outside, kept for upstream merges.
