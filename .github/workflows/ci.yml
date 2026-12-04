@@ -116,6 +116,9 @@ jobs:
       - name: Check i18n catalogs
         run: vp run i18n:check
 
+      - name: Check AGENTS.md stays a map
+        run: node scripts/check-agents-map.mjs
+
       - name: Check
         run: vp check
 

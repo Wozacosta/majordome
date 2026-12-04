@@ -74,7 +74,7 @@ if (hits.length > 0) {
     [
       "The owner's personal details are not allowed in this repository (shown by their first two characters):",
       ...hits.slice(0, 40).map((hit) => `  ${hit}`),
-      "Use invented examples instead (Ana Costa, example.com, a made-up date). See AGENTS.md.",
+      "Use invented examples instead (Ana Costa, example.com, a made-up date). See docs/principles/invented-details-only.md.",
     ].join("\n"),
   );
   process.exit(1);
