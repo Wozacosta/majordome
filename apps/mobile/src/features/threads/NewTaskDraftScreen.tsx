@@ -108,6 +108,7 @@ import { mobilePreferencesAtom } from "../../state/preferences";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
 import { isMajordome } from "../../majordome/env";
 import { MajordomeNewChatHero } from "../../majordome/NewChatHero";
+import { SaveLinkToReadingList } from "../../majordome/SaveLinkToReadingList";
 import { showsComputerChoice } from "../../majordome/newChat.logic";
 
 // Below this (keyboard up on iPad, phone landscape) the hero cannot fit above the composer,
@@ -816,7 +817,21 @@ export function NewTaskDraftScreen(props: {
     <MajordomeNewChatHero
       connected={environmentConnected}
       computerChoice={offersComputerChoice ? environmentControl : null}
-      notice={shareUnavailableNotice}
+      notice={
+        <>
+          {shareUnavailableNotice}
+          {selectedProject ? (
+            <SaveLinkToReadingList
+              environmentId={selectedProject.environmentId}
+              projectId={selectedProject.id}
+              draftKey={flow.draftKey}
+              message={flow.prompt}
+              hasAttachments={flow.attachments.length > 0}
+              connected={environmentConnected}
+            />
+          ) : null}
+        </>
+      }
       draftKey={flow.draftKey}
     />
   ) : flow.isScratchDraft ? (

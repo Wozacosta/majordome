@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { openToday, todayNavigationState } from "./homeNavigation";
+import {
+  openReadingList,
+  openToday,
+  readingListNavigationState,
+  todayNavigationState,
+} from "./homeNavigation";
 
 const home = { key: "home-1", name: "Home" };
 
@@ -46,6 +51,27 @@ describe("openToday", () => {
       type: "RESET",
       target: "root",
       payload: { key: "root", index: 1, routes: [home, { name: "Today" }] },
+    });
+  });
+});
+
+describe("the Reading list", () => {
+  it("opens over the chat list, in place of the page that was open", () => {
+    const today = { key: "today-1", name: "Today" };
+    expect(
+      readingListNavigationState({ key: "root", index: 1, routes: [home, today] }).routes,
+    ).toEqual([home, { name: "ReadingList" }]);
+  });
+
+  it("resets the root stack", () => {
+    const state = { key: "root", index: 0, routes: [home] };
+    const dispatch = vi.fn();
+    const root = { dispatch, getParent: () => undefined, getState: () => state as never };
+    openReadingList({ dispatch, getParent: () => root, getState: () => undefined });
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "RESET",
+      target: "root",
+      payload: { key: "root", index: 1, routes: [home, { name: "ReadingList" }] },
     });
   });
 });

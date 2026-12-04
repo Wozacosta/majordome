@@ -87,6 +87,21 @@ for you to send. Before you have read something, it asks what it covers and whet
 your time. Once it is finished, it asks for a short quiz and saves what you want to remember as the
 row's note.
 
+## On your phone
+
+Press the book at the top of the phone app to open the reading list. **Next** and **Everything**
+work as on the computer. Touch a row to open its link, the circle to finish it, and **…** to star
+it, snooze it, file it under a subject, add a tag or a note, ask the assistant about it, or remove
+it. The **Filter** button beside the search field narrows the list. The box at the bottom saves a
+link you paste or a title you type.
+
+Sharing a link to Majordome from another app opens a new chat holding the link. Press **Save to
+reading list** there to keep it for later instead of asking about it; the same button shows when
+you paste a link into a new chat yourself. A **Reading list** link in the assistant's answer opens
+the list too.
+
+Arranging rows by hand, making or renaming subjects, and **Edit details** are on the computer only.
+
 ## Good to know
 
 The list lives in your notes folder, so it is backed up with your notes. Majordome never loads

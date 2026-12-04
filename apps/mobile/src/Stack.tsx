@@ -156,6 +156,7 @@ import { ChatDetailsSheet } from "./majordome/ChatDetailsSheet";
 import { VoiceDownloadSheet } from "./majordome/speaking/VoiceDownloadSheet";
 import { HostedSignupScreen } from "./majordome/HostedSignupScreen";
 import { TestingScreen } from "./majordome/TestingScreen";
+import { MajordomeReadingListScreen } from "./majordome/ReadingListScreen";
 import { MajordomeTodayPageScreen } from "./majordome/TodayPageScreen";
 import { MajordomeTodayScreen } from "./majordome/TodayScreen";
 import { UseComputerScreen } from "./majordome/UseComputerScreen";
@@ -705,6 +706,12 @@ const RootStackConfig = createWorkspaceStackNavigator({
     TodayPage: createNativeStackScreen({
       screen: MajordomeTodayPageScreen,
       linking: "today/page",
+      options: pageRoute(),
+    }),
+    // Majordome's reading list, pushed over the chat list or a chat that links to it.
+    ReadingList: createNativeStackScreen({
+      screen: MajordomeReadingListScreen,
+      linking: "reading",
       options: pageRoute(),
     }),
     Thread: createNativeStackScreen({

@@ -1,3 +1,4 @@
+// @effect-diagnostics globalDate:off -- The reading list reads calendar days in local time, so the cases are local dates.
 import type { MajordomeReadingItem } from "@t3tools/contracts";
 import { expect, it } from "vite-plus/test";
 
@@ -22,10 +23,11 @@ import {
   readingTagCounts,
   readingTimeLeftWords,
   searchReadingItems,
+  soleLink,
   splitSnoozedReading,
   splitTrashedReading,
   withReadingTag,
-} from "./readingList.logic";
+} from "./majordomeReadingList.ts";
 
 const item = (id: string, over: Partial<MajordomeReadingItem> = {}): MajordomeReadingItem => ({
   id,
@@ -283,4 +285,14 @@ it("with subjects in focus, next is the top of each, then what was started elsew
   expect(ids(filterReadingItems(saved, { ...NO_FILTERS, subject: NO_SUBJECT }))).toEqual(["h"]);
   expect(canReorderReading({ ...NO_FILTERS, subject: "sleep" })).toBe(false);
   expect(readingSubjectOf(item("x", { subjectId: "gone" }), subjects)).toBeUndefined();
+});
+
+it("reads a message that is one link and nothing else as that link", () => {
+  expect(soleLink("  https://example.com/a?b=1#c \n")).toBe("https://example.com/a?b=1#c");
+  expect(soleLink("http://example.com")).toBe("http://example.com");
+  expect(soleLink("Read https://example.com")).toBeNull();
+  expect(soleLink("https://example.com https://example.org")).toBeNull();
+  expect(soleLink("example.com")).toBeNull();
+  expect(soleLink("ftp://example.com/file")).toBeNull();
+  expect(soleLink("")).toBeNull();
 });

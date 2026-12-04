@@ -68,6 +68,7 @@ describe("phoneScreenFor", () => {
     ["/settings/about", "SettingsAbout"],
     ["/routines", "SettingsScheduledTasks"],
     ["/reminders", "SettingsScheduledTasks"],
+    ["/reading", "ReadingList"],
   ])("opens the phone's own page for %s", (pathname, page) => {
     expect(phoneScreenFor(pathname, phone)).toEqual({ opens: { page } });
   });
@@ -86,7 +87,6 @@ describe("phoneScreenFor", () => {
     ["/settings/skills", "Skills"],
     ["/settings/overview", "Status"],
     ["/todos", "To-dos"],
-    ["/reading", "Reading list"],
     ["/notes", "Notes"],
   ])("names %s as a page of the computer", (pathname, onComputer) => {
     expect(phoneScreenFor(pathname, phone)).toEqual({ opens: null, onComputer });

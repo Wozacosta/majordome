@@ -56,7 +56,8 @@ export type PhoneScreen<Id extends string = string> =
         | "SettingsEnvironments"
         | "SettingsPhoneNotifications"
         | "SettingsScheduledTasks"
-        | "SettingsAbout";
+        | "SettingsAbout"
+        | "ReadingList";
     }
   | { readonly page: "SettingsEnvironmentDetail"; readonly environmentId: Id };
 
@@ -77,6 +78,7 @@ const PHONE_PAGES: Readonly<
   "/routines": "SettingsScheduledTasks",
   "/reminders": "SettingsScheduledTasks",
   "/settings/scheduled-tasks": "SettingsScheduledTasks",
+  "/reading": "ReadingList",
 };
 
 /** What the computer keeps on two pages, the phone shows on the page of the computer itself. */
@@ -97,7 +99,6 @@ const COMPUTER_ONLY: Readonly<Record<string, string>> = {
   "/settings/projects": "Notes folders",
   "/settings/access": "Sharing & access",
   "/todos": "To-dos",
-  "/reading": "Reading list",
   "/notes": "Notes",
   "/feed": "What it did",
   "/library": "Library",

@@ -1,3 +1,4 @@
+// @effect-diagnostics globalDate:off -- Snoozes and saved days are calendar days in the reader's own time and locale.
 import {
   MAJORDOME_READING_KINDS,
   type MajordomeReadingItem,
@@ -47,13 +48,17 @@ export function readingSubjectOf(
 
 const isFinished = (item: MajordomeReadingItem) => item.doneAt !== undefined;
 
+/** A sorted copy. Hermes, which runs the phone app, has no toSorted. */
+const sorted = <T>(items: ReadonlyArray<T>, compare: (a: T, b: T) => number): Array<T> =>
+  [...items].sort(compare);
+
 /** Unfinished in the list's own order, then finished with the most recently finished first. */
 export function orderReadingItems(
   items: ReadonlyArray<MajordomeReadingItem>,
 ): ReadonlyArray<MajordomeReadingItem> {
-  const finished = items
-    .filter(isFinished)
-    .toSorted((a, b) => (b.doneAt ?? "").localeCompare(a.doneAt ?? ""));
+  const finished = sorted(items.filter(isFinished), (a, b) =>
+    (b.doneAt ?? "").localeCompare(a.doneAt ?? ""),
+  );
   return [...items.filter((item) => !isFinished(item)), ...finished];
 }
 
@@ -90,9 +95,10 @@ export function splitTrashedReading(items: ReadonlyArray<MajordomeReadingItem>):
 } {
   return {
     kept: items.filter((item) => item.deletedAt === undefined),
-    trashed: items
-      .filter((item) => item.deletedAt !== undefined)
-      .toSorted((a, b) => (b.deletedAt ?? "").localeCompare(a.deletedAt ?? "")),
+    trashed: sorted(
+      items.filter((item) => item.deletedAt !== undefined),
+      (a, b) => (b.deletedAt ?? "").localeCompare(a.deletedAt ?? ""),
+    ),
   };
 }
 
@@ -133,9 +139,10 @@ export function readingTagCounts(
   for (const item of items) {
     for (const tag of new Set(item.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
   }
-  return [...counts]
-    .map(([tag, count]) => ({ tag, count }))
-    .toSorted((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+  return sorted(
+    [...counts].map(([tag, count]) => ({ tag, count })),
+    (a, b) => b.count - a.count || a.tag.localeCompare(b.tag),
+  );
 }
 
 function durationWords(minutes: number): string {
@@ -190,7 +197,8 @@ export function splitSnoozedReading(
   const snoozed = items.filter((item) => isReadingSnoozed(item, now));
   return {
     awake: items.filter((item) => !snoozed.includes(item)),
-    snoozed: snoozed.toSorted(
+    snoozed: sorted(
+      snoozed,
       (a, b) => wakeTime(a.snoozedUntil ?? "").getTime() - wakeTime(b.snoozedUntil ?? "").getTime(),
     ),
   };
@@ -351,4 +359,10 @@ export function askAboutReadingMessage(
   return item.doneAt === undefined
     ? `${about}: tell me in a few lines what it covers and whether it is worth my time.`
     : `${about}: quiz me on it with three short questions, then save what I want to remember as its note.`;
+}
+
+/** The link, when a message is one web link and nothing else: what the reading list can save. */
+export function soleLink(text: string): string | null {
+  const link = text.trim();
+  return /^https?:\/\/\S+$/i.test(link) ? link : null;
 }

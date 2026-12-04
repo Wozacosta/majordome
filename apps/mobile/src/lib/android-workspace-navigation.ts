@@ -79,8 +79,13 @@ export function androidWorkspaceDestinationAnimation(
   if (!usesSplitView) return undefined;
   if (route.name === "Thread" || route.name === "PullRequest" || route.name === "Issue")
     return "none" as const;
-  // Majordome's Today and Settings open from the chat list like a chat; pages above them fade.
-  if (isMajordome && (route.name === "Today" || route.name === "Settings")) return "none" as const;
+  // Majordome's Today, Reading list and Settings open from the chat list like a chat; pages above them fade.
+  if (
+    isMajordome &&
+    (route.name === "Today" || route.name === "ReadingList" || route.name === "Settings")
+  ) {
+    return "none" as const;
+  }
   if (isMajordome && isSettingsRoute(route.name)) return "fade" as const;
   if (route.name === "Settings" || !isSettingsRoute(route.name)) return undefined;
   const below = routes[routes.findIndex((candidate) => candidate.key === route.key) - 1];

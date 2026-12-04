@@ -8,7 +8,7 @@ import { AppText as Text, AppTextInput as TextInput } from "../components/ui/App
 import { Button } from "../components/ui/Button";
 import { useContentTopInset } from "../components/ui/useBarInset";
 import { HeaderButlerCats } from "./ButlerCat";
-import { openToday } from "./homeNavigation";
+import { openReadingList, openToday } from "./homeNavigation";
 import { NotesFolderPicker } from "./NotesFolderPicker";
 import { useTodaySummary } from "./todaySummary";
 
@@ -117,6 +117,17 @@ export function HomeHeader(props: {
               <SymbolView name="magnifyingglass" size={17} tintColorClassName="accent-icon" />
             </Pressable>
           )}
+          {props.showsToday ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Reading list"
+              hitSlop={8}
+              onPress={() => openReadingList(navigation)}
+              className="size-9 items-center justify-center rounded-full bg-subtle active:opacity-70"
+            >
+              <SymbolView name="book" size={17} tintColorClassName="accent-icon" />
+            </Pressable>
+          ) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Settings"

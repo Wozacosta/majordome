@@ -146,7 +146,7 @@ import {
   splitSnoozedReading,
   splitTrashedReading,
   withReadingTag,
-} from "./readingList.logic";
+} from "@t3tools/shared/majordomeReadingList";
 import type { MajordomeVault } from "./topics.logic";
 import { useMajordomeVaults } from "./useMajordomeVaults";
 

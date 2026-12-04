@@ -5,6 +5,16 @@ The section for a version is also the text of its release on GitHub.
 
 ## Next
 
+**New**
+
+- **The reading list is on the phone.** Press the book at the top of the phone app, on iPhone
+  and Android. It has **Next** and **Everything** as on the computer: touch a row to open its
+  link, the circle to finish it, and **…** to star it, snooze it, file it under a subject, add a
+  tag or a note, or remove it. Paste a link in the box at the bottom to save it.
+- **A link shared to the phone app can go straight to the reading list.** Sharing a link to
+  Majordome opens a new chat holding it; press **Save to reading list** there to keep it for
+  later. A **Reading list** link in an answer now opens the list on the phone.
+
 **Fixed**
 
 - **What a chat on your server saves shows on your Mac right away, with a backup folder too.**
@@ -14,6 +24,8 @@ The section for a version is also the text of its release on GitHub.
 
 **Try this**
 
+- On your phone, press the book at the top, paste a link in the box at the bottom and press
+  **+**. Then press **Finished** on something you have read.
 - On a Mac with a backup folder, in a chat kept on your server, say "add this to my reading
   list" with a link, then open Reading list: the link is there a few seconds later.
 
