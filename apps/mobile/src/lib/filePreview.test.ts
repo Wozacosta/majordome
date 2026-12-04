@@ -322,6 +322,7 @@ vi.mock("../features/threads/thread-context-divider", () => ({}));
 vi.mock("../features/threads/thread-handoff-row", () => ({ ThreadModelSwitchDivider: () => null }));
 vi.mock("../features/threads/ThreadGuestShareBar", () => ({ useThreadGuestShare: () => null }));
 vi.mock("../features/threads/SecretRequestCard", () => ({}));
+vi.mock("../majordome/connectApp", () => ({ useConnectApp: () => vi.fn() }));
 vi.mock("../majordome/OwnerRequestCard", () => ({}));
 vi.mock("../majordome/QuickReplyChips", () => ({}));
 vi.mock("../features/cloud/publicConfig", () => ({}));
