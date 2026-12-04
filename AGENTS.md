@@ -8,7 +8,7 @@ This file is a map, not the docs, and a check caps it at 20 lines. Each rule bel
 - **Every AI account, never one.** Claude, ChatGPT, Gemini and Mistral on every surface; never "Claude plan". [More](docs/principles/every-ai-account.md)
 - **Every visible change brings its changelog**, and a line in `docs/vs-t3-code.md` when T3 Code lacks it. [More](docs/principles/changelog-with-it.md)
 - **Ship it yourself:** finished work goes to `main` and out, with no pull request; end by saying what is live where. [More](docs/principles/ship-it-yourself.md)
-- **Look at your UI change** in a throwaway copy, never with `vp run dev`. [More](docs/principles/look-at-your-ui-change.md)
+- **Look at your UI change** in a throwaway copy (`vp run control up`), never with `vp run dev`. [More](docs/principles/look-at-your-ui-change.md)
 - **Never** kill a process by pattern, write to the live install (`~/.majordome/userdata`, `~/.t3/userdata`), or set `VITE_HTTP_URL` or `VITE_WS_URL`. [More](docs/contributing/t3-code-guide.md#the-three-ways-to-hurt-yourself)
 - **Before you call it done:** cover [every surface](docs/contributing/t3-code-guide.md#hit-every-surface) and run `vp run check:changed`, the one local gate ([Verifying](docs/contributing/t3-code-guide.md#verifying)).
 

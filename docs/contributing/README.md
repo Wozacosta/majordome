@@ -7,6 +7,7 @@ The map for anyone, person or agent, changing this repository.
 | Know the rules that are Majordome's    | [Principles](../principles/README.md)                                                                                  |
 | Know the engineering rules             | [T3 Code's guide](./t3-code-guide.md): surfaces to cover, taste, what never to do on this machine                      |
 | Set up and run it                      | [Development runbook](../operations/00_development.md)                                                                 |
+| Try a change in a throwaway copy       | [Control](./control.md): `vp run control up`, `ask`, `request`, `health`                                               |
 | Check a change before pushing          | [Verifying](./t3-code-guide.md#verifying)                                                                              |
 | Write or review a test                 | [Testing](../internals/15_testing.md), [Majordome's scenarios](../operations/majordome-scenarios.md)                   |
 | Reuse what exists before building      | [What already exists](./primitives.md): each building block with its code, guide and decision                          |

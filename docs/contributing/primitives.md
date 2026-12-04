@@ -72,5 +72,6 @@ the assistant calls in `apps/server/src/mcp/toolkits/`.
 | Building block                  | Code                                         | Guide                                                         |
 | ------------------------------- | -------------------------------------------- | ------------------------------------------------------------- |
 | A throwaway copy of the app     | [scripts/first-run](../../scripts/first-run) | [First-run tests](../operations/first-run-tests.md)           |
+| Checking from a terminal        | `vp run control`                             | [Control](./control.md)                                       |
 | End-to-end scenarios            | `vp run scenarios:prove`                     | [Majordome's scenarios](../operations/majordome-scenarios.md) |
 | How a real model uses the tools | [evals](../../evals)                         | [Evals](../../evals/README.md)                                |

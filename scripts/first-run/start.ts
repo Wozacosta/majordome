@@ -37,6 +37,8 @@ const startFirstRun = Effect.fn("firstRun.start")(function* (input: {
   readonly replay: boolean;
   /** Shows the copy in this machine's browser, for a person rather than a test. */
   readonly open: boolean;
+  /** Keeps this machine's HOME and PATH, so the AI accounts signed in here answer for real. */
+  readonly realHome: boolean;
 }) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -86,10 +88,14 @@ const startFirstRun = Effect.fn("firstRun.start")(function* (input: {
   const token = yield* (yield* SecureRandom.SecureRandom).uuidV4();
   const env = {
     ...hostEnvironment,
-    HOME: ownerHome,
-    PATH: [bin, ...pathEntries].join(":"),
-    // A login shell can put the system `open` ahead of the shim; Claude asks this first.
-    BROWSER: path.join(bin, "open"),
+    ...(input.realHome
+      ? {}
+      : {
+          HOME: ownerHome,
+          PATH: [bin, ...pathEntries].join(":"),
+          // A login shell can put the system `open` ahead of the shim; Claude asks this first.
+          BROWSER: path.join(bin, "open"),
+        }),
     T3CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD: "0",
     T3CODE_PORT_OFFSET: String(Number(input.webPort) - BASE_WEB_PORT),
   };
@@ -160,6 +166,12 @@ const command = Command.make(
     open: Flag.Boolean("open").pipe(
       Flag.withDefault(false),
       Flag.withDescription("Open the copy in this machine's browser once it is up."),
+    ),
+    realHome: Flag.Boolean("real-home").pipe(
+      Flag.withDefault(false),
+      Flag.withDescription(
+        "Keep this machine's HOME and PATH, so its signed-in AI accounts answer. Costs a little.",
+      ),
     ),
   },
   (input) =>
