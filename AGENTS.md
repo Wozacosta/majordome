@@ -10,11 +10,11 @@ This file is a map, not the docs, and a check caps it at 20 lines. Each rule bel
 - **Ship it yourself:** finished work goes to `main` and out, with no pull request; end by saying what is live where. [More](docs/principles/ship-it-yourself.md)
 - **Look at your UI change** in a throwaway copy, never with `vp run dev`. [More](docs/principles/look-at-your-ui-change.md)
 - **Never** kill a process by pattern, write to the live install (`~/.majordome/userdata`, `~/.t3/userdata`), or set `VITE_HTTP_URL` or `VITE_WS_URL`. [More](docs/contributing/t3-code-guide.md#the-three-ways-to-hurt-yourself)
-- **Before you call it done:** cover [every surface](docs/contributing/t3-code-guide.md#hit-every-surface) and run the checks in [Verifying](docs/contributing/t3-code-guide.md#verifying).
+- **Before you call it done:** cover [every surface](docs/contributing/t3-code-guide.md#hit-every-surface) and run `vp run check:changed`, the one local gate ([Verifying](docs/contributing/t3-code-guide.md#verifying)).
 
 ## Where the rest is
 
 - [docs/principles/](docs/principles/README.md): one page per rule above and a few more, each with when to open it.
-- [docs/contributing/](docs/contributing/README.md): setup, checks before a push, tests, where code lives. Read [T3 Code's guide](docs/contributing/t3-code-guide.md) there before your first change; a principle wins where they disagree.
+- [docs/contributing/](docs/contributing/README.md): setup, tests, [what already exists](docs/contributing/primitives.md) and where its code lives, where to file a papercut. Read [T3 Code's guide](docs/contributing/t3-code-guide.md) there before your first change; a principle wins where they disagree.
 - [docs/decisions/](docs/decisions/README.md): why Majordome is built this way. A new decision is a new numbered file.
 - [docs/README.md](docs/README.md): user guides, internals and runbooks.
