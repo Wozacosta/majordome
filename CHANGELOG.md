@@ -11,6 +11,14 @@ The section for a version is also the text of its release on GitHub.
   <https://majord.me/guides> and <https://majord.me/changelog>; they were on GitHub only.
 - **The website takes your email for news.** At the bottom of <https://majord.me>, leave it to
   get an email when something big ships.
+- **Your assistant says when an app is not connected where the chat runs, and gives the link to
+  connect it.** Ask for your Granola notes in a chat on your server when Granola is only
+  connected on your Mac: it answers that Granola isn't connected on that computer, with a
+  **Connect Granola** link. On the computer the link opens Connections on the right computer
+  with the app first; on the phone it asks, then opens the app's sign-in page.
+- **Connections offers an app on your other computer.** Under an app you connected, press
+  **Also connect on** your server (or your Mac) to sign in there too. Each computer keeps its
+  own sign-in.
 
 **Fixed**
 
@@ -20,6 +28,8 @@ The section for a version is also the text of its release on GitHub.
 **Try this**
 
 - On the App Store, look at Majordome's page: it has new pictures of the app.
+- In a chat on a computer where Granola is not connected, ask "do you have Granola access?" and
+  press the link in the answer.
 
 ## 0.10.119
 

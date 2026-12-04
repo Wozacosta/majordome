@@ -47,3 +47,17 @@ export const MAJORDOME_APPS: ReadonlyArray<MajordomeAppEntry> = [
     about: "Pages and databases",
   },
 ];
+
+/** The computer app's Connections page, where apps are connected. */
+export const CONNECTIONS_SCREEN = "/settings/connectors";
+
+/** The screen an assistant links to for connecting one app, such as `/settings/connectors/granola`. */
+export const connectAppScreen = (appId: string): `/settings/${string}` =>
+  `${CONNECTIONS_SCREEN}/${appId}`;
+
+/** The app such a screen connects; null for any other screen, or an app this build does not know. */
+export function appToConnect(pathname: string): MajordomeAppEntry | null {
+  if (!pathname.startsWith(`${CONNECTIONS_SCREEN}/`)) return null;
+  const id = pathname.slice(CONNECTIONS_SCREEN.length + 1);
+  return MAJORDOME_APPS.find((app) => app.id === id) ?? null;
+}

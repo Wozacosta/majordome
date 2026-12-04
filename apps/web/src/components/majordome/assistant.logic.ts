@@ -1,6 +1,7 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { ScreenContextRecord } from "@t3tools/contracts";
 import { parseAppScreenHref } from "@t3tools/shared/appScreenLinks";
+import { appToConnect, CONNECTIONS_SCREEN } from "@t3tools/shared/majordomeApps";
 import {
   sanitizeComposerContextLabel,
   toComposerContextId,
@@ -42,11 +43,18 @@ const names = <Path extends string>(
  * The screen an assistant's `app://` link opens, with the app's own name for it; null when the
  * link is no such link or names a screen this app does not have.
  */
-export function appScreenLinkTarget(
-  href: string,
-): { readonly to: SettingsPath | keyof typeof LINKED_SCREENS; readonly label: string } | null {
+export function appScreenLinkTarget(href: string): {
+  readonly to: SettingsPath | keyof typeof LINKED_SCREENS;
+  readonly label: string;
+  /** The app the link asks to connect, on the Connections page. */
+  readonly app?: string;
+} | null {
   const pathname = parseAppScreenHref(href);
   if (pathname === null) return null;
+  const app = appToConnect(pathname);
+  if (app !== null) {
+    return { to: CONNECTIONS_SCREEN, label: `Connect ${app.name}`, app: app.id };
+  }
   if (names(SETTINGS_SECTION_LABELS, pathname)) {
     return { to: pathname, label: SETTINGS_SECTION_LABELS[pathname] };
   }

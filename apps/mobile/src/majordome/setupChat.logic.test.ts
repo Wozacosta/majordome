@@ -92,6 +92,21 @@ describe("phoneScreenFor", () => {
     expect(phoneScreenFor(pathname, phone)).toEqual({ opens: null, onComputer });
   });
 
+  it("connects an app where the chat is, and sends one that needs the computer's browser there", () => {
+    expect(phoneScreenFor("/settings/connectors/granola", phone)).toEqual({
+      opens: null,
+      connect: { id: "granola", name: "Granola" },
+    });
+    expect(phoneScreenFor("/settings/connectors/canva", phone)).toEqual({
+      opens: null,
+      onComputer: "Connections",
+    });
+    expect(phoneScreenFor("/settings/connectors/unknown", phone)).toEqual({
+      opens: null,
+      onComputer: null,
+    });
+  });
+
   it("has no account page in a build with no account service", () => {
     expect(phoneScreenFor("/settings/account", { ...phone, hasAccount: false })).toEqual({
       opens: null,

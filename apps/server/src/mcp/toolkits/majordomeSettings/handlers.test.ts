@@ -23,6 +23,7 @@ const status: MajordomeSettings.MajordomeStatus = {
   notesFolder: true,
   backup: null,
   connections: [],
+  apps: [],
   routines: null,
   topics: [{ id: "taxes", title: "Taxes", folder: "admin/taxes" }],
   otherNotesFolders: [],

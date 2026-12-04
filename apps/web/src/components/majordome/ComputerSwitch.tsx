@@ -9,10 +9,20 @@ export interface ComputerChoice {
   readonly needsYou?: boolean;
 }
 
-/** Which of a page's computers is shown: the one picked, or the first while none is. */
-export function useShownComputer<T extends { readonly id: string }>(choices: readonly T[]) {
+/**
+ * Which of a page's computers is shown: the one picked, else the one the page was opened for,
+ * else the first.
+ */
+export function useShownComputer<T extends { readonly id: string }>(
+  choices: readonly T[],
+  openedFor: string | null = null,
+) {
   const [picked, setPicked] = useState<string | null>(null);
-  const shown = choices.find((choice) => choice.id === picked) ?? choices[0] ?? null;
+  const shown =
+    choices.find((choice) => choice.id === picked) ??
+    choices.find((choice) => choice.id === openedFor) ??
+    choices[0] ??
+    null;
   return [shown, setPicked] as const;
 }
 

@@ -985,6 +985,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
         layerMajordomeNotesMerge,
         layerMajordomePrivateDocuments,
         MajordomeConnectors.layer,
+        MajordomeConnections.layer,
         layerMajordomePush,
         ProjectionStoreV2.layer,
         MajordomeRoutines.layer.pipe(

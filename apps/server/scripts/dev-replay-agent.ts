@@ -75,6 +75,11 @@ export const SCENARIOS = [
     file: "./dev-replay/screen_link_transcript.ndjson",
   },
   {
+    id: "connect-app",
+    name: "Link that connects an app",
+    file: "./dev-replay/connect_app_transcript.ndjson",
+  },
+  {
     id: "topic-link",
     name: "Topics named as links",
     file: "./dev-replay/topic_link_transcript.ndjson",

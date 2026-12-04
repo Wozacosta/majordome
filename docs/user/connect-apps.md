@@ -25,7 +25,13 @@ change things too, turn on **Let routines make changes in Granola** (or the app'
 ## One machine at a time
 
 A connection belongs to the machine you made it on. If routines run on a server, connect the app
-there too: choose the server at the top of the Connections page first.
+there too: under the app, press **Also connect on** that machine, or choose the machine at the
+top of the Connections page first. It is a second sign-in; your browser is usually signed in to
+the app already, so it is one approval.
+
+When you ask for something in an app that is not connected on the machine the chat runs on, your
+assistant says so and gives a **Connect** link. On the phone, the link asks first, then opens the
+app's sign-in page in your browser.
 
 Majordome keeps the sign-in on that machine and adds it to each request itself. It is not handed
 to the AI.

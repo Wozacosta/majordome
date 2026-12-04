@@ -1394,7 +1394,13 @@ const CHAT_MARKDOWN_COMPONENTS = {
       // An autolink's text is its own address, which is no label.
       const written = hastPlainTextDeep(node);
       const labeled = written !== "" && parseAppScreenHref(written) === null;
-      return <MarkdownAppScreenLink href={href} label={labeled ? children : null} />;
+      return (
+        <MarkdownAppScreenLink
+          href={href}
+          label={labeled ? children : null}
+          environmentId={environmentId}
+        />
+      );
     }
     const contextReference = href ? parseComposerContextHref(href) : null;
     if (contextReference) {

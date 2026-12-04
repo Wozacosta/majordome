@@ -16,6 +16,7 @@ import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as MajordomeApprovals from "./MajordomeApprovals.ts";
 import * as MajordomeBackup from "./MajordomeBackup.ts";
 import * as MajordomeConnectors from "./MajordomeConnectors.ts";
+import * as MajordomeConnections from "./connections/MajordomeConnections.ts";
 import * as MajordomePrivateDocuments from "./MajordomePrivateDocuments.ts";
 import * as MajordomePush from "./MajordomePush.ts";
 import * as MajordomeRoutines from "./MajordomeRoutines.ts";
@@ -191,6 +192,31 @@ const withSettings = <A, E>(
             },
           ],
         }),
+    }),
+    Layer.mock(MajordomeConnections.MajordomeConnections)({
+      list: Effect.succeed({
+        apps: [
+          { id: "granola", name: "Granola", about: "Meeting notes and transcripts" },
+          { id: "notion", name: "Notion", about: "Pages and databases" },
+          { id: "linear", name: "Linear", about: "Issues and projects" },
+        ],
+        connections: [
+          {
+            appId: "notion",
+            name: "Notion",
+            state: "connected",
+            addedAt: "2026-11-10T08:00:00.000Z",
+            routinesMayChange: false,
+          },
+          {
+            appId: "linear",
+            name: "Linear",
+            state: "needs-sign-in",
+            addedAt: "2026-11-10T08:00:00.000Z",
+            routinesMayChange: false,
+          },
+        ],
+      }),
     }),
     Layer.mock(MajordomePrivateDocuments.MajordomePrivateDocuments)({
       list: () =>
@@ -447,6 +473,19 @@ describe("MajordomeSettings.status", () => {
                 { name: "claude.ai Gmail", state: "set up" },
                 { name: "claude.ai Google Calendar", state: "needs a sign-in" },
               ],
+            },
+          ],
+          apps: [
+            {
+              name: "Granola",
+              state: "not connected",
+              connect: "[Connect Granola](app://settings/connectors/granola)",
+            },
+            { name: "Notion", state: "connected" },
+            {
+              name: "Linear",
+              state: "needs a sign-in",
+              connect: "[Connect Linear](app://settings/connectors/linear)",
             },
           ],
           routines: {

@@ -37,6 +37,7 @@ import {
   serverOrigin,
   withoutAppsConnectedHere,
 } from "./connections.logic";
+import { machineInSentence } from "./brains.logic";
 import { ComputerSwitch, useShownComputer } from "./ComputerSwitch";
 import { MajordomeSettingsPage } from "./MajordomeSettingsPage";
 import {
@@ -56,7 +57,14 @@ import { serviceBrand } from "./servicesUsed.logic";
 import { useMachineNames } from "./useMachineNames";
 
 /** What the assistant can reach on each computer: its AI accounts, connectors and backups. */
-export function ConnectionsPage() {
+export function ConnectionsPage({
+  askedApp = null,
+  askedOn = null,
+}: {
+  /** The app an assistant's link asked to connect, and the computer its conversation is on. */
+  readonly askedApp?: string | null;
+  readonly askedOn?: EnvironmentId | null;
+} = {}) {
   const { environments } = useEnvironments();
   const { primaryEnvironmentId, machineOf, isElsewhere } = useMachineNames();
   const machines = [
@@ -106,7 +114,7 @@ export function ConnectionsPage() {
     label: machineOf(machine.environmentId),
     machine,
   }));
-  const [shown, showComputer] = useShownComputer(choices);
+  const [shown, showComputer] = useShownComputer(choices, askedOn);
 
   return (
     <MajordomeSettingsPage
@@ -139,6 +147,14 @@ export function ConnectionsPage() {
               name={machines.length > 1 ? shown.label : null}
               backups={backupsOf(shown.id)}
               elsewhere={isElsewhere(shown.id)}
+              // Asked for one computer; on another it is one more app in the catalogue.
+              askedApp={askedOn === null || askedOn === shown.id ? askedApp : null}
+              others={connected
+                .filter((machine) => machine.environmentId !== shown.id)
+                .map((machine) => ({
+                  environmentId: machine.environmentId,
+                  label: machineOf(machine.environmentId),
+                }))}
             />
           ) : (
             <Section>
@@ -156,12 +172,17 @@ function Machine({
   name,
   backups,
   elsewhere,
+  askedApp,
+  others,
 }: {
   readonly environmentId: EnvironmentId;
   /** The machine's name, where several are shown. */
   readonly name: string | null;
   readonly backups: ReadonlyArray<MajordomeBackupStatus> | null;
   readonly elsewhere: boolean;
+  readonly askedApp: string | null;
+  /** The owner's other computers Majordome reaches right now. */
+  readonly others: ReadonlyArray<OtherComputer>;
 }) {
   const providers = useEnvironmentProviders().get(environmentId) ?? null;
   const ai = providers === null ? null : aiRows(providers);
@@ -170,6 +191,7 @@ function Machine({
   const sectionClassName = undefined;
   return (
     <>
+      <AppCatalog environmentId={environmentId} labelAs={labelAs} only={askedApp} />
       <Section
         label="AI"
         labelAs={labelAs}
@@ -208,9 +230,9 @@ function Machine({
         )}
       </Section>
       <Section label="Apps" labelAs={labelAs}>
-        <Connectors environmentId={environmentId} name={name} />
+        <Connectors environmentId={environmentId} name={name} others={others} />
       </Section>
-      <AppCatalog environmentId={environmentId} labelAs={labelAs} />
+      <AppCatalog environmentId={environmentId} labelAs={labelAs} except={askedApp} />
       <Section
         label="Backups"
         labelAs={labelAs}
@@ -243,9 +265,11 @@ function Machine({
 function Connectors({
   environmentId,
   name,
+  others,
 }: {
   readonly environmentId: EnvironmentId;
   readonly name: string | null;
+  readonly others: ReadonlyArray<OtherComputer>;
 }) {
   const result = useAtomValue(majordomeEnvironment.connectors({ environmentId, input: {} }));
   // A server from before apps could be connected here fails this; it then lists none.
@@ -278,7 +302,7 @@ function Connectors({
   const unconnected = targets.filter((target) => target.reason === "no-connectors");
   return (
     <>
-      <ConnectedApps environmentId={environmentId} apps={apps}>
+      <ConnectedApps environmentId={environmentId} apps={apps} others={others}>
         {view.rows.length > 0 ? (
           <ServiceGrid
             className={apps.connected.length > 0 ? "mt-2" : undefined}
@@ -362,25 +386,41 @@ function useConnectApp(environmentId: EnvironmentId) {
   return { allowed, canStart: origin !== null, busy, setBusy, problem, connect };
 }
 
-/** The apps that can be connected on this computer and are not yet. Nothing when there is none. */
+/**
+ * The apps that can be connected on this computer and are not yet. Nothing when there is none.
+ * `only` is the app an assistant's link asked for: it gets a place of its own at the top of the
+ * page, and `except` leaves it out of the catalogue below.
+ */
 function AppCatalog({
   environmentId,
   labelAs,
+  only,
+  except,
 }: {
   readonly environmentId: EnvironmentId;
   readonly labelAs: "h2";
+  readonly only?: string | null;
+  readonly except?: string | null;
 }) {
   const result = useAtomValue(majordomeEnvironment.connections({ environmentId, input: {} }));
   const origin = serverOrigin(useEnvironmentHttpBaseUrl(environmentId));
-  const { addable } = appsView(
+  const all = appsView(
     AsyncResult.getOrElse(result, () => ({ apps: [], connections: [] })),
     origin,
-  );
+  ).addable;
+  const asked = only !== undefined;
+  const addable = asked
+    ? all.filter((app) => app.id === only)
+    : all.filter((app) => app.id !== except);
   const { allowed, canStart, busy, problem, connect } = useConnectApp(environmentId);
   if (!allowed || addable.length === 0) return null;
   return (
-    <Section label="App catalog" labelAs={labelAs}>
+    <Section
+      {...(asked ? { "data-asked-app": only } : { label: "App catalog", labelAs })}
+      className={asked ? "mt-5" : undefined}
+    >
       <ServiceGrid
+        className={asked ? "max-w-md grid-cols-1" : undefined}
         services={addable.map((app) => ({
           key: `add:${app.id}`,
           name: app.name,
@@ -391,7 +431,7 @@ function AppCatalog({
           action: (
             <Button
               size="xs"
-              variant="outline"
+              variant={asked ? "default" : "outline"}
               disabled={busy === app.id || !canStart}
               onClick={() => void connect(app.id)}
             >
@@ -412,10 +452,12 @@ function AppCatalog({
 function ConnectedApps({
   environmentId,
   apps,
+  others,
   children,
 }: {
   readonly environmentId: EnvironmentId;
   readonly apps: ReturnType<typeof appsView>;
+  readonly others: ReadonlyArray<OtherComputer>;
   /** What the AI accounts bring, listed after the apps connected here. */
   readonly children: ReactNode;
 }) {
@@ -476,18 +518,25 @@ function ConnectedApps({
             place: null,
             action: actionFor(row),
             extra: allowed ? (
-              <SwitchLabel className="min-h-0 text-xs text-muted-foreground">
-                <Switch
-                  checked={row.routinesMayChange}
-                  onCheckedChange={(checked) =>
-                    void setRoutines({
-                      environmentId,
-                      input: { appId: row.appId, routinesMayChange: checked },
-                    })
-                  }
-                />
-                Let routines make changes in {row.name}
-              </SwitchLabel>
+              <>
+                <SwitchLabel className="min-h-0 text-xs text-muted-foreground">
+                  <Switch
+                    checked={row.routinesMayChange}
+                    onCheckedChange={(checked) =>
+                      void setRoutines({
+                        environmentId,
+                        input: { appId: row.appId, routinesMayChange: checked },
+                      })
+                    }
+                  />
+                  Let routines make changes in {row.name}
+                </SwitchLabel>
+                {row.state.needsSignIn
+                  ? null
+                  : others.map((other) => (
+                      <AlsoConnect key={other.environmentId} appId={row.appId} computer={other} />
+                    ))}
+              </>
             ) : null,
           }))}
         />
@@ -497,6 +546,61 @@ function ConnectedApps({
         <p className="mt-2 text-sm text-destructive-foreground">{problem}</p>
       )}
     </>
+  );
+}
+
+interface OtherComputer {
+  readonly environmentId: EnvironmentId;
+  readonly label: string;
+}
+
+/**
+ * Under an app connected on the computer shown: the same app on another of the owner's computers,
+ * where it is not connected yet. Each computer keeps its own sign-in, so this starts a second one.
+ */
+function AlsoConnect({
+  appId,
+  computer,
+}: {
+  readonly appId: string;
+  readonly computer: OtherComputer;
+}) {
+  const { environmentId } = computer;
+  const result = useAtomValue(majordomeEnvironment.connections({ environmentId, input: {} }));
+  const origin = serverOrigin(useEnvironmentHttpBaseUrl(environmentId));
+  const { allowed, canStart, busy, problem, connect } = useConnectApp(environmentId);
+  const check = useAtomCommand(majordomeEnvironment.checkConnections, {
+    reportFailure: false,
+    reportDefect: false,
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a sign-in ends in a browser tab, outside the app; coming back to the window is the only sign it may be done
+  useEffect(() => {
+    const onFocus = () => void check({ environmentId, input: {} });
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [check, environmentId]);
+
+  // A computer from before apps could be connected fails the request, and offers nothing.
+  const { addable } = appsView(
+    AsyncResult.getOrElse(result, () => ({ apps: [], connections: [] })),
+    origin,
+  );
+  if (!allowed || !addable.some((app) => app.id === appId)) return null;
+  return (
+    <div data-also-connect={environmentId}>
+      <Button
+        size="xs"
+        variant="outline"
+        disabled={busy === appId || !canStart}
+        onClick={() => void connect(appId)}
+      >
+        {busy === appId ? <Spinner size="sm" /> : null}
+        Also connect on {machineInSentence(computer.label)}
+      </Button>
+      {problem === null ? null : (
+        <p className="mt-1 text-xs text-destructive-foreground">{problem}</p>
+      )}
+    </div>
   );
 }
 

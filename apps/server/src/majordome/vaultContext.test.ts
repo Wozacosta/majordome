@@ -346,6 +346,7 @@ it.layer(NodeServices.layer)("readVaultContext", (it) => {
       });
       assert.match(guideToo, /<\/vault_context>\n\n<routines>\n/);
       assert.include(guideToo, "<app>");
+      assert.include(guideToo, "[Connect Granola](app://settings/connectors/granola)");
     }),
   );
 

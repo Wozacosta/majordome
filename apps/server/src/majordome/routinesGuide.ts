@@ -7,6 +7,7 @@
 import * as DateTime from "effect/DateTime";
 
 import { formatAppScreenLink } from "@t3tools/shared/appScreenLinks";
+import { connectAppScreen, MAJORDOME_APPS } from "@t3tools/shared/majordomeApps";
 
 import { SKILLS_GUIDE } from "./skillsGuide.ts";
 
@@ -34,6 +35,15 @@ const OTHER_SCREENS = screens([
   ["Notes", "/notes"],
 ]);
 
+const EXAMPLE_APP = MAJORDOME_APPS[0]!;
+
+/** The link that takes the owner to connecting one app, as an assistant writes it. */
+export const connectAppLink = (app: { readonly id: string; readonly name: string }) =>
+  formatAppScreenLink(`Connect ${app.name}`, connectAppScreen(app.id));
+
+/** Model-facing: what to say about an app that is not connected where the conversation runs. */
+const APPS_GUIDE = `- Apps Majordome connects, for every AI: ${MAJORDOME_APPS.map((app) => `${app.name} (${app.about})`).join(", ")}. Each of the owner's computers has its own connections, and a connected app's tools are named after it (\`${EXAMPLE_APP.id}_…\`). When they ask for something in one of these apps, or whether you can reach it, and you have no such tool (search your tools first when they load on demand), the app is not connected on this computer. Say that, in those words, and give the link that connects it here, written exactly like ${connectAppLink(EXAMPLE_APP)} with the app's own name and its name in lower case in the address. An app they connected on another of their computers still has to be connected on this one. \`get_majordome_status\` lists each app's state and its link.`;
+
 /** `now` in the server's zone is what "tomorrow at 10" is counted from. */
 export function routinesGuide(now: DateTime.Zoned): string {
   return [
@@ -56,6 +66,7 @@ export function routinesGuide(now: DateTime.Zoned): string {
     '- The reading list is what they saved to read, watch or listen to later; the Reading list page shows it. Use `list_reading`, `add_reading` and `update_reading` for it, and never edit `.majordome/reading-list.json` by hand. "Save this for later" is `add_reading`. "What should I read next" is the top of `list_reading`, skipping any `snoozedUntil` still ahead. Mark something done only when they say they finished it, and keep their `notes` in their words.',
     "- A topic's documents (a bill, a scan, a contract) live in the topic's folder beside its notes, and the app lists them under Files in that conversation. Read them like any file. \"Keep this with Finances\" means saving the file into that topic's folder, under a name that says what it is; never into `.majordome`.",
     `- Whenever you send them to one of the app's screens, write its name as a link, exactly like these, so one click takes them there. In Settings: ${SETTINGS_SCREENS}. Connections is for email, calendar and other accounts. Elsewhere: ${OTHER_SCREENS}. Link no other screen, and never show the address itself.`,
+    APPS_GUIDE,
     "- Sign-ins, passphrases and anything secret stay on the app's own screens. Say in a sentence where to go, one step at a time, with its link.",
     "Never ask for a password, key or code in the conversation; the app's own screens take those.",
     "</app>",

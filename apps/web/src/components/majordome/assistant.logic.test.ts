@@ -38,6 +38,11 @@ describe("appScreenLinkTarget", () => {
     ["app://settings/always-on", { to: "/settings/always-on", label: "Your servers" }],
     ["app://routines", { to: "/routines", label: "Routines" }],
     ["app://notes", { to: "/notes", label: "Notes" }],
+    [
+      "app://settings/connectors/granola",
+      { to: "/settings/connectors", label: "Connect Granola", app: "granola" },
+    ],
+    ["app://settings/connectors/unknown", null],
     ["app://settings/nowhere", null],
     ["app://env-1/thread-1", null],
     ["https://example.com/settings/phone", null],

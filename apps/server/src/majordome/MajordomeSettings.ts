@@ -28,6 +28,8 @@ import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as MajordomeApprovals from "./MajordomeApprovals.ts";
 import * as MajordomeBackup from "./MajordomeBackup.ts";
 import * as MajordomeConnectors from "./MajordomeConnectors.ts";
+import * as MajordomeConnections from "./connections/MajordomeConnections.ts";
+import { connectAppLink } from "./routinesGuide.ts";
 import * as MajordomePrivateDocuments from "./MajordomePrivateDocuments.ts";
 import * as MajordomePush from "./MajordomePush.ts";
 import * as MajordomeRoutines from "./MajordomeRoutines.ts";
@@ -107,6 +109,20 @@ export const MajordomeStatus = Schema.Struct({
       }),
     ),
   ),
+  apps: Schema.NullOr(
+    Schema.Array(
+      Schema.Struct({
+        name: Schema.String,
+        state: Schema.Literals(["connected", "needs a sign-in", "not connected"]),
+        connect: Schema.optionalKey(Schema.String).annotate({
+          description: "The link to give the owner, as it is, to connect it or sign in again.",
+        }),
+      }),
+    ).annotate({
+      description:
+        "Apps Majordome connects on this computer, for every AI. Each of the owner's computers has its own.",
+    }),
+  ),
   routines: Schema.NullOr(
     Schema.Struct({
       runBy: Schema.Literals(["this computer", "another computer", "no computer yet"]),
@@ -166,6 +182,7 @@ const NOT_A_NOTES_FOLDER: MajordomeStatus = {
   notesFolder: false,
   backup: null,
   connections: null,
+  apps: null,
   routines: null,
   topics: null,
   otherNotesFolders: null,
@@ -315,6 +332,8 @@ const make = Effect.gen(function* () {
   const approvals = yield* MajordomeApprovals.MajordomeApprovals;
   const backup = yield* MajordomeBackup.MajordomeBackup;
   const connectors = yield* MajordomeConnectors.MajordomeConnectors;
+  // A server built without the service, as some tests build it, lists no apps.
+  const apps = yield* Effect.serviceOption(MajordomeConnections.MajordomeConnections);
   const privateDocuments = yield* MajordomePrivateDocuments.MajordomePrivateDocuments;
   const push = yield* MajordomePush.MajordomePush;
   const routines = yield* MajordomeRoutines.MajordomeRoutines;
@@ -389,6 +408,32 @@ const make = Effect.gen(function* () {
                 }),
               ),
             ),
+          ),
+          apps: part(
+            "apps",
+            Option.match(apps, {
+              onNone: () => Effect.succeed([]),
+              onSome: (service) =>
+                service.list.pipe(
+                  Effect.map((result) =>
+                    result.apps.map((app) => {
+                      const connection = result.connections.find(
+                        (candidate) => candidate.appId === app.id,
+                      );
+                      return connection?.state === "connected"
+                        ? { name: app.name, state: "connected" as const }
+                        : {
+                            name: app.name,
+                            state:
+                              connection === undefined
+                                ? ("not connected" as const)
+                                : ("needs a sign-in" as const),
+                            connect: connectAppLink(app),
+                          };
+                    }),
+                  ),
+                ),
+            }),
           ),
           routines: part(
             "routines",

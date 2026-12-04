@@ -1,4 +1,5 @@
 import type { EnvironmentId, MajordomeTopicsResult, ProjectId, ThreadId } from "@t3tools/contracts";
+import { appToConnect } from "@t3tools/shared/majordomeApps";
 
 /** A computer's Set-up chat: where it is, and its thread once it has been started. */
 export interface SetupChatRef {
@@ -106,14 +107,23 @@ const COMPUTER_ONLY: Readonly<Record<string, string>> = {
 /**
  * Where a screen the assistant links to, such as `/settings/providers`, is: one of the phone's
  * own pages, or only in the computer's app, with the name it has there (null for a screen this
- * app has never heard of). `chatEnvironmentId` is the computer the chat is on.
+ * app has never heard of). `chatEnvironmentId` is the computer the chat is on. A link that connects
+ * an app has no page here: the phone asks, then opens the app's own sign-in.
  */
 export function phoneScreenFor<Id extends string>(
   pathname: string,
   phone: { readonly chatEnvironmentId: Id; readonly hasAccount: boolean },
 ):
   | { readonly opens: PhoneScreen<Id> }
-  | { readonly opens: null; readonly onComputer: string | null } {
+  | { readonly opens: null; readonly onComputer: string | null }
+  | { readonly opens: null; readonly connect: { readonly id: string; readonly name: string } } {
+  const app = appToConnect(pathname);
+  if (app !== null) {
+    // Such an app only returns a sign-in to a browser on the computer itself.
+    return app.thisComputerOnly === true
+      ? { opens: null, onComputer: "Connections" }
+      : { opens: null, connect: { id: app.id, name: app.name } };
+  }
   if (COMPUTER_PAGE.has(pathname)) {
     return { opens: { page: "SettingsEnvironmentDetail", environmentId: phone.chatEnvironmentId } };
   }

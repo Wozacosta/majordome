@@ -3,6 +3,7 @@ import { msg, T, useGT, useLocale, useMessages } from "gt-react-native";
 import { m } from "../../i18n/messages";
 import { isMajordome } from "../../majordome/env";
 import { topicLinkCustomization } from "../../majordome/topicLinks";
+import { useConnectApp } from "../../majordome/connectApp";
 import { phoneScreenFor } from "../../majordome/setupChat.logic";
 import { hasAccountPublicConfig } from "../cloud/publicConfig";
 import { OwnerRequestCard } from "../../majordome/OwnerRequestCard";
@@ -3161,6 +3162,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   const openPullRequest = useOpenPullRequest();
   const navigation = useNavigation();
   const openThreadLink = useOpenThreadLink(props.environmentId);
+  const connectApp = useConnectApp(props.environmentId);
   const topicLinks = useTopicLinks();
   const openLocalPreview = useOpenLocalPreview();
   const previewTunnelOff = useEnvironmentPreviewTunnelOff(props.environmentId);
@@ -3457,7 +3459,9 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
         chatEnvironmentId: props.environmentId,
         hasAccount: hasAccountPublicConfig(),
       });
-      if (screen.opens === null) {
+      if ("connect" in screen) {
+        connectApp(screen.connect);
+      } else if (screen.opens === null) {
         // The link names a screen of the computer app; this app has other screens.
         Dialog.alert(
           screen.onComputer === null

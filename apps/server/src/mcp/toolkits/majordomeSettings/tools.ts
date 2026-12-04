@@ -18,7 +18,7 @@ const dependencies = [
 
 const GetMajordomeStatusTool = Tool.make("get_majordome_status", {
   description:
-    "Read how the Majordome app is set up for this notes folder, as its settings screens show it: the backup (where, last saved and sent, problems, sign-ins needed), the accounts each AI reaches, routines (which computer runs them, what blocks them, limits), topics, other notes folders on this computer, private document names, and devices that get notifications. A null part could not be read.",
+    "Read how the Majordome app is set up for this notes folder, as its settings screens show it: the backup (where, last saved and sent, problems, sign-ins needed), the accounts each AI reaches, the apps connected on this computer (with the link that connects each other one), routines (which computer runs them, what blocks them, limits), topics, other notes folders on this computer, private document names, and devices that get notifications. A null part could not be read.",
   // No `parameters`: Tool.make defaults to Tool.EmptyParams, which serializes as an object schema.
   success: MajordomeSettings.MajordomeStatus,
   failure: OrchestratorMcpFailure,
