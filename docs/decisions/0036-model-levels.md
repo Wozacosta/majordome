@@ -4,21 +4,34 @@
 - **Date:** 2026-11-25
 - **Area:** AI accounts
 
-**Choosing the model again.** Done 2026-11-25, as three levels, not a model list (the
-owner's shape): Quick for the small jobs Majordome does itself (titles, key facts,
-summaries, drawings), Everyday for chats and routines, Powerful when the owner asks for
-it in a chat. Each kind of AI account has its own three models
-(`packages/shared/src/majordomeModelLevels.ts`): they are found by family (haiku, sonnet,
-opus; luna, sol, astra; flash, argon, carbon), so a newer version is picked up without a
-change, and an account with no such family uses its own default for all three. The owner
-can give a level another model in Settings, AI accounts. Quick and Everyday are kept in
-settings T3 Code already reads (`textGenerationModelSelection`, `defaultModelSelection`),
-so titles, the phone and every other reader follow; only Powerful is a new setting. The
-message box on the computer shows the level and changes it; the phone's "Which AI" lists
-the levels above the full list. New chats start on Everyday whatever the last chat was
-on; before, they followed the last chat's model. Not done: a level's options (thinking
-effort) and a level per routine. A routine runs in its own chat, so its level is changed
-in that chat's message box.
+## Context
+
+The owner had to be able to choose the model again. A list of model names is the usual answer.
+The owner's shape was three levels instead.
+
+## Decision
+
+Majordome asks for a level, not a model (done 2026-11-25). There are three:
+
+- **Quick** for the small jobs Majordome does itself: titles, key facts, summaries, drawings.
+- **Everyday** for chats and routines.
+- **Powerful** when the owner asks for it in a chat.
+
+How it behaves:
+
+- Each kind of AI account has its own three models (`packages/shared/src/majordomeModelLevels.ts`).
+  They are found by family (haiku, sonnet, opus; luna, sol, astra; flash, argon, carbon), so a
+  newer version is picked up without a change. An account with no such family uses its own default
+  for all three.
+- The owner can give a level another model in Settings, AI accounts.
+- Quick and Everyday are kept in settings T3 Code already reads (`textGenerationModelSelection`,
+  `defaultModelSelection`), so titles, the phone and every other reader follow. Only Powerful is a
+  new setting.
+- The message box on the computer shows the level and changes it. The phone's "Which AI" lists the
+  levels above the full list.
+- New chats start on Everyday whatever the last chat was on. Before, they followed the last chat's
+  model.
+- A routine runs in its own chat, so its level is changed in that chat's message box.
 
 The defaults follow what each maker recommends, read on 2026-11-25:
 
@@ -39,11 +52,22 @@ The defaults follow what each maker recommends, read on 2026-11-25:
 - Muse has one model family, so all three levels are its default. OpenCode, Pi and fx
   resell other makers' models and are read by the same family names.
 
-**Keeping it current (2026-11-25).** The table is data, `majordome-model-levels.json` beside
-the code that ships the same copy. A server downloads it from the repository's `main`
-once an hour and keeps it only when it is well formed and its date is newer; it sends its
-table to the apps with the rest of its settings, so the computer, the phone and the
-server agree. A change to the table therefore needs a push, not a release. A weekly
-GitHub job compares the table with T3 Code's list of current models and opens an issue
-when a current model is at no level or a level has no current model; it changes nothing
-itself. Cursor, Kiro and Grok Build are not in that list and are checked by hand.
+How the table of defaults is kept current is its own decision:
+[0049-model-level-table-is-data.md](./0049-model-level-table-is-data.md).
+
+## Consequences
+
+Titles, the phone and every other reader of T3 Code's two settings follow the levels with no
+change of their own. A new version of a model in a known family needs no change either.
+
+A new chat no longer follows the last chat's model.
+
+Not done: a level's options (thinking effort) and a level per routine.
+
+**Changed since:** Mistral has a row of its own (Small and Ministral, Medium, Large), and the
+ChatGPT, Gemini and Cursor rows have fallback families
+(`packages/shared/src/majordomeModelLevels.ts`, table dated 2026-11-29). On the phone, the message box shows the chat's level and offers the three
+levels, and "Which AI" starts with the AI, then its three levels, then "Other models" with only
+that AI's models. On the computer, with more than one AI signed in, the message box button also
+changes the AI (`CHANGELOG.md`, 0.10.100 and the entry "The phone's message box says
+'Everyday'").

@@ -4,15 +4,28 @@
 - **Date:** 2026-11-15
 - **Area:** Notes and memory
 
-The agent writes to the vault directly, one git commit per run, with the diff in the feed.
-A run's edits to the files that steer later runs wait for the owner: the root `CLAUDE.md` and
-`AGENTS.md`, `.majordome/config.json` (it holds the routine limits and names the folders),
-and anything under a `.claude/` or `.agents/skills/` folder. When a run ends they are put back
-as they were and what the run wrote is copied to `.agents/held-back/` under flat names, for the
-owner to copy back by hand; there is no screen for it yet. Everything uncommitted counts as the
-run's, so what the owner changes through the app (the limits, a note edited in Notes) is
-committed at once, and an edit made in another editor is held back too when a run ends before
-the next autosave. A run that commits its own change with git is not caught.
+## Context
 
-**History is a local git repo, created silently.** No remote and no account by default. "Undo
-what the agent did" is a button.
+The assistant changes the owner's notes, in conversations and in runs nobody watches. The owner
+has to be able to see what each run changed and to take it back, without setting anything up.
+
+## Decision
+
+The agent writes to the vault directly, and each run ends as one git commit, with the diff in the
+feed.
+
+- **History is a local git repo, created silently.** No remote and no account by default.
+- "Undo what the agent did" is a button.
+- Everything uncommitted when a run ends counts as the run's.
+
+A run's edits to the files that steer later runs are not committed: they wait for the owner. That
+is a decision of its own, in
+[0041-runs-cannot-change-what-steers-them.md](./0041-runs-cannot-change-what-steers-them.md).
+
+## Consequences
+
+- The assistant's edits need no approval step: the owner reads the diff afterwards and undoes the
+  run if it was wrong.
+- Because everything uncommitted counts as the run's, what the owner changes through the app (the
+  limits, a note edited in Notes) is committed at once, so that it is not taken for a run's work.
+- A run that commits its own change with git falls outside the one commit Majordome makes for it.
