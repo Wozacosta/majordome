@@ -3,6 +3,20 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **What a chat on your server saves shows on your Mac right away, with a backup folder too.**
+  A link saved to the Reading list, a to-do or a note took up to five minutes to show in the
+  Mac app when the Mac had a backup folder or Google Drive set. The Reading list, To-dos and
+  topics also show it without leaving the page.
+
+**Try this**
+
+- On a Mac with a backup folder, in a chat kept on your server, say "add this to my reading
+  list" with a link, then open Reading list: the link is there a few seconds later.
+
 ## 0.10.120
 
 **New**

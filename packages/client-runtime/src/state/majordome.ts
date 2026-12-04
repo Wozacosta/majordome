@@ -365,7 +365,7 @@ export function createMajordomeEnvironmentAtoms<R, E>(
     backUpNow: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:majordome:back-up-now",
       tag: WS_METHODS.majordomeBackUpNow,
-      onSettled: ({ environmentId }, registry) => bumpBackup(environmentId, registry),
+      onSettled: ({ environmentId }, registry) => bumpAfterExchange(environmentId, registry),
     }),
     configureBackup: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:majordome:configure-backup",
@@ -801,6 +801,21 @@ const bumpBackup = (environmentId: EnvironmentId, registry: AtomRegistry.AtomReg
   Effect.sync(() => {
     registry.update(backupRevision(environmentId), (value) => value + 1);
     registry.update(historyRevision(environmentId), (value) => value + 1);
+  });
+
+/** A backup also fetches the other computer's notes, so the lists kept in them read again too. */
+const bumpAfterExchange = (environmentId: EnvironmentId, registry: AtomRegistry.AtomRegistry) =>
+  Effect.sync(() => {
+    for (const revision of [
+      backupRevision,
+      historyRevision,
+      topicsRevision,
+      readingListRevision,
+      todosRevision,
+      dailyNotesRevision,
+    ]) {
+      registry.update(revision(environmentId), (value) => value + 1);
+    }
   });
 
 /**

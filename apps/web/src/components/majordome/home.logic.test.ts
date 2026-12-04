@@ -6,6 +6,7 @@ import {
   assistantCanAnswer,
   conversationHome,
   conversationHomes,
+  fetchesNotesAfterReplies,
   finishedReplies,
   type HomeCopy,
   keepsConversations,
@@ -159,5 +160,20 @@ describe("replyFinishedSince", () => {
 
   it("leaves out a conversation listed for the first time with its past", () => {
     expect(replyFinishedSince(new Map(), finishedReplies([thread("a", "09:00")]))).toBe(false);
+  });
+});
+
+describe("fetchesNotesAfterReplies", () => {
+  it("fetches on the computer that holds the link, with a backup folder or Google Drive too", () => {
+    const linked = { peer: { linkedHere: true } };
+    const withBackups = { ...linked, folder: { path: "/backups" }, drive: { on: true } };
+    expect(fetchesNotesAfterReplies(linked)).toBe(true);
+    expect(fetchesNotesAfterReplies(withBackups)).toBe(true);
+  });
+
+  it("does not fetch on the computer that only answers, or with no other computer", () => {
+    expect(fetchesNotesAfterReplies({ peer: { linkedHere: false } })).toBe(false);
+    expect(fetchesNotesAfterReplies({ peer: null })).toBe(false);
+    expect(fetchesNotesAfterReplies(null)).toBe(false);
   });
 });

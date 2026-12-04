@@ -194,3 +194,13 @@ export function replyFinishedSince(
   }
   return false;
 }
+
+/**
+ * Whether this computer fetches the other one's notes as soon as a reply finishes there: it does
+ * when it holds the link. A backup folder or Google Drive changes nothing, the fetch leaves them be.
+ */
+export function fetchesNotesAfterReplies(
+  status: { readonly peer?: { readonly linkedHere: boolean } | null | undefined } | null,
+): boolean {
+  return status?.peer?.linkedHere === true;
+}

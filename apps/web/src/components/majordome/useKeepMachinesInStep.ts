@@ -15,7 +15,7 @@ import { readEnvironmentScope, readPreparedConnection } from "../../state/sessio
 import { useAtomCommand } from "../../state/use-atom-command";
 import { toastManager } from "../ui/toast";
 import { groupBrains } from "./brains.logic";
-import { finishedReplies, replyFinishedSince } from "./home.logic";
+import { fetchesNotesAfterReplies, finishedReplies, replyFinishedSince } from "./home.logic";
 import { type PeerLinkCopy, type PeerLinkPlan, peerLinkPlans } from "./peerLink.logic";
 import { useMachineNames } from "./useMachineNames";
 import { useMajordomeVaults } from "./useMajordomeVaults";
@@ -181,8 +181,7 @@ let notesAfterReply: number | undefined;
 
 /**
  * In the desktop app, exchanges this computer's notes with the other one as soon as a conversation
- * kept there finishes a reply. The only command for that also makes the encrypted copies again,
- * so a notes folder with a backup folder or Google Drive waits for the regular exchange.
+ * kept there finishes a reply. Only the exchange: the encrypted copies wait for the regular backup.
  */
 function useNotesAfterReplies() {
   const { localEnvironmentId } = useMachineNames();
@@ -208,7 +207,7 @@ function useNotesAfterReplies() {
   const targets = kept.filter((_, index) => {
     const result = statuses[index];
     const status = result === undefined ? null : AsyncResult.getOrElse(result, () => null);
-    return status?.peer?.linkedHere === true && status.folder === null && status.drive === null;
+    return fetchesNotesAfterReplies(status);
   });
   const finished = finishedReplies(
     threads.filter((thread) =>
@@ -231,7 +230,7 @@ function useNotesAfterReplies() {
       for (const { here } of targets) {
         void exchangeNotes({
           environmentId: here.environmentId,
-          input: { projectId: here.projectId },
+          input: { projectId: here.projectId, peerOnly: true },
         });
       }
     }, NOTES_AFTER_REPLY_DELAY_MS);
