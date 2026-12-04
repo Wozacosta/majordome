@@ -1,6 +1,6 @@
 # 0025: Accounts are identity only
 
-- **Status:** accepted
+- **Status:** to confirm: a per-server sign-in key now sits in the account's metadata. The code is the rule until this is settled.
 - **Date:** 2026-11-23
 - **Area:** Servers and sync
 

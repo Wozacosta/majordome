@@ -1,6 +1,6 @@
 # 0026: Only four kinds of notification
 
-- **Status:** accepted
+- **Status:** to confirm: the code sends a fifth kind, "Routines can't run". The code is the rule until this is settled.
 - **Date:** 2026-11-28
 - **Area:** Phone
 

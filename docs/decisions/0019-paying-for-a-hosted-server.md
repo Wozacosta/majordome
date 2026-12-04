@@ -1,6 +1,6 @@
 # 0019: A hosted server is paid three ways, kept as one record
 
-- **Status:** accepted
+- **Status:** to confirm: the Android app installed from GitHub opens Majordome's page to pay. The code is the rule until this is settled.
 - **Date:** 2026-11-24
 - **Area:** Servers and sync
 

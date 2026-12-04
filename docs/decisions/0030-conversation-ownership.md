@@ -1,6 +1,6 @@
 # 0030: Each conversation has one owner server
 
-- **Status:** accepted; copies on other servers and the `brain-sessions` repo dropped
+- **Status:** to confirm: read-only copies, the hand-off of ownership and the `brain-sessions` repo were never built. The code is the rule until this is settled.
 - **Date:** 2026-11-15
 - **Area:** Servers and sync
 

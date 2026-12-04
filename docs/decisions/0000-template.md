@@ -1,6 +1,6 @@
 # NNNN: Short decision title (often the no)
 
-- **Status:** accepted <!-- accepted | superseded by [NNNN](./NNNN-slug.md) -->
+- **Status:** accepted <!-- accepted | superseded by [NNNN](./NNNN-slug.md) | to confirm: <what the code does differently> -->
 - **Date:** YYYY-MM-DD
 - **Area:** Product <!-- the heading it is listed under in README.md -->
 - **Area:**

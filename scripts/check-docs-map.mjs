@@ -64,7 +64,9 @@ for (const file of NodeFS.readdirSync(DECISIONS).toSorted()) {
     );
   }
   seen.set(number, file);
-  decisions.push({ file, title, area: area ?? "Other" });
+  // A decision the code no longer follows says so in its status, and the list shows it.
+  const toConfirm = /^- \*\*Status:\*\* to confirm/m.test(text);
+  decisions.push({ file, title, area: area ?? "Other", toConfirm });
 }
 const areas = [...new Set(decisions.map((decision) => decision.area))];
 const list = areas
@@ -74,7 +76,10 @@ const list = areas
       "",
       ...decisions
         .filter((decision) => decision.area === area)
-        .map((decision) => `- [${decision.title}](./${decision.file})`),
+        .map(
+          (decision) =>
+            `- [${decision.title}](./${decision.file})${decision.toConfirm ? " (to confirm)" : ""}`,
+        ),
     ].join("\n"),
   )
   .join("\n\n");
