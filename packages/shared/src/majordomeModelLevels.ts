@@ -66,7 +66,7 @@ function levelRow(table: ModelLevelTable, account: ModelLevelAccount) {
  * The table this build ships with, kept word for word in `majordome-model-levels.json`, the copy
  * servers download. A family is a piece of the model's id, so a newer version of the same family
  * is picked up without a change. Each row follows what the account's maker recommends (sources in
- * docs/decisions.md, "Choosing the model again").
+ * docs/decisions/0036-model-levels.md).
  */
 export const BUNDLED_MODEL_LEVEL_TABLE: ModelLevelTable = {
   updatedAt: "2026-11-29",

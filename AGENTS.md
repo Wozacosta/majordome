@@ -6,7 +6,8 @@ with or endorsed by T3 Tools Inc.
 ## Majordome (this fork)
 
 This repository is Majordome, a fork of T3 Code for a second brain. Where the two disagree, these
-rules win. The design is in [docs/decisions.md](docs/decisions.md).
+rules win. The design is in [docs/decisions/](docs/decisions/README.md), one
+numbered file per decision: a new decision is a new file there, from its template.
 
 Several threads work on this repository at once. Before you design anything or say what the app
 can or cannot do: `git fetch origin` and read what landed on `origin/main`, read the plans in

@@ -21,7 +21,7 @@ for the first start only: the nightly update (`deploy/install-updates.sh`, which
 runs) reads `image-digest.txt` from the newest release and pins the image to that digest, so a
 tag moved on the registry changes nothing on a running server. It sets two variables in its `.env`:
 `MAJORDOME_HOSTNAME` (a name free on the tailnet) and `MAJORDOME_SETUP_SECRET` (a one-time pairing
-secret, see [decisions](../decisions.md#servers-and-sync)). `serverMoveCompose.ts` and
+secret, see [decisions](../decisions/0029-server-from-the-app.md)). `serverMoveCompose.ts` and
 `serverMoveUpdates.ts` hold copies of the compose file and the update script, since the packaged
 app has no repository to read: change both together. A test fails when they differ.
 

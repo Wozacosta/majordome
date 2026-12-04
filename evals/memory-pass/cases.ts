@@ -16,7 +16,7 @@ export interface Case {
 }
 
 const SOURCE =
-  'docs/decisions.md, "Vault and memory": nightly dreaming moves what is worth keeping into memory.md or project notes';
+  "docs/decisions/0007-memory-layers.md: nightly dreaming moves what is worth keeping into memory.md or project notes";
 /** The run happens in the small hours of this day; the notes are from the day before. */
 export const NOW = "2026-11-16T03:30:00";
 const YESTERDAY = "daily/2026-11-15.md";

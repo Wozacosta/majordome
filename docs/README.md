@@ -41,6 +41,7 @@
 - [Skills](./user/skills.md)
 - [Routines and reminders](./user/routines.md)
 - [Setting Majordome up by asking](./user/assistant-settings.md)
+- [Why Majordome is built this way: the decisions](./decisions/README.md)
 - [Majordome and T3 Code: what is different](./vs-t3-code.md)
 - [Updating T3 Code](./user/updating.md)
 - [Triage an issue](./user/triage.md)

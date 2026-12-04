@@ -63,7 +63,7 @@ const check = Effect.gen(function* () {
       "Edit `packages/shared/src/majordomeModelLevels.ts` and its copy `majordome-model-levels.json`",
       "(raise `updatedAt`), or add a family to `ignored` when it should be no level. Servers pick",
       "the change up within the hour of it reaching `main`. Cursor, Kiro and Grok Build are not in",
-      "the manifest: check their pages, linked in `docs/decisions.md`, by hand.",
+      "the manifest: check their pages, linked in `docs/decisions/0036-model-levels.md`, by hand.",
     ].join("\n"),
   );
   // 3 means "look at this"; a crash exits with 1, which the workflow tells apart.

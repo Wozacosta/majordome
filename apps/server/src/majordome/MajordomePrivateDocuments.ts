@@ -1,7 +1,7 @@
 /**
  * Private documents ("Tier B"): one `age` file each in the server's state folder, never in a notes
  * folder. An agent opens one only after the owner allows it on a card; the copy is deleted when
- * the run ends or after 15 minutes, and every outcome is logged. See docs/decisions.md.
+ * the run ends or after 15 minutes, and every outcome is logged. See docs/decisions/0031-secrets-in-three-tiers.md.
  */
 
 import {
