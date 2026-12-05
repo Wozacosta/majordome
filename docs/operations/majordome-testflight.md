@@ -54,13 +54,19 @@ one recorded at the last build of each platform (`~/.majordome/ota/`):
 
 - **Same:** only JavaScript changed. It publishes an over-the-air update to Majordome's project
   at expo.dev (organization `majordome-app`, channel `production`), which takes about a minute.
-  A phone downloads it when the app opens and uses it at the next start; **Settings > About**
-  can check at once.
+  A phone downloads it when the app opens and uses it at the next start; five taps on the
+  version line of **Settings > About** check at once. Every build with this native side gets it,
+  the App Store's as well as a newer one in TestFlight (`~/.majordome/ota/ios.runtime` lists
+  their runtime versions, one a line).
 - **Different:** something native changed. It builds the iPhone and Android apps at the same
   time, uploads one to TestFlight and installs the other on a plugged-in phone. `--build`
-  forces this.
+  forces this. Phones on the App Store's build then get no more updates until the new build is
+  released there.
 
 It needs `~/.majordome/expo.env` with `EXPO_TOKEN`, a token of a robot user of the organization
 (expo.dev, organization settings, Access tokens). The build environment lives in
 `scripts/lib/majordome-mobile-env.sh`, shared by the three scripts, because the fingerprint
-depends on it: an update made with another environment would not reach the builds.
+depends on it: an update made with another environment would not reach the builds. The three
+scripts first install the packages from the lockfile, because the fingerprint reads what is
+installed: a build from a checkout left uninstalled after a native patch would carry the old
+fingerprint and stop sharing updates with the other builds.

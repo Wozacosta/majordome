@@ -3,9 +3,10 @@
 # must be made with the same one.
 #
 #   majordome_mobile_env ios|android     exports that platform's environment
+#   majordome_mobile_install             makes the installed packages match the lockfile
 #   majordome_fingerprint ios|android    prints the native fingerprint of this checkout
 #   majordome_shipped_fingerprint_file ios|android   where the last build's fingerprint is kept
-#   majordome_shipped_runtime_file ios|android       where the last build's runtime version is kept
+#   majordome_shipped_runtime_file ios|android       the runtime versions updates go to, one a line
 #   majordome_record_shipped ios|android <fingerprint>   writes both after a build
 
 majordome_mobile_env() {
@@ -48,6 +49,16 @@ majordome_mobile_env() {
   export T3CODE_CLERK_PUBLISHABLE_KEY="$CLERK_PUBLISHABLE_KEY"
 }
 
+# The fingerprint reads the installed packages, not the lockfile. A checkout that has not been
+# installed since a native patch changed gives the fingerprint from before it, and a build made
+# there splits off from every other build: updates then reach one or the other, never both.
+majordome_mobile_install() {
+  local root
+  root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+  (cd "$root" && PATH="$HOME/.local/share/vite-plus/bin:$PATH" vp install --frozen-lockfile >/dev/null 2>&1) ||
+    { echo "The packages do not install from the lockfile: run vp install and look." >&2; return 1; }
+}
+
 majordome_fingerprint() {
   local root
   root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -61,14 +72,24 @@ majordome_shipped_fingerprint_file() {
   echo "${MAJORDOME_OTA_STATE:-$HOME/.majordome/ota}/$1.fingerprint"
 }
 
-# The runtime version inside the last build of a platform, which its updates must carry.
+# The runtime versions updates are sent to, one a line: the one inside the last build, and those
+# of earlier builds with the same native side that phones still run (the App Store keeps
+# serving a build after a newer one is in TestFlight).
 majordome_shipped_runtime_file() {
   echo "${MAJORDOME_OTA_STATE:-$HOME/.majordome/ota}/$1.runtime"
 }
 
-# Call once a build is out: what it was made from, and the runtime version inside it.
+# Call once a build is out: what it was made from, and the runtime version inside it. A build
+# with the native side of the one before joins it; one with another native side replaces it.
 majordome_record_shipped() {
-  mkdir -p "$(dirname "$(majordome_shipped_fingerprint_file "$1")")"
-  echo "$2" >"$(majordome_shipped_fingerprint_file "$1")"
-  echo "$2" >"$(majordome_shipped_runtime_file "$1")"
+  local fingerprint runtime
+  fingerprint="$(majordome_shipped_fingerprint_file "$1")"
+  runtime="$(majordome_shipped_runtime_file "$1")"
+  mkdir -p "$(dirname "$fingerprint")"
+  if [ "$(cat "$fingerprint" 2>/dev/null)" = "$2" ]; then
+    grep -qxF "$2" "$runtime" 2>/dev/null || echo "$2" >>"$runtime"
+  else
+    echo "$2" >"$runtime"
+  fi
+  echo "$2" >"$fingerprint"
 }

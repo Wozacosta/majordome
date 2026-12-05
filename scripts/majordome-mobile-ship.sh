@@ -7,7 +7,8 @@
 # app opens, in about a minute, with no build. A change to anything native (a module, a
 # permission, an Expo upgrade) changes the app's native fingerprint, and then both apps are
 # built, at the same time: the iPhone one goes to TestFlight and the Android one is installed on
-# a plugged-in phone. --build forces the builds.
+# a plugged-in phone. --build forces the builds. Phones on the App Store's build then get no more
+# updates until the new build is released there.
 #
 # The Google Play build (vp run mobile:aab) has its own channel. It gets the same update while its
 # native side matches this checkout; otherwise it waits for a new bundle uploaded to Play.
@@ -18,6 +19,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 . "$ROOT/scripts/lib/majordome-mobile-env.sh"
+majordome_mobile_install
 
 changed=""
 [ "${1:-}" = "--build" ] && changed="asked"
@@ -34,13 +36,14 @@ if [ -z "$changed" ]; then
   done
 fi
 
-# Empty when the Play build is behind this checkout, or was never built on this Mac.
+# The file of the Play build's runtime versions. Empty when that build is behind this checkout,
+# or was never built on this Mac.
 play_runtime=""
 play_shipped="$(cat "$(majordome_shipped_fingerprint_file android-play)" 2>/dev/null || true)"
 if [ -n "$play_shipped" ]; then
   play_now="$(majordome_mobile_env android && MAJORDOME_UPDATE_CHANNEL=play majordome_fingerprint android)"
   if [ "$play_shipped" = "$play_now" ]; then
-    play_runtime="$(cat "$(majordome_shipped_runtime_file android-play)")"
+    play_runtime="$(majordome_shipped_runtime_file android-play)"
   else
     echo "The Play build's native side changed: build it with vp run mobile:aab and upload it to Play."
   fi
@@ -64,15 +67,24 @@ if [ -z "$changed" ]; then
       npx --yes eas-cli@latest update --channel "$3" --platform "$1" \
         --message "$message" --non-interactive) | tail -12
   }
+  # Every build with this native side gets it: $1 platform, $2 file of runtimes, $3 channel.
+  send_each() {
+    local runtime
+    while read -r runtime; do
+      # Without its own input the command would read the rest of the list.
+      [ -z "$runtime" ] || send "$1" "$runtime" "$3" </dev/null
+    done <"$2"
+  }
   for platform in ios android; do
-    send "$platform" "$(cat "$(majordome_shipped_runtime_file "$platform")")" production
+    send_each "$platform" "$(majordome_shipped_runtime_file "$platform")" production
   done
-  [ -z "$play_runtime" ] || send android "$play_runtime" play
+  [ -z "$play_runtime" ] || send_each android "$play_runtime" play
   echo "Sent. Phones get it the next time Majordome is opened, and use it the time after."
   exit 0
 fi
 
 echo "Building both apps at once (about fifteen minutes)..."
+echo "Phones on the App Store's build get no updates from here on, until this one is released there."
 bash "$ROOT/scripts/majordome-testflight.sh" >"${TMPDIR:-/tmp}/majordome-ship-ios.log" 2>&1 &
 ios=$!
 bash "$ROOT/scripts/majordome-android-apk.sh" >"${TMPDIR:-/tmp}/majordome-ship-android.log" 2>&1 &

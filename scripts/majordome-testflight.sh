@@ -14,6 +14,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 . "$ROOT/scripts/lib/majordome-mobile-env.sh"
 majordome_mobile_env ios
+majordome_mobile_install
 
 MOBILE="$ROOT/apps/mobile"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/majordome-testflight.XXXXXX")"

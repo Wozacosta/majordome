@@ -25,6 +25,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 [ -n "$RELEASE" ] && export MAJORDOME_RELEASE_TAG="$RELEASE"
 . "$ROOT/scripts/lib/majordome-mobile-env.sh"
 majordome_mobile_env android
+majordome_mobile_install
 if [ -n "$PLAY" ]; then
   export MAJORDOME_UPDATE_CHANNEL=play
   TASK=bundleRelease OUTPUT=bundle/release/app-release.aab OUT="$ROOT/release/Majordome.aab"
