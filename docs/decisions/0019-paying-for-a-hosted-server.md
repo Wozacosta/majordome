@@ -1,7 +1,7 @@
 # 0019: A hosted server is paid three ways, kept as one record
 
-- **Status:** to confirm: the Android app installed from GitHub opens Majordome's page to pay. The code is the rule until this is settled.
-- **Date:** 2026-11-24
+- **Status:** accepted
+- **Date:** 2026-11-24, changed 2026-12-05
 - **Area:** Servers and sync
 
 ## Context
@@ -34,7 +34,10 @@ The rules:
 - One live subscription and one server per account.
 - A server no longer paid for is stopped and its notes kept 30 days before it is deleted.
 - Invites stay, for people let in for free.
-- The phone app never points to the website to buy.
+- A phone app installed from a store (the App Store, Google Play) never points to the website to
+  buy.
+- The Android app installed from GitHub pays on Majordome's own page, opened from the app:
+  Google's billing only runs in an app installed from its store (settled 2026-12-05).
 - No feature depends on having paid: a hosted server and one on the owner's own Mac do the same
   things, except for the AIs it offers ([0020](./0020-hosted-ais.md)).
 
@@ -46,12 +49,9 @@ The rules:
   saying how a subscription stands.
 - Asking the provider each time is slower than trusting a notice, and it cannot be faked from a
   phone.
+- The Android app has two ways to pay, picked by where it was installed from (`SOLD_ON_WEB` in
+  `apps/mobile/src/majordome/hostedSignup.ts`; `CHANGELOG.md`, 0.10.107).
 - Left out: RevenueCat between the app and StoreKit, features kept for people who paid, and a
-  link from the phone app to the website to buy.
-
-**Changed since:** the Android app installed from GitHub pays for the server on Majordome's own
-page, opened from the app, because Google's billing only runs in an app installed from its store
-(`SOLD_ON_WEB` in `apps/mobile/src/majordome/hostedSignup.ts`; `CHANGELOG.md`, 0.10.107). The
-iPhone app and the Google Play build still sell only through their stores.
+  link from a store's app to the website to buy.
 
 **Revisit if:** Apple or Google change what an app from their store may sell or point to.

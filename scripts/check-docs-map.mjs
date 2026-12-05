@@ -54,7 +54,10 @@ for (const file of NodeFS.readdirSync(DECISIONS).toSorted()) {
   if (!title.startsWith(`${number}: `)) {
     problems.push(`${DECISIONS}/${file} must start with "# ${number}: <title>".`);
   }
-  if (!/^- \*\*Status:\*\* \S/m.test(text) || !/^- \*\*Date:\*\* \d{4}-\d\d-\d\d$/m.test(text)) {
+  if (
+    !/^- \*\*Status:\*\* \S/m.test(text) ||
+    !/^- \*\*Date:\*\* \d{4}-\d\d-\d\d(, changed \d{4}-\d\d-\d\d)?$/m.test(text)
+  ) {
     problems.push(`${DECISIONS}/${file} needs a Status line and a Date line (YYYY-MM-DD).`);
   }
   if (!area) problems.push(`${DECISIONS}/${file} needs an "- **Area:** <area>" line.`);

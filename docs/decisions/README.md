@@ -11,7 +11,8 @@ out.
 - Give it an `Area` from the list below, or a new one, then run
   `node scripts/check-docs-map.mjs --write`: it rewrites the list. The same check refuses two
   decisions with one number.
-- A decision that changes keeps its file: rewrite the text and add the date of the change. When a
+- A decision that changes keeps its file: rewrite the text and add the date of the change
+  to its `Date` line (`2026-11-15, changed 2026-12-05`). When a
   new decision replaces an old one, write the new file and set the old one's status to
   `superseded by` with a link.
 - When the code and a decision disagree and nobody has settled which is right, the code is the
@@ -58,7 +59,7 @@ T3 Code at the start: records, not decisions.
 - [0010: The phone opens on the topics, not on Today](./0010-phone-opens-on-topics.md)
 - [0011: Settings on the phone leads with state and can be talked to](./0011-phone-settings.md)
 - [0024: The phone reaches the server at a public address](./0024-phone-access.md)
-- [0026: Only four kinds of notification](./0026-notifications.md) (to confirm)
+- [0026: Only five kinds of notification](./0026-notifications.md)
 - [0034: A native phone app, built on upstream's and not rewritten](./0034-phone-apps.md)
 - [0055: Push for the phone apps goes through the address broker](./0055-phone-push-through-broker.md)
 
@@ -66,14 +67,14 @@ T3 Code at the start: records, not decisions.
 
 - [0017: One server owns everything, and new threads start on the notes folder's home](./0017-one-server-owns-everything.md)
 - [0018: Hosted Majordome: one machine per person, with their own AI account](./0018-hosted-servers.md)
-- [0019: A hosted server is paid three ways, kept as one record](./0019-paying-for-a-hosted-server.md) (to confirm)
+- [0019: A hosted server is paid three ways, kept as one record](./0019-paying-for-a-hosted-server.md)
 - [0020: A paid server offers only Claude and Mistral](./0020-hosted-ais.md)
 - [0021: "Your server" and "Majordome server", never the host's name or "cloud"](./0021-server-names.md)
 - [0022: Two machines stay in step directly, with no forge](./0022-machines-in-step.md)
 - [0023: Back up my brain: GitHub or an encrypted folder](./0023-backup.md)
-- [0025: Accounts are identity only](./0025-accounts-are-identity-only.md) (to confirm)
+- [0025: Accounts are identity only](./0025-accounts-are-identity-only.md)
 - [0029: A server set up from the app with one button](./0029-server-from-the-app.md)
-- [0030: Each conversation has one owner server](./0030-conversation-ownership.md) (to confirm)
+- [0030: Each conversation has one owner server](./0030-conversation-ownership.md)
 - [0037: A note changed on two machines keeps both versions as files](./0037-keep-both-versions.md)
 - [0042: A server updates itself from a timer on the host](./0042-server-updates-itself.md)
 - [0044: The owner's own edits are committed every 5 minutes as "Your edits"](./0044-your-edits-are-saved.md)

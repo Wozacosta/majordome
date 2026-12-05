@@ -132,7 +132,7 @@ The landing page and the README show a short version of this list.
   [Phone and notifications](./user/phone-and-notifications.md)
 - **Notifications in the phone apps without T3 Connect:** the phone gives its address to each of
   your computers, and each computer sends through Majordome's address service, which holds
-  Apple's and Google's keys and keeps nothing. The same four kinds as in a browser, one switch
+  Apple's and Google's keys and keeps nothing. The same kinds as in a browser, one switch
   on the phone. [Phone and notifications](./user/phone-and-notifications.md#in-the-phone-app)
 - **Claude's sign-in from the phone app:** Claude's page opens in the phone's browser and the
   code is pasted back in the app, for a server with no screen; new notes start from the same card.
