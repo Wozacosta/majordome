@@ -135,6 +135,8 @@ import type { ThreadInspectorMode, ThreadInspectorTarget } from "./thread-inspec
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
 import { isMajordome } from "../../majordome/env";
 import { chatSubtitle } from "../../majordome/newChat.logic";
+import { useEndedComputers } from "../../majordome/serverEnded";
+import { SERVER_ENDED } from "../../majordome/serverEnded.logic";
 
 function firstRouteParam(value: string | string[] | undefined): string | null {
   const first = Array.isArray(value) ? value[0] : value;
@@ -998,14 +1000,22 @@ function ThreadRouteContent(
     connectionRetrying ? routeConnectionError : null,
     RECONNECT_ERROR_DELAY_MS,
   );
-  const connectionStatusLabel = connectionRetryLabel(
-    {
-      connectionError: retryConnectionError,
-      connectionState: routeConnectionState,
-      connectionAwaitingApproval: routeEnvironmentRuntime?.connectionAwaitingApproval === true,
-    },
-    m,
-  );
+  const endedComputers = useEndedComputers();
+  // A server stopped because its subscription ended never comes back by retrying.
+  const serverEnded =
+    routeConnectionState !== "connected" &&
+    environmentId !== null &&
+    endedComputers?.ids.includes(environmentId) === true;
+  const connectionStatusLabel = serverEnded
+    ? SERVER_ENDED.standing
+    : connectionRetryLabel(
+        {
+          connectionError: retryConnectionError,
+          connectionState: routeConnectionState,
+          connectionAwaitingApproval: routeEnvironmentRuntime?.connectionAwaitingApproval === true,
+        },
+        m,
+      );
   // A thread this client is creating has nothing older to sync.
   const threadSyncLabel =
     creationState === null

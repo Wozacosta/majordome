@@ -11,8 +11,8 @@ Not released yet.
 
 - **The Mac app says when your Majordome server's subscription ended.** It used to say "Majordome
   server is reconnecting" and retry forever. It now says the subscription ended and until when
-  your notes are kept, with **Subscribe again**, which opens majord.me/start. The phone app
-  already said so.
+  your notes are kept, with **Subscribe again**, which opens majord.me/start. On the phone, a
+  chat kept on that server now says "Subscription ended" at the top instead of "Reconnecting…".
 
 **Try this**
 
