@@ -84,10 +84,18 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           failed=0
           for app in $FLY_APPS; do
-            for machine in $(flyctl machine list --app "$app" --json | jq -r '.[].id'); do
+            machines="$(flyctl machine list --app "$app" --json)"
+            for machine in $(jq -r '.[].id' <<<"$machines"); do
               flyctl machine update "$machine" --app "$app" \
                 --image "ghcr.io/wozacosta/majordome@$DIGEST" --yes
             done
+            # A server the address broker stopped, because its subscription ended, stays stopped:
+            # it gets the new image and runs it when it is paid for again.
+            if [ "$(jq '[.[] | select(.state != "stopped" and .state != "suspended")] | length' <<<"$machines")" = 0 ]; then
+              echo "| $app | stopped, starts on $VERSION |" >> "$GITHUB_STEP_SUMMARY"
+              echo "::notice::$app is stopped: it has the $VERSION image and starts on it when switched on."
+              continue
+            fi
             reported="none"
             for attempt in $(seq 1 30); do
               reported="$(curl -fsS -m 10 "https://$app.fly.dev/.well-known/t3/environment" | jq -r '.serverVersion' 2>/dev/null || echo none)"
