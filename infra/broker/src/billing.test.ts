@@ -49,6 +49,7 @@ function makeAccounts() {
     get: async (accountId) => rows.get(accountId) ?? null,
     byToken: async (appToken) => find((row) => row.appToken === appToken),
     byCustomer: async (customerId) => find((row) => row.customerId === customerId),
+    byAppName: async (appName) => find((row) => row.appName === appName),
     ensure: async ({ accountId, appToken }) => {
       const row = rows.get(accountId) ?? {
         accountId,
@@ -449,6 +450,27 @@ describe("a subscription ending", () => {
     await t.billing.sweep();
     expect(t.deleted).toEqual([t.name]);
     expect(t.row()).toMatchObject({ appName: null, state: "ended", subscriptionId: "sub_1" });
+  });
+
+  it("tells an app that cannot reach the server that it is stopped, by its address alone", async () => {
+    const t = await running();
+    const address = `https://${t.name}.example/`;
+    const runs = { stopped: false, deleteAt: null };
+    expect(await t.billing.standing(address)).toEqual(runs);
+
+    t.subscribe("sub_1", { status: "canceled" });
+    await t.subscriptionNotice("evt_2", "deleted");
+    const ended = { stopped: true, deleteAt: t.clock.now + 30 * DAY };
+    expect(await t.billing.standing(address)).toEqual(ended);
+    expect(await t.billing.standing(`https://${t.name.toUpperCase()}.example`)).toEqual(ended);
+
+    expect(await t.billing.standing(`http://${t.name}.example`)).toEqual(runs);
+    expect(await t.billing.standing(`https://${t.name}.example.evil.test`)).toEqual(runs);
+    expect(await t.billing.standing("https://someone-else.example")).toEqual(runs);
+    expect(await t.billing.standing("not an address")).toEqual(runs);
+
+    await t.billing.wake(ACCOUNT);
+    expect(await t.billing.standing(address)).toEqual(runs);
   });
 
   it("failed payment: keeps running while Stripe retries, is stopped when Stripe gives up", async () => {

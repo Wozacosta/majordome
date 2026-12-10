@@ -3,6 +3,22 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+Not released yet.
+
+**Fixed**
+
+- **The Mac app says when your Majordome server's subscription ended.** It used to say "Majordome
+  server is reconnecting" and retry forever. It now says the subscription ended and until when
+  your notes are kept, with **Subscribe again**, which opens majord.me/start. The phone app
+  already said so.
+
+**Try this**
+
+- If a Majordome server's subscription has ended, open one of its chats on the Mac: the bar
+  above the message box says so, with **Subscribe again**.
+
 ## 0.10.121
 
 **New**

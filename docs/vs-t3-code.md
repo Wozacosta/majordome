@@ -239,6 +239,8 @@ Coding stays in T3 Code. The code is still there, hidden, so that upstream chang
   plain words in a conversation, offline capture, and a
   Majordome server bought from the phone: through Apple on the iPhone, through Google Play in
   the Android app from the Play Store. It has its own links, and a server's phone code can open it.
+- When a Majordome server's subscription ends, the computer and the phone say so, with the day
+  its notes are deleted and a way to subscribe again, instead of trying to reconnect forever.
 
 ## What comes from T3 Code
 

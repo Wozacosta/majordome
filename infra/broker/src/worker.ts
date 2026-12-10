@@ -558,6 +558,13 @@ async function handle(request: Request, env: Env, later: Later): Promise<Respons
     );
   }
   const billing = host === null ? null : billingFor(env, host);
+  // An app whose server stopped answering asks why from any origin, with nothing but its address.
+  if (billing !== null && pathname === "/v1/hosted/standing" && request.method === "GET") {
+    const address = new URL(request.url).searchParams.get("address") ?? "";
+    return Response.json(await billing.standing(address), {
+      headers: { "cache-control": "no-store", "access-control-allow-origin": "*" },
+    });
+  }
   // The site's pages name the price before anyone signs in.
   if (billing !== null && pathname === "/v1/billing/price" && request.method === "GET") {
     const price = await billing.price(countryOf(request));

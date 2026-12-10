@@ -55,6 +55,7 @@ export interface AccountStore {
   readonly get: (accountId: string) => Promise<AccountRow | null>;
   readonly byToken: (appToken: string) => Promise<AccountRow | null>;
   readonly byCustomer: (customerId: string) => Promise<AccountRow | null>;
+  readonly byAppName: (appName: string) => Promise<AccountRow | null>;
   /** The account's row, made with that token when it has none. */
   readonly ensure: (input: {
     readonly accountId: string;
@@ -186,6 +187,16 @@ const PAID_BEFORE_HEARD_MS = 60 * 60 * 1000;
 const MAX_SWEEP_ACTIONS = 8;
 
 const isLive = (state: PaidState) => state === "active" || state === "past_due";
+
+/** The `https://host` part of an address, lowercased; null for anything that is not one. */
+function originOf(address: string): string | null {
+  try {
+    const url = new URL(address.trim());
+    return url.protocol === "https:" ? url.origin.toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
 
 const full = () =>
   new BrokerError("full", "Majordome is not taking new servers right now. Try again later.");
@@ -475,6 +486,24 @@ export function makeBilling(deps: {
                 canWake: row.stoppedAt !== null && row.wakes < MAX_WAKES,
               },
       };
+    },
+
+    /**
+     * Whether the hosted server at `address` is stopped because its subscription ended, and when
+     * its notes go. Asked without signing in by an app that cannot reach the server, so it says
+     * nothing else; an address the service did not make reads as running.
+     */
+    standing: async (
+      address: string,
+    ): Promise<{ readonly stopped: boolean; readonly deleteAt: number | null }> => {
+      const running = { stopped: false, deleteAt: null } as const;
+      const origin = originOf(address);
+      const name = origin === null ? "" : (new URL(origin).hostname.split(".")[0] ?? "");
+      if (name === "" || originOf(host.urlFor(name)) !== origin) return running;
+      const row = await accounts.byAppName(name);
+      const at = deps.now();
+      if (row === null || row.stoppedAt === null || (row.wakeUntil ?? 0) > at) return running;
+      return { stopped: true, deleteAt: row.deleteAt };
     },
 
     /** Where the signed-in person goes to pay. Refused while they already have a subscription. */

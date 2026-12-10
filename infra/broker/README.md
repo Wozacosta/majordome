@@ -195,6 +195,9 @@ Every route takes `{ "accountToken": "..." }`, the signed-in account's token, ex
 notices:
 
 - `POST /v1/billing/status`: how the account stands, its server, and what the website sells it.
+- `GET /v1/hosted/standing?address=https://...`: `{ stopped, deleteAt }` for the server at that
+  address, with no sign-in and from any origin. An app that cannot reach its Majordome server asks
+  it, so it can say the subscription ended instead of retrying. Says nothing else of the account.
 - `POST /v1/billing/checkout`: Stripe's payment page for the account. Refused while the account
   has a live subscription from either side, and while no new server can be made.
 - `POST /v1/billing/portal`: Stripe's own page for the card, the invoices and cancelling.

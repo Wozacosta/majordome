@@ -11,7 +11,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { WifiOffIcon } from "lucide-react";
+import { CircleStopIcon, WifiOffIcon } from "lucide-react";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { environmentCatalog } from "../../connection/catalog";
 import { ConnectionDiagnosisHeadline } from "../settings/ConnectionDiagnosisDetails";
@@ -28,6 +28,10 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
 import { ServerUpdateAction, serverUpdateStageLabel } from "../ServerUpdateAction";
 import { useAutoBalanceUpdateBanner } from "./useAutoBalanceUpdateBanner";
+import { readLocalApi } from "../../localApi";
+import { HOSTED_START_URL } from "../majordome/MoveToMajordomeServer";
+import { notesKeptUntil } from "../majordome/serverEnded.logic";
+import { useServerEnded } from "../majordome/useServerEnded";
 import { ComposerServerUpdateIcon } from "./ComposerServerUpdateStatus";
 import {
   dismissServerUpdateFailure,
@@ -140,6 +144,7 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
     handleDisconnectActiveEnvironment,
   );
   const autoBalanceUpdateBanner = useAutoBalanceUpdateBanner(autoUpdateEnvironments);
+  const serverEnded = useServerEnded(activeEnvironment);
   const versionMismatch = resolveServerConfigVersionMismatch(serverConfig, messages);
   const versionMismatchServerName =
     hasMultipleRegisteredEnvironments && activeThreadEnvironmentId !== null
@@ -195,7 +200,29 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
       activeEnvironmentUnavailableState !== null &&
       unavailableConnection !== null &&
       !suppressUnavailableBanner;
-    if (showUnavailableBanner) {
+    if (activeEnvironmentUnavailableState !== null && serverEnded !== null) {
+      // Retrying cannot help a server the service stopped: say why, and how to have it back.
+      const keptUntil = notesKeptUntil(serverEnded.deleteAt);
+      items.push({
+        id: `environment-ended:${activeEnvironmentUnavailableState.environmentId}`,
+        variant: "warning",
+        group: "environment",
+        icon: <CircleStopIcon />,
+        title: gt("Your Majordome server's subscription ended"),
+        description:
+          keptUntil === null
+            ? undefined
+            : gt("Your notes are kept until {day}.", { day: keptUntil }),
+        actions: (
+          <>
+            <Button size="xs" variant="ghost" onClick={() => openInBrowser(HOSTED_START_URL)}>
+              <T>Subscribe again</T>
+            </Button>
+            {disconnectAction}
+          </>
+        ),
+      });
+    } else if (showUnavailableBanner) {
       items.push({
         id: `environment-unavailable:${activeEnvironmentUnavailableState.environmentId}`,
         variant: unavailableConnection.phase === "error" ? "error" : "warning",
@@ -295,4 +322,11 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
     if (autoBalanceUpdateBanner) items.push(autoBalanceUpdateBanner);
     return items;
   })() as ComposerBannerStackItem[];
+}
+
+/** Opens a page in the person's own browser; the desktop app has none of its own. */
+function openInBrowser(url: string) {
+  const shell = readLocalApi()?.shell;
+  if (shell === undefined) window.open(url, "_blank", "noopener");
+  else void shell.openExternal(url).catch(() => undefined);
 }

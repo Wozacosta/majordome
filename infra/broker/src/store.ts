@@ -281,6 +281,7 @@ export function makeD1AccountStore(db: D1Database): AccountStore {
     get,
     byToken: (appToken) => one("app_token", appToken),
     byCustomer: (customerId) => one("customer_id", customerId),
+    byAppName: (appName) => one("app_name", appName),
     ensure: async ({ accountId, appToken, at }) => {
       await db
         .prepare(
