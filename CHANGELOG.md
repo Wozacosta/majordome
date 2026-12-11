@@ -3,6 +3,20 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **The phone says your Majordome server's subscription ended even when you are signed out.**
+  It used to learn this only from your Majordome account, so a phone that was signed out, or
+  signed in to another account, showed the server as not answering. It now asks the service
+  about the server itself. Home then says the subscription ended, with **Subscribe again**.
+
+**Try this**
+
+- If a Majordome server's subscription has ended, open the phone app while signed out of your
+  Majordome account: Home says the subscription ended, with **Subscribe again**.
+
 ## 0.10.122
 
 **Fixed**

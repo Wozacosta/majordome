@@ -36,7 +36,13 @@ import {
   serverWording,
 } from "./connectWording";
 import { isMajordome } from "./env";
-import { endedComputerIds, failedComputers, serverBack } from "./serverEnded.logic";
+import {
+  endedComputerIds,
+  failedComputers,
+  firstEndedServer,
+  serverBack,
+  silentServerAddresses,
+} from "./serverEnded.logic";
 import { accountHasServerAtom, endedServerAtom, serverOfferAtom } from "./serverOffer";
 import {
   alreadyConnected,
@@ -362,6 +368,22 @@ async function readAccountStatus(): Promise<BillingStatusResult | null> {
   return read;
 }
 
+/**
+ * Why a Majordome server of this phone does not answer: the account says when it can, and the
+ * service answers by the server's address alone when the account cannot, signed out or bought
+ * on another account.
+ */
+async function readEndedServer(): Promise<void> {
+  const read = await readAccountStatus();
+  if (read?.kind === "status" && read.status.endedServer !== null) return;
+  const addresses = silentServerAddresses(
+    appAtomRegistry.get(workspaceConnections.environmentsAtom),
+    Object.values(appAtomRegistry.get(savedConnectionsByIdAtom)),
+  );
+  const ended = await firstEndedServer(fetch, BROKER_URL, addresses);
+  if (ended !== undefined) appAtomRegistry.set(endedServerAtom, ended);
+}
+
 /** Connects again to a server that was started again, once it answers: its address is the same. */
 async function reconnectTo(server: { readonly name: string; readonly url: string }): Promise<void> {
   await waitUntilReady(fetch, BROKER_URL, server.name, wait);
@@ -385,12 +407,12 @@ function watchAccountStatus(): () => void {
     (computers) => {
       const next = failedComputers(failed, computers);
       failed = next.failed;
-      if (next.isNew) void readAccountStatus();
+      if (next.isNew) void readEndedServer();
     },
     { immediate: true },
   );
   const watchingApp = AppState.addEventListener("change", (state) => {
-    if (state === "active") void readAccountStatus();
+    if (state === "active") void readEndedServer();
   });
   return () => {
     stopWatchingComputers();
