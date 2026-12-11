@@ -5,6 +5,12 @@ The section for a version is also the text of its release on GitHub.
 
 ## Next
 
+**Changed**
+
+- **Majordome servers are now in Frankfurt.** Fly.io is closing its Amsterdam and Paris
+  regions, so every Majordome server was moved to Frankfurt, notes, chats and sign-ins with it,
+  and new ones are made there. They stay in the European Union, at the same address.
+
 **Fixed**
 
 - **The phone says your Majordome server's subscription ended even when you are signed out.**

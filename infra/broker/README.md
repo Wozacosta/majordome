@@ -87,8 +87,9 @@ The same Worker makes a server for someone who has an invite code. It is switche
   server in `hosted_invites` is looked at; any other name gets `false` twice and Fly is not asked.
 
 A server is one Fly.io app named `majordome-<10 characters>`, holding a 3 GB volume and one
-Machine (2 shared CPUs, 1 GB with 1 GB of swap, in `HOSTED_REGION`; servers made before
-2026-11-26 have 2 GB and are in `cdg`) that runs the released image with `MAJORDOME_HOSTED=1`. Its
+Machine (2 shared CPUs, 1 GB with 1 GB of swap, in `HOSTED_REGION`, `fra`; servers made before
+2026-11-26 have 2 GB. Every server was moved from `ams` and `cdg` to `fra` on 2026-12-11, when
+Fly announced it would close those regions) that runs the released image with `MAJORDOME_HOSTED=1`. Its
 address is the app's `fly.dev` address, over HTTPS only. An invite makes one server; if Fly
 refuses, what was made is removed and the invite is given back.
 

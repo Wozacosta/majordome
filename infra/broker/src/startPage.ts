@@ -56,7 +56,7 @@ export const START_PAGE = `<!doctype html>
     <p>This takes about half a minute. Keep this page open.</p>
     <div class="bar" role="progressbar" aria-label="Making your server" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div id="fill"></div></div>
     <ol id="steps" aria-live="polite">
-      <li data-step="made"><span class="mark" aria-hidden="true"></span><span>Making your server<small>A small computer and a disk for your notes, in Paris.</small></span></li>
+      <li data-step="made"><span class="mark" aria-hidden="true"></span><span>Making your server<small>A small computer and a disk for your notes, in Frankfurt.</small></span></li>
       <li data-step="on"><span class="mark" aria-hidden="true"></span><span>Switching it on<small>It fetches Majordome the first time, which is the longest part.</small></span></li>
       <li data-step="ready"><span class="mark" aria-hidden="true"></span><span>Starting Majordome<small>It prepares an empty notes database and gets ready to answer.</small></span></li>
       <li data-step="open"><span class="mark" aria-hidden="true"></span><span>Opening your server<small>You arrive already signed in as its owner.</small></span></li>
