@@ -3,13 +3,7 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
-## Next
-
-**Changed**
-
-- **Majordome servers are now in Frankfurt.** Fly.io is closing its Amsterdam and Paris
-  regions, so every Majordome server was moved to Frankfurt, notes, chats and sign-ins with it,
-  and new ones are made there. They stay in the European Union, at the same address.
+## 0.10.123
 
 **Fixed**
 
@@ -22,6 +16,12 @@ The section for a version is also the text of its release on GitHub.
 
 - If a Majordome server's subscription has ended, open the phone app while signed out of your
   Majordome account: Home says the subscription ended, with **Subscribe again**.
+
+**Changed**
+
+- **Majordome servers are now in Frankfurt.** Fly.io is closing its Amsterdam and Paris
+  regions, so every Majordome server was moved to Frankfurt, notes, chats and sign-ins with it,
+  and new ones are made there. They stay in the European Union, at the same address.
 
 ## 0.10.122
 
