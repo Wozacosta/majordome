@@ -12,6 +12,7 @@ import * as Stream from "effect/Stream";
 import * as SqlClient from "effect/sql/SqlClient";
 
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { isCommandAvailable } from "@t3tools/shared/shell";
 
 import * as OrchestrationEventStore from "../persistence/OrchestrationEventStore.ts";
 import { windowsPowerShellPath } from "@t3tools/shared/windowsSystem";
@@ -147,8 +148,15 @@ export const layer = Layer.effectDiscard(
         Effect.map((release) => release.toLowerCase().includes("microsoft")),
         Effect.orElseSucceed(() => false),
       ));
-    const command = inhibitorCommand(platform, process.pid, isWsl, yield* HostProcess.Environment);
+    const env = yield* HostProcess.Environment;
+    const command = inhibitorCommand(platform, process.pid, isWsl, env);
     if (command === undefined) return;
+    // A container (a hosted server, Docker) has no systemd and nothing to keep awake: retrying a
+    // missing command only fills the logs.
+    if (platform === "linux" && !isWsl && !(yield* isCommandAvailable(command.command, { env }))) {
+      yield* Effect.logInfo(`keep-awake is off: ${command.command} is not installed`);
+      return;
+    }
     const settings = yield* Settings.ServerSettingsService;
     const events = yield* OrchestrationEventStore.OrchestrationEventStore;
     const sql = yield* SqlClient.SqlClient;
