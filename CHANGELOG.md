@@ -3,6 +3,19 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **The phone's camera button says why it can't take a photo.** On Home, while your assistant
+  can't be reached, tapping the camera did nothing. It now says photos go to your assistant and
+  it can't be reached right now.
+
+**Try this**
+
+- Turn on airplane mode, open the phone app and tap the camera on Home: it says why it can't
+  take a photo.
+
 ## 0.10.124
 
 **Fixed**

@@ -150,6 +150,12 @@ export function HomeAsk(props: {
 
   // A photo opens a new chat holding it and what was typed, unsent: a photo alone asks nothing.
   const takePhoto = async () => {
+    // A photo needs the assistant, unlike words, which wait in the journal: say so, never ignore it.
+    if (!props.connected) {
+      void Haptics.selectionAsync();
+      setNotice("Photos go to your assistant, and it can't be reached right now.");
+      return;
+    }
     const photo = await pickComposerMedia({ existingCount: 0, source: "camera" });
     if (photo.cameraRefused) showCameraRefused();
     if (photo.attachments.length === 0) {
@@ -197,7 +203,6 @@ export function HomeAsk(props: {
         <IconButton
           icon="camera"
           accessibilityLabel="Take a photo"
-          disabled={!props.connected}
           onPress={() => void takePhoto()}
         />
         <View className="min-w-0 flex-1">
