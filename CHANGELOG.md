@@ -3,7 +3,7 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
-## Next
+## 0.10.125
 
 **New**
 
@@ -11,13 +11,6 @@ The section for a version is also the text of its release on GitHub.
   under "Add a topic", and give it a name: Majordome finds a folder for its notes, as on the
   computer, and opens its chat. Starting a new chat offers **New topic** too, and takes what you
   typed with it.
-
-**Changed**
-
-- **Routines no longer fill "Needs you" on the phone.** A routine's new report is not a request,
-  so it stays in the list without counting; only its OK or its question does. Each routine's row
-  now shows the first line of its latest report instead of "New reply", and a routine that ran on
-  more than one computer shows as one row.
 
 **Fixed**
 
@@ -33,6 +26,13 @@ The section for a version is also the text of its release on GitHub.
   it, and its row shows what it found.
 - Turn on airplane mode, open the phone app and tap the camera on Home: it says why it can't
   take a photo.
+
+**Changed**
+
+- **Routines no longer fill "Needs you" on the phone.** A routine's new report is not a request,
+  so it stays in the list without counting; only its OK or its question does. Each routine's row
+  now shows the first line of its latest report instead of "New reply", and a routine that ran on
+  more than one computer shows as one row.
 
 ## 0.10.124
 
