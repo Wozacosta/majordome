@@ -196,7 +196,8 @@ const HOSTED_STEPS: ReadonlyArray<MajordomeServerMoveStepId> = ["start", "pair",
 const existingServer = (move: { readonly own?: boolean | undefined }, sentenceStart = false) =>
   `${sentenceStart ? "Your" : "your"} ${move.own === true ? "server" : "Majordome server"}`;
 
-const Ledger = Schema.Struct({
+/** `server-move.json` in the state folder: the move, and the last removal. */
+export const Ledger = Schema.Struct({
   move: Schema.NullOr(MoveRecord),
   removal: Schema.NullOr(MajordomeServerMoveRemoval),
 });

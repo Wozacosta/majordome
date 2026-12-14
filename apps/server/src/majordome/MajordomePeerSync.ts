@@ -105,7 +105,8 @@ const VaultPeers = Schema.Struct({
 });
 type VaultPeers = typeof VaultPeers.Type;
 
-const PeerLedger = Schema.Struct({ vaults: Schema.Record(Schema.String, VaultPeers) });
+/** `peers.json` in the state folder: each vault's link, keyed by the vault's folder. */
+export const PeerLedger = Schema.Struct({ vaults: Schema.Record(Schema.String, VaultPeers) });
 type PeerLedger = typeof PeerLedger.Type;
 const PeerLedgerJson = Schema.fromJsonString(PeerLedger);
 const decodeLedger = Schema.decodeUnknownOption(PeerLedgerJson);

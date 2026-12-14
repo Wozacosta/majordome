@@ -40,26 +40,43 @@ const HostedStanding = Schema.Struct({
 const decodeHostedStanding = Schema.decodeUnknownOption(HostedStanding);
 
 /**
+ * What the service that makes Majordome servers says about the one at `address`: whether it was
+ * stopped because its subscription ended, and when its notes are deleted. None when the service
+ * cannot say.
+ */
+export const readHostedStanding = Effect.fn("majordome.peerRemote.readHostedStanding")(function* (
+  serviceUrl: string,
+  address: string,
+) {
+  const http = yield* HttpClient.HttpClient;
+  const standing = yield* HttpClientRequest.get(`${serviceUrl}/v1/hosted/standing`).pipe(
+    HttpClientRequest.setUrlParam("address", address),
+    HttpClientRequest.setHeaders({ accept: "application/json", "user-agent": "majordome" }),
+    http.execute,
+    Effect.flatMap((response) =>
+      response.status === 200 ? response.json : Effect.succeed<unknown>(null),
+    ),
+    // Around the body too: a service that sends its headers and then stalls must not hang.
+    Effect.timeout(STANDING_TIMEOUT),
+    Effect.map(decodeHostedStanding),
+    Effect.orElseSucceed(() => Option.none()),
+  );
+  return Option.map(standing, (value) => ({
+    stopped: value.stopped,
+    deleteAt: value.deleteAt ?? null,
+  }));
+});
+
+/**
  * Asks the service that makes Majordome servers whether the one at `address` was stopped because
  * its subscription ended, and when its notes are deleted. Null when it is not, or the service
  * cannot say.
  */
 export const askHostedServerEnded = Effect.fn("majordome.peerRemote.askHostedServerEnded")(
   function* (serviceUrl: string, address: string) {
-    const http = yield* HttpClient.HttpClient;
-    const standing = yield* HttpClientRequest.get(`${serviceUrl}/v1/hosted/standing`).pipe(
-      HttpClientRequest.setUrlParam("address", address),
-      HttpClientRequest.setHeaders({ accept: "application/json", "user-agent": "majordome" }),
-      http.execute,
-      Effect.timeout(STANDING_TIMEOUT),
-      Effect.flatMap((response) =>
-        response.status === 200 ? response.json : Effect.succeed<unknown>(null),
-      ),
-      Effect.map(decodeHostedStanding),
-      Effect.orElseSucceed(() => Option.none()),
-    );
+    const standing = yield* readHostedStanding(serviceUrl, address);
     if (Option.isNone(standing) || !standing.value.stopped) return null;
-    return { deleteAt: standing.value.deleteAt ?? null };
+    return { deleteAt: standing.value.deleteAt };
   },
 );
 

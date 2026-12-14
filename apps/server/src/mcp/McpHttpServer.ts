@@ -124,6 +124,8 @@ import { NotesSearchToolkit } from "./toolkits/notesSearch/tools.ts";
 import { ReadingListToolkit } from "./toolkits/readingList/tools.ts";
 import { MajordomeSettingsToolkit } from "./toolkits/majordomeSettings/tools.ts";
 import * as MajordomeSettingsHandlers from "./toolkits/majordomeSettings/handlers.ts";
+import { MajordomeStateToolkit } from "./toolkits/majordomeState/tools.ts";
+import * as MajordomeStateHandlers from "./toolkits/majordomeState/handlers.ts";
 import * as NotesSearchHandlers from "./toolkits/notesSearch/handlers.ts";
 import * as ReadingListHandlers from "./toolkits/readingList/handlers.ts";
 import { HtmlPreviewTool, HtmlPreviewToolkit, HtmlRenderToolkit } from "./toolkits/html/tools.ts";
@@ -1449,6 +1451,11 @@ const layerMajordomeSettingsToolkit = toolkitRegistration(
   MajordomeSettingsHandlers.layer,
 );
 
+const layerMajordomeStateToolkit = toolkitRegistration(
+  MajordomeStateToolkit,
+  MajordomeStateHandlers.layer,
+);
+
 const layerWorktreeToolkitRegistration = toolkitRegistration(
   WorktreeToolkit,
   WorktreeHandlers.layer,
@@ -1588,6 +1595,7 @@ export const layerTools = Layer.mergeAll(
   layerChatSetupToolkit,
   layerReadingListToolkit,
   layerMajordomeSettingsToolkit,
+  layerMajordomeStateToolkit,
   layerConnectionTools,
   layerServedTools,
   layerMajordomeHiddenTools,

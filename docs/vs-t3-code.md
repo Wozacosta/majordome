@@ -176,6 +176,9 @@ The landing page and the README show a short version of this list.
   shows the level and changes it; Settings says which model each level uses. The mapping is
   refreshed hourly from Majordome's repository, so it follows new models without an app update.
   On the phone, one tap under "New chats use" moves all three levels to another signed-in AI.
+- **One report of what an install records:** `majord state`, and the same for the assistant,
+  puts recent failures, the notes kept in step, a server move, the hosted server's standing,
+  connected devices and AI accounts side by side, for when a settings page and reality disagree.
 - **A lighter start to every conversation:** the assistant is not handed Claude's publishing
   tools or the owner's personal Claude Code plugins, and a routine's cache is kept five minutes.
 

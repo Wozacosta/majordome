@@ -24,6 +24,7 @@ import { MajordomeTopicFiles } from "../majordome/MajordomeTopicFiles.ts";
 import { MajordomeTopics } from "../majordome/MajordomeTopics.ts";
 import { ProjectStoreV2 } from "../orchestration-v2/ProjectStore.ts";
 import { MajordomeSettings } from "../majordome/MajordomeSettings.ts";
+import { MajordomeStateReport } from "../majordome/MajordomeStateReport.ts";
 import { MajordomePush } from "../majordome/MajordomePush.ts";
 import { MajordomeReadingList } from "../majordome/MajordomeReadingList.ts";
 import { TaskFolders } from "../workspace/TaskFolders.ts";
@@ -89,6 +90,7 @@ const toolHandlerServices = Layer.mergeAll(
   Layer.mock(MajordomePush)({}),
   Layer.mock(MajordomeReadingList)({}),
   Layer.mock(MajordomeSettings)({}),
+  Layer.mock(MajordomeStateReport)({}),
   Layer.mock(ManagedProjectFolders)({ namedProjectsRoot: "" }),
   Layer.mock(McpProviderSessions)({}),
   Layer.mock(OrchestratorV2)({}),

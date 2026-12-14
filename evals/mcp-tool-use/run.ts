@@ -75,6 +75,7 @@ import { OrchestratorToolkit } from "../../apps/server/src/mcp/toolkits/orchestr
 import { PreviewToolkit } from "../../apps/server/src/mcp/toolkits/preview/tools.ts";
 import { SETTING_CHANGE_NOTES } from "../../apps/server/src/mcp/toolkits/majordomeSettings/handlers.ts";
 import { MajordomeSettingsToolkit } from "../../apps/server/src/mcp/toolkits/majordomeSettings/tools.ts";
+import { MajordomeStateToolkit } from "../../apps/server/src/mcp/toolkits/majordomeState/tools.ts";
 import { PRIVATE_DOCUMENT_REQUEST_NOTES } from "../../apps/server/src/mcp/toolkits/privateDocuments/handlers.ts";
 import { PrivateDocumentsToolkit } from "../../apps/server/src/mcp/toolkits/privateDocuments/tools.ts";
 import { SavedKeysToolkit } from "../../apps/server/src/mcp/toolkits/savedKeys/tools.ts";
@@ -557,6 +558,7 @@ const t3SourceTools: ReadonlyArray<Tool.Any> = [
   NotesSearchToolkit,
   ChatSetupToolkit,
   MajordomeSettingsToolkit,
+  MajordomeStateToolkit,
 ].flatMap((toolkit): ReadonlyArray<Tool.Any> => Object.values(toolkit.tools));
 // McpHttpServer decodes arguments with each tool's JSON codec, which drops undeclared keys.
 const t3InputDecoders = new Map(

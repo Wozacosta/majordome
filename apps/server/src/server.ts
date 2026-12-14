@@ -190,6 +190,7 @@ import * as MajordomeConnections from "./majordome/connections/MajordomeConnecti
 import * as MajordomePrivateDocuments from "./majordome/MajordomePrivateDocuments.ts";
 import * as MajordomeApprovals from "./majordome/MajordomeApprovals.ts";
 import * as MajordomeSettings from "./majordome/MajordomeSettings.ts";
+import * as MajordomeStateReport from "./majordome/MajordomeStateReport.ts";
 import * as PrivateDocumentsKey from "./majordome/PrivateDocumentsKey.ts";
 import * as RoutineLimits from "./majordome/RoutineLimits.ts";
 import * as RoutineRunLedger from "./majordome/RoutineRunLedger.ts";
@@ -969,12 +970,13 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
     }),
   ).pipe(Layer.provideMerge(RoutineRunLog.layer)),
   // provideMerge keeps both in the context: agents change settings from /mcp, and the owner
-  // answers their questions over WebSocket.
+  // answers their questions over WebSocket. The state report reads the settings' status too.
   Layer.effectDiscard(
     Effect.gen(function* () {
       yield* (yield* MajordomeApprovals.MajordomeApprovals).start();
     }),
   ).pipe(
+    Layer.provideMerge(MajordomeStateReport.layer),
     Layer.provideMerge(MajordomeSettings.layer),
     Layer.provideMerge(MajordomeApprovals.layer),
     Layer.provide(
@@ -988,6 +990,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
         MajordomeConnections.layer,
         layerMajordomePush,
         ProjectionStoreV2.layer,
+        VaultLock.layer,
         MajordomeRoutines.layer.pipe(
           Layer.provide(layerMajordomeBackup),
           Layer.provide(layerMajordomePush),

@@ -153,6 +153,30 @@ export const reads = <P, A, E, R>(handle: (params: P) => Effect.Effect<A, E, R>)
     () => Effect.void,
   );
 
+const requireOwnCaller = McpInvocationContext.McpInvocationContext.pipe(
+  Effect.flatMap((scope) =>
+    McpInvocationContext.isOwnCaller(scope)
+      ? Effect.void
+      : Effect.fail(
+          new OrchestratorMcpFailure({
+            code: "capability_denied",
+            message:
+              "This tool reads what only the owner sees: ask from a conversation here, or from a client with full access.",
+          }),
+        ),
+  ),
+);
+
+/**
+ * Reads what only the owner may see, such as who is connected and what failed: a thread here, or
+ * a full-access client that is not another machine. Pair with `hiddenUnlessOwnCaller`.
+ */
+export const readsAsOwner = <P, A, E, R>(handle: (params: P) => Effect.Effect<A, E, R>) =>
+  declare(
+    (params: P) => requireOwnCaller.pipe(Effect.flatMap(() => handle(params))),
+    () => requireOwnCaller,
+  );
+
 export const readsAsCaller = <P, A, E, R>(handle: (params: P) => Effect.Effect<A, E, R>) =>
   declare((params: P) => requireThreadCaller.pipe(Effect.flatMap(() => handle(params))), undefined);
 

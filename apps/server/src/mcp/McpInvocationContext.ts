@@ -222,6 +222,23 @@ export const hiddenWithoutBackgroundWait = (): boolean => {
   );
 };
 
+/**
+ * The owner's own callers: a conversation here, or a client from outside with full access that
+ * is not another machine linked to this one, such as `majord state`.
+ */
+export const isOwnCaller = (scope: McpInvocationScope): boolean =>
+  scope.thread !== undefined ||
+  (scope.client !== undefined &&
+    scope.client.access === "full-access" &&
+    scope.client.linked !== true);
+
+/** `McpSchema.EnabledWhen` for tools only the owner's own callers see; see `isOwnCaller`. */
+export const hiddenUnlessOwnCaller = (): boolean => {
+  const fiber = Fiber.getCurrent();
+  const scope = fiber && Context.getOrUndefined(fiber.context, McpInvocationContext);
+  return scope === undefined || isOwnCaller(scope);
+};
+
 /** `McpSchema.EnabledWhen` for tools only a client outside a thread drives, such as the CLI. */
 export const hiddenFromThreads = (): boolean => {
   const fiber = Fiber.getCurrent();

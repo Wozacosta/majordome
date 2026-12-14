@@ -3,6 +3,23 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**New**
+
+- **Ask Majordome what it records when something doesn't add up.** When a settings page and
+  what you see disagree, your assistant can now read, in one go, what this Majordome records:
+  recent failures, which machine your notes stay in step with, a move to a server, whether your
+  Majordome server is still running, the devices connected and each AI account. On a computer,
+  `majord state` in a terminal shows the same.
+
+**Try this**
+
+- Ask your assistant "Why does Your servers say my server is running?": it checks what
+  Majordome records before answering.
+- On a computer, run `majord state` in a terminal: recent failures come first, then your notes,
+  your server and your devices.
+
 ## 0.10.126
 
 **Fixed**

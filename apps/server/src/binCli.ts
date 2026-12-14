@@ -36,6 +36,7 @@ import { speechWorkerCommand } from "./cli/speechWorker.ts";
 import { claudeHistoryCommand } from "./cli/claudeHistory.ts";
 import { sshHelperCommand } from "./cli/sshHelper.ts";
 import { majordServiceCommand, majordStatusCommand } from "./cli/majord.ts";
+import { majordStateCommand } from "./cli/state.ts";
 import { secretCommand } from "./cli/secret.ts";
 import { servicePreflightCommand } from "./cli/servicePreflight.ts";
 import { themeCommand } from "./cli/theme.ts";
@@ -95,6 +96,7 @@ export const makeCli = ({ cloudEnabled = hasCloudPublicConfig } = {}) =>
       threadCommand,
       // In place of T3 Code's `up`, `status`, `service` and `update`, which install its releases.
       majordStatusCommand,
+      majordStateCommand,
       majordServiceCommand,
       secretCommand,
       feedbackCommand,

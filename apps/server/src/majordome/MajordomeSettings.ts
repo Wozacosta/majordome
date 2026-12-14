@@ -167,6 +167,13 @@ export class MajordomeSettings extends Context.Service<
   {
     /** Never fails: a part that could not be read is null. */
     readonly status: (input: { readonly threadId: ThreadId }) => Effect.Effect<MajordomeStatus>;
+    /** The backup and routines parts of `status`, for a notes folder named by its project. */
+    readonly notesFolderHealth: (input: { readonly projectId: ProjectId }) => Effect.Effect<
+      Pick<MajordomeStatus, "backup" | "routines"> & {
+        /** Why a part is null: the reason `status` only logs. */
+        readonly unreadable: ReadonlyArray<{ readonly part: string; readonly reason: string }>;
+      }
+    >;
     /**
      * Makes one change for the conversation's notes folder. A risky one first waits for the
      * owner's yes on a card there, and does nothing on any other answer.
@@ -322,6 +329,14 @@ function routinesBlocked(status: MajordomeRoutinesStatus | undefined): string | 
   }
 }
 
+/** The first line of an error's message, or a plain sentence when it has none. */
+function reasonOf(error: unknown): string {
+  const message =
+    typeof error === "object" && error !== null && "message" in error ? error.message : undefined;
+  const line = typeof message === "string" ? (message.split("\n")[0]?.trim() ?? "") : "";
+  return line === "" ? "It could not be read." : line.slice(0, 200);
+}
+
 const notPossible = (why: string): SettingChangeResult => ({ status: "not_possible", why });
 
 const make = Effect.gen(function* () {
@@ -371,14 +386,57 @@ const make = Effect.gen(function* () {
     Effect.orElseSucceed(() => null),
   );
 
-  const part = <A, E>(name: string, read: Effect.Effect<A, E>) =>
+  /** A part, or null with the first line of why it could not be read. */
+  const readPart = <A, E>(name: string, read: Effect.Effect<A, E>) =>
     read.pipe(
+      Effect.map((value): { value: A | null; reason: string | null } => ({ value, reason: null })),
       Effect.catch((cause) =>
         Effect.logWarning("Majordome could not read a part of its status.", { name, cause }).pipe(
-          Effect.as(null),
+          Effect.as({ value: null, reason: reasonOf(cause) }),
         ),
       ),
     );
+
+  const part = <A, E>(name: string, read: Effect.Effect<A, E>) =>
+    Effect.map(readPart(name, read), (result) => result.value);
+
+  const backupPart = (projectId: ProjectId) =>
+    readPart("backup", backup.getStatus({ projectId }).pipe(Effect.map(backupReport)));
+
+  const routinesPart = (projectId: ProjectId) =>
+    readPart(
+      "routines",
+      vault.listHistory({ projectId, limit: 1 }).pipe(
+        Effect.map((history) => ({
+          runBy:
+            history.routinesRunner === "this-server"
+              ? ("this computer" as const)
+              : history.routinesRunner === "another-server"
+                ? ("another computer" as const)
+                : ("no computer yet" as const),
+          blocked: routinesBlocked(history.routinesStatus),
+          limits: history.routineLimits ?? null,
+          pausedForToday: history.pausedToday === true,
+        })),
+      ),
+    );
+
+  const notesFolderHealth: MajordomeSettings["Service"]["notesFolderHealth"] = Effect.fn(
+    "MajordomeSettings.notesFolderHealth",
+  )(function* (input) {
+    const { backup, routines } = yield* Effect.all(
+      { backup: backupPart(input.projectId), routines: routinesPart(input.projectId) },
+      { concurrency: "unbounded" },
+    );
+    return {
+      backup: backup.value,
+      routines: routines.value,
+      unreadable: [
+        ...(backup.reason === null ? [] : [{ part: "backup", reason: backup.reason }]),
+        ...(routines.reason === null ? [] : [{ part: "routines", reason: routines.reason }]),
+      ],
+    };
+  });
 
   const status: MajordomeSettings["Service"]["status"] = Effect.fn("MajordomeSettings.status")(
     function* (input) {
@@ -388,7 +446,7 @@ const make = Effect.gen(function* () {
       return yield* Effect.all(
         {
           notesFolder: Effect.succeed(true),
-          backup: part("backup", backup.getStatus({ projectId }).pipe(Effect.map(backupReport))),
+          backup: Effect.map(backupPart(projectId), (result) => result.value),
           connections: part(
             "connections",
             connectors.list({}).pipe(
@@ -435,22 +493,7 @@ const make = Effect.gen(function* () {
                 ),
             }),
           ),
-          routines: part(
-            "routines",
-            vault.listHistory({ projectId, limit: 1 }).pipe(
-              Effect.map((history) => ({
-                runBy:
-                  history.routinesRunner === "this-server"
-                    ? ("this computer" as const)
-                    : history.routinesRunner === "another-server"
-                      ? ("another computer" as const)
-                      : ("no computer yet" as const),
-                blocked: routinesBlocked(history.routinesStatus),
-                limits: history.routineLimits ?? null,
-                pausedForToday: history.pausedToday === true,
-              })),
-            ),
-          ),
+          routines: Effect.map(routinesPart(projectId), (result) => result.value),
           topics: part(
             "topics",
             topics.list({ projectId }).pipe(
@@ -687,7 +730,7 @@ const make = Effect.gen(function* () {
     },
   );
 
-  return MajordomeSettings.of({ status, change });
+  return MajordomeSettings.of({ status, notesFolderHealth, change });
 });
 
 export const layer = Layer.effect(MajordomeSettings, make);
