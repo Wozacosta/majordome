@@ -286,7 +286,10 @@ function ServerMovePage({
       searchId="majordome-always-on"
       intro={
         status?.move?.hosted === true
-          ? existingIntro(view, status.move.own === true)
+          ? view === "ready" &&
+            !servers.some((row) => row.environmentId === status.move?.server?.environmentId)
+            ? `Your routines run on ${existingServerName(status.move.own === true)}, but this computer is no longer connected to it, so your notes here and there no longer follow each other.`
+            : existingIntro(view, status.move.own === true)
           : view === "setup" && servers.length > 0
             ? SERVERS_INTRO
             : INTRO[view]
@@ -980,20 +983,47 @@ function ReadyPanel({
       {/* The list above already says where a hosted one is and who looks after it. */}
       {named !== null && hosted ? null : (
         <Section label={named === null ? "Your server" : `About ${named}`}>
-          <StatusLine tone="ok" className={READING_MEASURE_CLASS}>
-            {hosted ? (
-              move.own === true ? (
-                "Running, with your notes on it."
+          {hosted && isReady && !saved ? (
+            <>
+              <StatusLine tone="warning" className={READING_MEASURE_CLASS}>
+                Running, but this computer is no longer connected to it.
+              </StatusLine>
+              {busy === "add" ? (
+                <StatusLine tone="neutral">
+                  <span className="inline-flex items-center gap-2">
+                    <Spinner size="sm" /> Connecting…
+                  </span>
+                </StatusLine>
+              ) : addError === null ? (
+                <Button size="xs" variant="outline" onClick={() => void addToApp()}>
+                  Connect it again
+                </Button>
               ) : (
-                "Running, with your notes on it. Majordome looks after it for you."
-              )
-            ) : (
-              <>
-                Running at <span className="font-medium break-all">{move.server?.url}</span>, with
-                your notes on it. Only your devices on your Tailscale network can reach it.
-              </>
-            )}
-          </StatusLine>
+                <Muted className={READING_MEASURE_CLASS}>
+                  {addError} Connect it from{" "}
+                  <Link to="/settings/account" className="underline underline-offset-2">
+                    your account
+                  </Link>
+                  , signed in with the account that pays for it.
+                </Muted>
+              )}
+            </>
+          ) : (
+            <StatusLine tone="ok" className={READING_MEASURE_CLASS}>
+              {hosted ? (
+                move.own === true ? (
+                  "Running, with your notes on it."
+                ) : (
+                  "Running, with your notes on it. Majordome looks after it for you."
+                )
+              ) : (
+                <>
+                  Running at <span className="font-medium break-all">{move.server?.url}</span>, with
+                  your notes on it. Only your devices on your Tailscale network can reach it.
+                </>
+              )}
+            </StatusLine>
+          )}
           {hosted ? null : <Muted className="mt-1">{serverSummary(move)}</Muted>}
         </Section>
       )}

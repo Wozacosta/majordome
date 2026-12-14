@@ -3,6 +3,20 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **"Your servers" no longer says your Majordome server has your notes when this computer
+  isn't connected to it.** After you removed it from Computers, the page still said "Running,
+  with your notes on it". It now says this computer is no longer connected, and how to connect
+  it again.
+
+**Try this**
+
+- In Settings, open **Your servers**: if your Majordome server is no longer connected to this
+  computer, the page says so and offers to connect it again.
+
 ## 0.10.125
 
 **New**
