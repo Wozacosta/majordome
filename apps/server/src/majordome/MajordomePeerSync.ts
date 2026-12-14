@@ -9,6 +9,7 @@
 import * as NodeCrypto from "node:crypto";
 
 import type { MajordomeBackupPeer } from "@t3tools/contracts";
+import { HOSTED_SERVER_NAME } from "@t3tools/shared/majordome";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -29,8 +30,10 @@ import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
+import { addressServiceUrl } from "./AnywhereAddress.ts";
 import { fetchEnvironment } from "./moveRemote.ts";
 import {
+  askHostedServerEnded,
   fetchPeerNews,
   openPeerSession,
   type PeerRemoteError,
@@ -52,6 +55,17 @@ import {
   type SyncTransport,
   syncVault,
 } from "./vaultSync.ts";
+
+/**
+ * What the owner reads once the Majordome server these notes were kept in step with was stopped
+ * because its subscription ended.
+ */
+function hostedEndedProblem(label: string, deleteAt: number | null, now: number): string {
+  const stopped = `${label} was stopped because its subscription ended, so these notes are only on this computer now.`;
+  if (deleteAt === null || deleteAt <= now) return stopped;
+  const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" }).format(deleteAt);
+  return `${stopped} Its copy is deleted on ${day} unless you subscribe again.`;
+}
 
 /** What travels in a bundle, on the machine that made it. */
 const OUTGOING_REF = "refs/majordome/sync-outgoing";
@@ -240,6 +254,7 @@ const make = Effect.gen(function* () {
   const activeRuns = yield* VaultActiveRuns.VaultActiveRuns;
   const environment = yield* ServerEnvironment.ServerEnvironment;
   const git = yield* GitVcsDriver.GitVcsDriver;
+  const serviceUrl = yield* addressServiceUrl;
   const services = yield* Effect.context<
     | FileSystem.FileSystem
     | Path.Path
@@ -632,6 +647,19 @@ const make = Effect.gen(function* () {
       }));
     } else if (result.status === "moved" || result.status === "failed") {
       const known: PeerRemoteError | undefined = trouble;
+      // A Majordome server stopped for want of a subscription never answers again; saying it is
+      // out of reach, and trying for weeks, hides what the owner can do about it.
+      const ended =
+        known?.reason === "unreachable" && linked.label === HOSTED_SERVER_NAME
+          ? yield* askHostedServerEnded(serviceUrl, linked.url)
+          : null;
+      if (ended !== null) {
+        yield* patchLink(vaultRoot, (current) => ({
+          ...current,
+          problem: hostedEndedProblem(current.label, ended.deleteAt, now),
+        }));
+        return result;
+      }
       yield* recordTrouble(
         vaultRoot,
         known?.reason ?? (result.status === "moved" ? "moved" : "failed"),

@@ -9,6 +9,7 @@ import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 import * as Stream from "effect/Stream";
 import { HttpClient, HttpClientResponse } from "effect/http";
+import { HOSTED_SERVER_NAME } from "@t3tools/shared/majordome";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerConfig from "../config.ts";
@@ -93,6 +94,8 @@ interface Wire {
   outdated: boolean;
   /** Runs once, after the server has given its news and before it takes the next ones. */
   beforeAccept: Effect.Effect<void> | null;
+  /** A Majordome server stopped because its subscription ended: it no longer answers. */
+  stopped: { readonly deleteAt: number | null } | null;
   readonly calls: Array<string>;
 }
 
@@ -102,7 +105,13 @@ interface Wire {
  */
 const wireTo = Effect.fn("test.wireTo")(function* (server: Peers) {
   const fs = yield* FileSystem.FileSystem;
-  const wire: Wire = { token: "session-1", outdated: false, beforeAccept: null, calls: [] };
+  const wire: Wire = {
+    token: "session-1",
+    outdated: false,
+    beforeAccept: null,
+    stopped: null,
+    calls: [],
+  };
   const http = HttpClient.make((request) =>
     Effect.gen(function* () {
       const url = new URL(request.url);
@@ -126,6 +135,13 @@ const wireTo = Effect.fn("test.wireTo")(function* (server: Peers) {
           ),
         );
       const route = `${request.method} ${url.pathname}`;
+      // The service that makes Majordome servers, asked about one by its address.
+      if (route === "GET /v1/hosted/standing") {
+        wire.calls.push(`standing of ${url.searchParams.get("address")}`);
+        return answer(200, { stopped: wire.stopped !== null, deleteAt: wire.stopped?.deleteAt });
+      }
+      // What answers for a machine that is off.
+      if (wire.stopped !== null) return answer(502);
       if (route === "GET /.well-known/t3/environment") {
         return answer(200, {
           environmentId: SERVER,
@@ -202,7 +218,10 @@ const otherNotes = Effect.fn("test.otherNotes")(function* () {
 });
 
 /** The same notes on a Mac and on a server, and a way to link the Mac to the server. */
-const twoMachines = Effect.fn("test.twoMachines")(function* () {
+const twoMachines = Effect.fn("test.twoMachines")(function* (options?: {
+  /** What the Mac calls the server. */
+  readonly label?: string;
+}) {
   const { root: mac, fs } = yield* makeVault();
   const parent = yield* fs.makeTempDirectoryScoped({ prefix: "majordome-server-" });
   const server = `${parent}/brain`;
@@ -218,7 +237,7 @@ const twoMachines = Effect.fn("test.twoMachines")(function* () {
     vaultRoot: mac,
     url: `${SERVER_URL}/some/page`,
     credential: PAIRING,
-    label: "majordome",
+    label: options?.label ?? "majordome",
   });
   const sync = (options?: { readonly gitleaks?: string; readonly published?: string }) =>
     here.peers.sync({
@@ -332,6 +351,35 @@ it.layer(testLayer)("MajordomePeerSync", (it) => {
       yield* gitIn(server, ["checkout", "--", "memory.md"]);
       assert.equal((yield* sync())?.status, "synced");
       assert.include(yield* here.peers.status(mac), { inStep: true, problem: null });
+    }),
+  );
+
+  it.effect("says at once that a Majordome server was stopped when its subscription ended", () =>
+    Effect.gen(function* () {
+      const { mac, here, wire, link, sync } = yield* twoMachines({ label: HOSTED_SERVER_NAME });
+      yield* link;
+      wire.stopped = { deleteAt: Date.UTC(2031, 0, 7, 12) };
+      assert.equal((yield* sync())?.status, "failed");
+      assert.include(wire.calls, `standing of ${SERVER_URL}`);
+      assert.equal(
+        (yield* here.peers.status(mac))?.problem,
+        "Majordome server was stopped because its subscription ended, so these notes are only on this computer now. Its copy is deleted on 7 January unless you subscribe again.",
+      );
+
+      wire.stopped = null;
+      assert.equal((yield* sync())?.status, "synced");
+      assert.include(yield* here.peers.status(mac), { inStep: true, problem: null });
+    }),
+  );
+
+  it.effect("asks no one else about the owner's own machine when it is off", () =>
+    Effect.gen(function* () {
+      const { mac, here, wire, link, sync } = yield* twoMachines();
+      yield* link;
+      wire.stopped = { deleteAt: null };
+      assert.equal((yield* sync())?.status, "failed");
+      assert.isNull((yield* here.peers.status(mac))?.problem ?? null);
+      assert.notInclude(wire.calls.join(" "), "standing");
     }),
   );
 

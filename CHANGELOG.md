@@ -3,6 +3,20 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **Back up my brain says when the Majordome server your notes are kept in step with was
+  stopped.** It used to say "Could not reach Majordome server" every few minutes, for weeks.
+  It now says the server was stopped because its subscription ended, that these notes are only
+  on this computer, and the day the server's copy is deleted.
+
+**Try this**
+
+- If your notes were kept in step with a Majordome server whose subscription ended, open
+  Settings, then **Back up my brain**: the top line says the server was stopped and why.
+
 ## 0.10.123
 
 **Fixed**

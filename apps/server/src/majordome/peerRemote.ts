@@ -31,6 +31,38 @@ export class PeerRemoteError extends Schema.TaggedError<PeerRemoteError>()("Peer
   }
 }
 
+/** How long to wait for the service that makes Majordome servers. */
+const STANDING_TIMEOUT = Duration.seconds(10);
+const HostedStanding = Schema.Struct({
+  stopped: Schema.Boolean,
+  deleteAt: Schema.optional(Schema.NullOr(Schema.Number)),
+});
+const decodeHostedStanding = Schema.decodeUnknownOption(HostedStanding);
+
+/**
+ * Asks the service that makes Majordome servers whether the one at `address` was stopped because
+ * its subscription ended, and when its notes are deleted. Null when it is not, or the service
+ * cannot say.
+ */
+export const askHostedServerEnded = Effect.fn("majordome.peerRemote.askHostedServerEnded")(
+  function* (serviceUrl: string, address: string) {
+    const http = yield* HttpClient.HttpClient;
+    const standing = yield* HttpClientRequest.get(`${serviceUrl}/v1/hosted/standing`).pipe(
+      HttpClientRequest.setUrlParam("address", address),
+      HttpClientRequest.setHeaders({ accept: "application/json", "user-agent": "majordome" }),
+      http.execute,
+      Effect.timeout(STANDING_TIMEOUT),
+      Effect.flatMap((response) =>
+        response.status === 200 ? response.json : Effect.succeed<unknown>(null),
+      ),
+      Effect.map(decodeHostedStanding),
+      Effect.orElseSucceed(() => Option.none()),
+    );
+    if (Option.isNone(standing) || !standing.value.stopped) return null;
+    return { deleteAt: standing.value.deleteAt ?? null };
+  },
+);
+
 /** What the other machine says when it refuses; `reason` is absent from anything else's 404. */
 const Refusal = Schema.Struct({
   reason: Schema.optional(Schema.String),
