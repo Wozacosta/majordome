@@ -52,8 +52,14 @@ const listedPaths = (command: Command.Command.Any, path: string): ReadonlyArray<
 ];
 
 it("feedback subjects name every listed t3 command", () => {
-  // Majordome adds `secret`, has its own `service` with no `protect`, and no `up` or `update`.
-  const majordome = ["t3 secret", "t3 secret list", "t3 secret remove", "t3 secret set"];
+  // Majordome adds `secret` and `state`, has its own `service` with no `protect`, and no `up` or `update`.
+  const majordome = [
+    "t3 secret",
+    "t3 secret list",
+    "t3 secret remove",
+    "t3 secret set",
+    "t3 state",
+  ];
   expect(
     [
       ...T3_CLI_COMMANDS.filter(
