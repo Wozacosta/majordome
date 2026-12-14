@@ -70,6 +70,10 @@ export interface ChatTopics {
   readonly ready: ReadonlyArray<MajordomeReadyTopic>;
   /** Adds it; `opens` also goes to its chat. */
   readonly addReady: (ready: MajordomeReadyTopic, opens?: boolean) => void;
+  /** This phone may add topics now: connected, and allowed to change the notes. */
+  readonly canCreate: boolean;
+  /** Asks for a name, makes the topic and opens its chat. `carry` names a draft it takes. */
+  readonly askNew: (carry?: string) => void;
   /** Every open topic, in the topics' own order, whatever a search keeps. */
   readonly rows: ReadonlyArray<TopicRow>;
   /** How many topics there are in all, whatever a search keeps. */

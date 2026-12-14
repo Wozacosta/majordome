@@ -601,6 +601,7 @@ export function HomeScreen(props: HomeScreenProps) {
         })
       : undefined;
   const firstRecentKey = firstRecent?.key ?? null;
+  const newTopic = chatTopics.canCreate ? () => chatTopics.askNew() : undefined;
   // "Topics" is only said under "Needs you": over the first topic's row, or over the unopened ones.
   const topicsLabelKey = needsCount > 0 && restStartsWithTopic ? (restFirst?.key ?? null) : null;
   const topicsLabelOverUnopened =
@@ -608,7 +609,7 @@ export function HomeScreen(props: HomeScreenProps) {
   const unopenedAfter =
     unopenedTopics === null || unopenedTopics.after.length === 0 ? null : (
       <>
-        {topicsLabelOverUnopened ? <TopicsLabel /> : null}
+        {topicsLabelOverUnopened ? <TopicsLabel onNew={newTopic} /> : null}
         <MajordomeTopicRows rows={unopenedTopics.after} topics={chatTopics} />
       </>
     );
@@ -811,7 +812,7 @@ export function HomeScreen(props: HomeScreenProps) {
     return topicsBefore !== undefined || startsNeeds || startsTopics || startsRecent ? (
       <>
         {startsNeeds ? <NeedsYouLabel count={needsCount} /> : null}
-        {startsTopics ? <TopicsLabel /> : null}
+        {startsTopics ? <TopicsLabel onNew={newTopic} /> : null}
         {topicsBefore === undefined ? null : (
           <MajordomeTopicRows rows={topicsBefore} topics={chatTopics} />
         )}
@@ -911,7 +912,7 @@ export function HomeScreen(props: HomeScreenProps) {
           <HomeListTop home={home} />
           <View className="grow items-center justify-center px-8">
             <View className="w-full max-w-[430px]">
-              {offersFirstChat && chatTopics.ready.length > 0 ? (
+              {offersFirstChat && chatTopics.canCreate ? (
                 <MajordomeFirstTopics topics={chatTopics} />
               ) : (
                 <EmptyState

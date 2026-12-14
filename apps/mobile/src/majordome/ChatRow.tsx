@@ -28,6 +28,8 @@ export function ChatListLabel(props: {
   readonly children: string;
   /** In the app's green: the chats that need the owner. */
   readonly accent?: boolean;
+  /** A short action at the end of the line, such as "+ New". */
+  readonly action?: { readonly label: string; readonly hint: string; readonly onPress: () => void };
 }) {
   return (
     <View className="mb-1.5 mt-4 flex-row items-center gap-2.5 px-5">
@@ -41,6 +43,17 @@ export function ChatListLabel(props: {
         {props.children}
       </Text>
       <View className="h-px flex-1 bg-border" />
+      {props.action === undefined ? null : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={props.action.hint}
+          hitSlop={10}
+          onPress={props.action.onPress}
+          className="active:opacity-60"
+        >
+          <Text className="text-xs font-t3-medium text-primary-text">{props.action.label}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -51,8 +64,16 @@ export function RecentChatsLabel() {
 }
 
 /** Over the topics, said only when "Needs you" sits above them. */
-export function TopicsLabel() {
-  return <ChatListLabel>Topics</ChatListLabel>;
+export function TopicsLabel(props: { readonly onNew?: (() => void) | undefined }) {
+  return (
+    <ChatListLabel
+      {...(props.onNew === undefined
+        ? {}
+        : { action: { label: "+ New", hint: "New topic", onPress: props.onNew } })}
+    >
+      Topics
+    </ChatListLabel>
+  );
 }
 
 /** Over the chats that wait for the owner, with how many there are. */

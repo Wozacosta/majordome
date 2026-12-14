@@ -5,6 +5,13 @@ The section for a version is also the text of its release on GitHub.
 
 ## Next
 
+**New**
+
+- **Make a topic of your own on the phone.** Tap **+ New** beside "Topics", or **New topic**
+  under "Add a topic", and give it a name: Majordome finds a folder for its notes, as on the
+  computer, and opens its chat. Starting a new chat offers **New topic** too, and takes what you
+  typed with it.
+
 **Fixed**
 
 - **The phone's camera button says why it can't take a photo.** On Home, while your assistant
@@ -13,6 +20,8 @@ The section for a version is also the text of its release on GitHub.
 
 **Try this**
 
+- On the phone, tap **+ New** beside "Topics", type "Garden plans" and tap **Add**: the topic's
+  chat opens, and its notes folder is on your computer.
 - Turn on airplane mode, open the phone app and tap the camera on Home: it says why it can't
   take a photo.
 

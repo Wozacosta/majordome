@@ -43,6 +43,8 @@ export function useDoneTopicThreadIds(): ReadonlySet<string> {
 
 const NO_ROUTINES: ReadonlyArray<string> = [];
 const NO_READY_TOPICS: ReadonlyArray<MajordomeReadyTopic> = [];
+/** What `busy` holds while a topic the owner named is being made. */
+const NEW_TOPIC = "new-topic";
 
 /**
  * The topics for the Chats list: which ride on a chat's row, which are listed apart, which are
@@ -78,6 +80,9 @@ export function useChatListTopics(
   const openTopic = useAtomCommand(majordomeEnvironment.openTopic);
   const updateTopic = useAtomCommand(majordomeEnvironment.updateTopic, { reportFailure: false });
   const createTopic = useAtomCommand(majordomeEnvironment.createTopic, { reportFailure: false });
+  const suggestTopicFolder = useAtomCommand(majordomeEnvironment.suggestTopicFolder, {
+    reportFailure: false,
+  });
   const removeTopic = useAtomCommand(majordomeEnvironment.removeTopic, { reportFailure: false });
   const deleteTopicWithNotes = useAtomCommand(majordomeEnvironment.deleteTopicWithNotes, {
     reportFailure: false,
@@ -354,6 +359,50 @@ export function useChatListTopics(
     );
   };
 
+  /** A topic the owner names: its notes go where the computer suggests, as on the computer. */
+  const createNamed = async (title: string, carry?: string) => {
+    const name = title.trim();
+    if (vault === null || busy !== null || name === "") return;
+    setBusy(NEW_TOPIC);
+    const projectId = ProjectId.make(vault.projectId);
+    const place = await suggestTopicFolder({
+      environmentId: vault.environmentId,
+      input: { projectId, title: name },
+    });
+    const result =
+      place._tag === "Success"
+        ? await createTopic({
+            environmentId: vault.environmentId,
+            input: {
+              projectId,
+              title: name,
+              folder: place.value.folder,
+              createFolder: !place.value.existing,
+            },
+          })
+        : null;
+    if (result !== null && result._tag === "Success") {
+      void Haptics.selectionAsync();
+      await startNow(result.value.id, false, carry);
+      return;
+    }
+    setBusy(null);
+    Dialog.alert(
+      `Could not add ${name}`,
+      "Check that your computer can be reached, then try again.",
+    );
+  };
+
+  const askNew: ChatTopics["askNew"] = (carry) =>
+    Dialog.prompt({
+      title: "New topic",
+      message: TOPICS_INTRO,
+      placeholder: "Lisbon trip",
+      initialValue: "",
+      confirmText: "Add",
+      onConfirm: (title) => void createNamed(title, carry),
+    });
+
   const setRoutineHidden: ChatTopics["setRoutineHidden"] = (title, hidden) => {
     updateTodayStore((current) => {
       const others = (current.hiddenRoutines ?? []).filter((name) => name !== title);
@@ -378,6 +427,8 @@ export function useChatListTopics(
     finished,
     ready: canCreate ? readyTopics : NO_READY_TOPICS,
     addReady: (ready, opens = false) => void addReady(ready, opens),
+    canCreate,
+    askNew,
     total: topics.length + finished.length,
     busy,
     unfolded,
@@ -524,6 +575,33 @@ export function MajordomeDoneTopics(props: { readonly topics: ChatTopics }) {
 export const TOPICS_INTRO =
   "A topic keeps one ongoing subject in a single chat, with its own notes.";
 
+/** "New topic": asks for a name, then opens the topic's chat. `carry` names a draft it takes. */
+function NewTopicChip(props: { readonly topics: ChatTopics; readonly carry?: string }) {
+  const { topics } = props;
+  if (!topics.canCreate) return null;
+  const making = topics.busy === NEW_TOPIC;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="New topic"
+      accessibilityState={{ busy: making, disabled: topics.busy !== null }}
+      disabled={topics.busy !== null}
+      onPress={() => topics.askNew(props.carry)}
+      className={cn(
+        "min-h-[40px] flex-row items-center gap-2 rounded-full border border-dashed border-border px-3.5 active:opacity-60",
+        topics.busy !== null && !making && "opacity-50",
+      )}
+    >
+      <TopicSymbolView
+        name={making ? "ellipsis" : "plus"}
+        size={15}
+        tintColorClassName="accent-icon-muted"
+      />
+      <Text className="text-[15px] text-foreground">New topic</Text>
+    </Pressable>
+  );
+}
+
 function ReadyTopicChips(props: {
   readonly topics: ChatTopics;
   readonly centered?: boolean;
@@ -533,6 +611,7 @@ function ReadyTopicChips(props: {
   const { topics } = props;
   return (
     <View className={cn("flex-row flex-wrap gap-2", props.centered && "justify-center")}>
+      <NewTopicChip topics={topics} />
       {topics.ready.map((ready) => (
         <Pressable
           key={ready.id}
@@ -582,7 +661,7 @@ export function MajordomeFirstTopics(props: { readonly topics: ChatTopics }) {
 /** Over home's chats while the notes have no topic at all: the ready-made ones, each opening its chat. */
 export function MajordomeHomeFirstTopics(props: { readonly topics: ChatTopics }) {
   const { topics } = props;
-  if (topics.total > 0 || topics.ready.length === 0) return null;
+  if (topics.total > 0 || !topics.canCreate) return null;
   return (
     <View className="gap-2.5 px-5 pb-3">
       <Text className="text-xs font-t3-medium text-foreground-tertiary">Start a topic</Text>
@@ -594,9 +673,13 @@ export function MajordomeHomeFirstTopics(props: { readonly topics: ChatTopics })
 /** Under a new chat's heading: the topics, each taking what was typed into its own conversation. */
 export function MajordomeNewChatTopics(props: { readonly draftKey: string | null }) {
   const topics = useChatListTopics(useThreadShells(), "");
-  if (topics.rows.length === 0) return null;
+  if (topics.rows.length === 0 && !topics.canCreate) return null;
   return (
     <View className="flex-row flex-wrap justify-center gap-2 pt-4">
+      <NewTopicChip
+        topics={topics}
+        {...(props.draftKey === null ? {} : { carry: props.draftKey })}
+      />
       {topics.rows.map((topic) => (
         <Pressable
           key={topic.id}
@@ -627,7 +710,7 @@ export function MajordomeNewChatTopics(props: { readonly draftKey: string | null
 export function MajordomeMoreTopics(props: { readonly topics: ChatTopics }) {
   const { topics } = props;
   const [expanded, setExpanded] = useState(false);
-  if (topics.ready.length === 0) return null;
+  if (!topics.canCreate) return null;
   return (
     <View>
       <RowPressable

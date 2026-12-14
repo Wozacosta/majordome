@@ -27,6 +27,7 @@ import IconMusic from "@tabler/icons-react-native/IconMusic";
 import IconNews from "@tabler/icons-react-native/IconNews";
 import IconPalette from "@tabler/icons-react-native/IconPalette";
 import IconPaw from "@tabler/icons-react-native/IconPaw";
+import IconPlus from "@tabler/icons-react-native/IconPlus";
 import IconPencil from "@tabler/icons-react-native/IconPencil";
 import IconPlane from "@tabler/icons-react-native/IconPlane";
 import IconReceipt from "@tabler/icons-react-native/IconReceipt";
@@ -78,6 +79,7 @@ const ICONS: Partial<Record<SFSymbol, Icon>> = {
   "newspaper.fill": IconNews,
   "wrench.and.screwdriver.fill": IconTool,
   ellipsis: IconDots,
+  plus: IconPlus,
   "arrow.triangle.2.circlepath": IconRefresh,
   "bubble.left.fill": IconMessageCircle,
   "square.and.pencil": IconEdit,
