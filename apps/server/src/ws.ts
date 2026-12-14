@@ -1560,6 +1560,35 @@ export const layerWsRpc = (
       const savedKeys = yield* MajordomeSavedKeys.MajordomeSavedKeys;
       const majordomeApprovals = yield* MajordomeApprovals.MajordomeApprovals;
       const majordomeTopics = yield* MajordomeTopics.MajordomeTopics;
+      /** What each of the notes folder's routines last replied, for its row in a chat list. */
+      // Only the notes folder has routines whose gist the phone shows.
+      const routinePreviews = (projectId: string, isVault: boolean) =>
+        scheduledTasks.list().pipe(
+          Effect.flatMap(({ tasks }) =>
+            Effect.forEach(
+              tasks.flatMap((task) =>
+                isVault &&
+                task.projectId === projectId &&
+                task.schedule.type !== "once" &&
+                task.threadId !== null
+                  ? [task.threadId]
+                  : [],
+              ),
+              (threadId) =>
+                majordomeTopics
+                  .threadPreview(threadId)
+                  .pipe(
+                    Effect.map((preview) =>
+                      preview?.author === "agent" ? [[threadId, preview.text] as const] : [],
+                    ),
+                  ),
+              { concurrency: 4 },
+            ),
+          ),
+          Effect.map((found) => Object.fromEntries(found.flat())),
+          // A list of topics without its routines' gist is still a list of topics.
+          Effect.orElseSucceed(() => ({})),
+        );
       const majordomeNotesMerge = yield* MajordomeNotesMerge.MajordomeNotesMerge;
       const chatSetupContext =
         yield* Effect.context<Effect.Services<ReturnType<typeof drawChatSetup>>>();
@@ -2717,6 +2746,11 @@ export const layerWsRpc = (
         [WS_METHODS.majordomeListTopics]: (input) =>
           Effect.annotateCurrentSpan({ "project.id": input.projectId }).pipe(
             Effect.andThen(majordomeTopics.list(input)),
+            Effect.flatMap((listed) =>
+              routinePreviews(input.projectId, listed.isVault).pipe(
+                Effect.map((routinePreviews) => ({ ...listed, routinePreviews })),
+              ),
+            ),
           ),
         [WS_METHODS.majordomeGetChatKnowledge]: (input) =>
           Effect.annotateCurrentSpan({ "thread.id": input.threadId }).pipe(

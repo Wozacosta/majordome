@@ -12,6 +12,13 @@ The section for a version is also the text of its release on GitHub.
   computer, and opens its chat. Starting a new chat offers **New topic** too, and takes what you
   typed with it.
 
+**Changed**
+
+- **Routines no longer fill "Needs you" on the phone.** A routine's new report is not a request,
+  so it stays in the list without counting; only its OK or its question does. Each routine's row
+  now shows the first line of its latest report instead of "New reply", and a routine that ran on
+  more than one computer shows as one row.
+
 **Fixed**
 
 - **The phone's camera button says why it can't take a photo.** On Home, while your assistant
@@ -22,6 +29,8 @@ The section for a version is also the text of its release on GitHub.
 
 - On the phone, tap **+ New** beside "Topics", type "Garden plans" and tap **Add**: the topic's
   chat opens, and its notes folder is on your computer.
+- After a routine such as a morning brief runs, open the phone app: "Needs you" doesn't count
+  it, and its row shows what it found.
 - Turn on airplane mode, open the phone app and tap the camera on Home: it says why it can't
   take a photo.
 

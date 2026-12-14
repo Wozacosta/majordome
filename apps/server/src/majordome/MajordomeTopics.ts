@@ -27,6 +27,7 @@ import {
   type MajordomeSuggestTopicFolderInput,
   type MajordomeSuggestTopicFolderResult,
   type MajordomeTopic,
+  type MajordomeTopicMessagePreview,
   type MajordomeTopicNotesSummary,
   type MajordomeTopicRefInput,
   MajordomeTopicsError,
@@ -121,6 +122,10 @@ export class MajordomeTopics extends Context.Service<
     readonly chatKnowledge: (
       input: MajordomeChatKnowledgeInput,
     ) => Effect.Effect<MajordomeChatKnowledgeResult>;
+    /** The gist of a chat's latest message, as a topic's row shows it; null when it has none. */
+    readonly threadPreview: (
+      threadId: ThreadId,
+    ) => Effect.Effect<MajordomeTopicMessagePreview | null>;
     readonly create: (
       input: MajordomeCreateTopicInput,
     ) => Effect.Effect<MajordomeTopic, MajordomeTopicsError>;
@@ -1321,6 +1326,7 @@ const make = Effect.gen(function* () {
   return MajordomeTopics.of({
     list,
     chatKnowledge,
+    threadPreview: lastMessagePreview,
     create,
     suggestFolder,
     update,

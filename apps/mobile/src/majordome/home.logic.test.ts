@@ -21,6 +21,12 @@ it("names what a chat wants from the owner, and nothing while it works or is rea
   expect(homeNeed("failed", false)).toBeNull();
 });
 
+it("leaves a routine's new report out of what needs the owner, but not its OK or question", () => {
+  expect(homeNeed("ready", true, true)).toBeNull();
+  expect(homeNeed("approval", false, true)).toBe("approval");
+  expect(homeNeed("input", false, true)).toBe("answer");
+});
+
 it("raises what needs the owner: an OK, then an answer, then a new reply, latest first", () => {
   const rows = [
     { id: "money", need: null, at: "2026-11-28T09:00:00Z" },

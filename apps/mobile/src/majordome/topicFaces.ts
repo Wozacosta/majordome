@@ -85,6 +85,8 @@ export interface ChatTopics {
   readonly toggleSideChats: (topicId: string) => void;
   /** The chats that are a routine's, by thread id, with the routine's name. */
   readonly routineOf: ReadonlyMap<string, string>;
+  /** The gist of each routine's latest reply, by the thread id of the chat it keeps. */
+  readonly routinePreviews: ReadonlyMap<string, string>;
   readonly hiddenRoutines: ReadonlyArray<string>;
   readonly setRoutineHidden: (title: string, hidden: boolean) => void;
   /** Shows the topic's conversation. `carry` names a draft whose words move into it. */

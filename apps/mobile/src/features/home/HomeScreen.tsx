@@ -537,7 +537,11 @@ export function HomeScreen(props: HomeScreenProps) {
             }
             const thread = item.item.thread;
             const status = resolveThreadListV2RowStatus(thread);
-            const need = homeNeed(status, status === "ready" && threadHasUnseenCompletion(thread));
+            const need = homeNeed(
+              status,
+              status === "ready" && threadHasUnseenCompletion(thread),
+              chatTopics.routineOf.has(String(thread.id)),
+            );
             return need === null
               ? null
               : { need, at: resolveThreadActivityTimestamp(thread) ?? thread.createdAt };
@@ -561,6 +565,7 @@ export function HomeScreen(props: HomeScreenProps) {
       : homeNeed(
           needsFirstStatus,
           needsFirstStatus === "ready" && threadHasUnseenCompletion(needsFirstThread),
+          chatTopics.routineOf.has(String(needsFirstThread.id)),
         );
   // Only that first chat's requests are read, to say on its card what is asked.
   const needsFirstRequests = useNeedsCardRequests(
@@ -798,6 +803,9 @@ export function HomeScreen(props: HomeScreenProps) {
                 }
           }
           routineTitle={isMajordome ? chatTopics.routineOf.get(String(thread.id)) : undefined}
+          routinePreview={
+            isMajordome ? chatTopics.routinePreviews.get(String(thread.id)) : undefined
+          }
           onHideRoutine={(title) => chatTopics.setRoutineHidden(title, true)}
           nestedUnderTopic={sideChats?.nested.has(String(thread.id)) === true}
           onStartTopicSideChat={chatTopics.startSideChat}

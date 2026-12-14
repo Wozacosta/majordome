@@ -55,19 +55,21 @@ export function useChatListTopics(
   searchQuery: string,
 ): ChatTopics {
   const store = useAtomValue(todayStoreAtom);
-  const { vault, topics, finished, readyTopics } = useVault(store);
+  const { vault, topics, finished, readyTopics, routinePreviews } = useVault(store);
   const tasks = useEnvironmentQuery(
     vault === null
       ? null
       : serverEnvironment.scheduledTasksLive({ environmentId: vault.environmentId, input: {} }),
   );
+  // Every computer's chats: a routine that ran on another computer before it moved here is still
+  // the same routine, one row with its runs folded under it.
   const routineOf = routineChats(
     tasks.data?.tasks ?? [],
-    threads.flatMap((thread) =>
-      thread.environmentId === vault?.environmentId
-        ? [{ id: String(thread.id), title: thread.title, createdBy: thread.source.createdBy }]
-        : [],
-    ),
+    threads.map((thread) => ({
+      id: String(thread.id),
+      title: thread.title,
+      createdBy: thread.source.createdBy,
+    })),
   );
   // The rows only redraw when which chats are a routine's changes.
   const routineKey = JSON.stringify([...routineOf]);
@@ -434,6 +436,7 @@ export function useChatListTopics(
     unfolded,
     toggleSideChats,
     routineOf: routineOfStable,
+    routinePreviews,
     hiddenRoutines,
     setRoutineHidden,
     rows: topics,

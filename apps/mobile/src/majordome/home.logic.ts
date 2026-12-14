@@ -5,11 +5,18 @@ export type HomeNeed = "approval" | "answer" | "reply";
 
 const NEED_ORDER: Readonly<Record<HomeNeed, number>> = { approval: 0, answer: 1, reply: 2 };
 
-/** What a chat wants from the owner; null when it wants nothing. */
-export function homeNeed(status: ThreadListV2Status, unread: boolean): HomeNeed | null {
+/**
+ * What a chat wants from the owner; null when it wants nothing. A routine's report is not a
+ * request: only its OK or its question is.
+ */
+export function homeNeed(
+  status: ThreadListV2Status,
+  unread: boolean,
+  routine = false,
+): HomeNeed | null {
   if (status === "approval") return "approval";
   if (status === "input" || status === "request") return "answer";
-  return status === "ready" && unread ? "reply" : null;
+  return status === "ready" && unread && !routine ? "reply" : null;
 }
 
 /**

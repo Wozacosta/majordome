@@ -148,6 +148,11 @@ export const MajordomeTopicsResult = Schema.Struct({
   /** This server's conversation behind the Routines screen, once it has been started. */
   routinesThreadId: Schema.optional(Schema.NullOr(ThreadId)),
   /**
+   * The gist of each routine's latest reply, by the thread id of the chat it keeps, so a routine's
+   * row says what it found. Absent from older servers.
+   */
+  routinePreviews: Schema.optional(Schema.Record(Schema.String, Schema.String)),
+  /**
    * This server's Set-up conversation, the one a phone's Settings opens; null until it is started.
    * Absent from servers that cannot open one.
    */

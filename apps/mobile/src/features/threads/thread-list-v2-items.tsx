@@ -851,6 +851,8 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   readonly nestedUnderTopic?: boolean;
   /** Majordome: the routine this chat is a run of. */
   readonly routineTitle?: string | undefined;
+  /** Majordome: the gist of the routine's latest reply, said in place of "New reply". */
+  readonly routinePreview?: string | undefined;
   readonly onHideRoutine?: (title: string) => void;
   readonly onStartTopicSideChat?: (topic: TopicRow) => void;
   readonly onSetTopicFinished?: (topic: TopicRow, finished: boolean) => void;
@@ -962,7 +964,9 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
       ? ({ words: "Back from snooze", tone: "new" } as const)
       : topic
         ? topicLine(topic, statusLine)
-        : (statusLine ?? chatRestLine(thread, props.environmentLabel));
+        : props.routinePreview !== undefined
+          ? topicLine({ preview: props.routinePreview }, statusLine)
+          : (statusLine ?? chatRestLine(thread, props.environmentLabel));
   // Upstream leaves the time off a row that says its status; a chat list always says when.
   const majordomeTime = !isMajordome
     ? null

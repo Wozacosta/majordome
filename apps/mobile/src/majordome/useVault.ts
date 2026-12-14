@@ -30,6 +30,8 @@ export function useVault(store: TodayStore | null): {
   readonly readyTopics: ReadonlyArray<MajordomeReadyTopic>;
   /** Every notes folder the phone could show; more than one where a computer holds several. */
   readonly choices: ReadonlyArray<VaultChoice>;
+  /** The gist of each routine's latest reply, by the thread id of the chat it keeps. */
+  readonly routinePreviews: ReadonlyMap<string, string>;
 } {
   const projects = useProjects().filter((project) => !project.archivedAt && !project.isScratch);
   const key = JSON.stringify(projects.map((project) => [project.environmentId, project.id]));
@@ -73,6 +75,7 @@ export function useVault(store: TodayStore | null): {
   const topics = listed ? topicRows(listed.topics) : null;
   const finishedKey = JSON.stringify(listed ? finishedTopics(listed.topics) : []);
   const readyKey = JSON.stringify(listed?.readyTopics ?? []);
+  const previewsKey = JSON.stringify(listed?.routinePreviews ?? {});
   const foundEnvironmentId = found?.environmentId;
   const foundProjectId = found?.id;
   const topicsKey = topics === null ? null : JSON.stringify(topics);
@@ -109,5 +112,9 @@ export function useVault(store: TodayStore | null): {
     () => JSON.parse(readyKey) as ReadonlyArray<MajordomeReadyTopic>,
     [readyKey],
   );
-  return { vault, topics: shown, finished, readyTopics, choices };
+  const routinePreviews = useMemo(
+    () => new Map(Object.entries(JSON.parse(previewsKey) as Record<string, string>)),
+    [previewsKey],
+  );
+  return { vault, topics: shown, finished, readyTopics, choices, routinePreviews };
 }
