@@ -320,6 +320,8 @@ export class MajordomeTopicsError extends Schema.TaggedError<MajordomeTopicsErro
   "MajordomeTopicsError",
   {
     message: Schema.String,
+    /** Set when this computer's copy of the notes has no topic by that id. */
+    reason: Schema.optional(Schema.Literal("topic-missing")),
     cause: Schema.optional(Schema.Defect()),
   },
 ) {}

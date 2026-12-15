@@ -479,7 +479,12 @@ const make = Effect.gen(function* () {
   ) {
     const topics = yield* provideFs(readVaultTopics(vaultRoot));
     const topic = topics.find((candidate) => candidate.id === topicId);
-    if (topic === undefined) return yield* fail("That topic is no longer in your notes.");
+    if (topic === undefined) {
+      return yield* new MajordomeTopicsError({
+        message: "That topic is no longer in your notes.",
+        reason: "topic-missing",
+      });
+    }
     return { topics, topic };
   });
 

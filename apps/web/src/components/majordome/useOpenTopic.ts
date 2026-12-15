@@ -1,10 +1,17 @@
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
+  type AtomCommandResult,
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import {
+  type EnvironmentId,
+  MajordomeTopicsError,
+  type ProjectId,
+  type ThreadId,
+} from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
+import * as Schema from "effect/Schema";
 
 import { readThreadShell } from "../../state/entities";
 import { majordomeEnvironment } from "../../state/majordome";
@@ -16,6 +23,15 @@ import { isEmptyChat } from "./chats.logic";
 import { conversationHomeRef } from "./conversationHome";
 import { notePendingSideChat } from "./pendingSideChats";
 import type { MajordomeVault, VaultTopic } from "./topics.logic";
+
+const isTopicsError = Schema.is(MajordomeTopicsError);
+
+/** Whether opening failed because that computer's notes have no such topic. */
+function isTopicMissing(result: AtomCommandResult<unknown, unknown>): boolean {
+  if (result._tag !== "Failure" || isAtomCommandInterrupted(result)) return false;
+  const error = squashAtomCommandFailure(result);
+  return isTopicsError(error) && error.reason === "topic-missing";
+}
 
 /**
  * Opens a topic's conversation, starting it the first time, or with `sideChat` starts another chat
@@ -75,10 +91,22 @@ export function useOpenTopic(vault: Pick<MajordomeVault, "environmentId" | "proj
         input: { projectId: vault.projectId, peerOnly: true },
       });
     }
-    const result = await openTopic({
-      environmentId: home.environmentId,
-      input: { projectId: home.projectId, topicId: topic.id, ...(sideChat ? { sideChat } : {}) },
-    });
+    const openOn = (copy: {
+      readonly environmentId: EnvironmentId;
+      readonly projectId: ProjectId;
+    }) =>
+      openTopic({
+        environmentId: copy.environmentId,
+        input: { projectId: copy.projectId, topicId: topic.id, ...(sideChat ? { sideChat } : {}) },
+      });
+    let place: { readonly environmentId: EnvironmentId; readonly projectId: ProjectId } = home;
+    let result = await openOn(home);
+    if (home.environmentId !== vault.environmentId && isTopicMissing(result)) {
+      // The other computer has not heard of the topic, as when the notes are no longer kept in
+      // step: its conversation starts on the copy that has it.
+      place = vault;
+      result = await openOn(vault);
+    }
     if (result._tag === "Failure") {
       if (!isAtomCommandInterrupted(result)) {
         const error = squashAtomCommandFailure(result);
@@ -91,9 +119,9 @@ export function useOpenTopic(vault: Pick<MajordomeVault, "environmentId" | "proj
       return false;
     }
     if (sideChat) {
-      notePendingSideChat({ ...home, topicId: topic.id, threadId: result.value.threadId });
+      notePendingSideChat({ ...place, topicId: topic.id, threadId: result.value.threadId });
     }
-    goToThread(home.environmentId, result.value.threadId);
+    goToThread(place.environmentId, result.value.threadId);
     return true;
   };
 }

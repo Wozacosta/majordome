@@ -3,6 +3,20 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**Fixed**
+
+- **A topic you just made opens, even when your notes aren't kept in step with your Majordome
+  server.** Conversations start on your server, which had never heard of the new topic, so
+  opening it said "That topic is no longer in your notes". Its conversation now starts on the
+  computer that has the topic.
+
+**Try this**
+
+- With your notes not kept in step with your Majordome server, add a topic and open it: its
+  conversation starts on this computer.
+
 ## 0.10.127
 
 **New**

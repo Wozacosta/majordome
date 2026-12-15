@@ -6,6 +6,7 @@ import {
   MAJORDOME_MOVED_MESSAGE_TEXT_MAX,
   MAJORDOME_MOVED_MESSAGES_MAX,
   MajordomeAdoptTopicConversationInput,
+  MajordomeTopicsError,
   type ModelSelection,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2ServerCommand,
@@ -13,6 +14,7 @@ import {
   TextGenerationError,
   ThreadId,
 } from "@t3tools/contracts";
+import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -417,6 +419,21 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("MajordomeTopics"
         "daily is for your daily notes, inbox or files, so it can't be a topic's folder.",
       );
     }),
+  );
+
+  it.effect(
+    "says a topic made on another computer is missing here, so the app opens it there",
+    () =>
+      Effect.gen(function* () {
+        const { service } = yield* setUp();
+        const exit = yield* service
+          .open({ projectId: vaultProject, topicId: "made-elsewhere" })
+          .pipe(Effect.exit);
+        assert.isTrue(Exit.isFailure(exit));
+        const failure = Exit.isFailure(exit) ? Cause.squash(exit.cause) : undefined;
+        assert.instanceOf(failure, MajordomeTopicsError);
+        assert.equal((failure as MajordomeTopicsError).reason, "topic-missing");
+      }),
   );
 
   it.effect("starts a topic's thread the first time it opens and keeps it out of settling", () =>
