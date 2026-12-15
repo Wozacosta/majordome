@@ -225,6 +225,8 @@ it.layer(gateTestLayer)("the runner gate", (it) => {
       yield* fs.makeDirectory(`${vault}/daily`);
       yield* fs.writeFileString(`${vault}/daily/2026-11-15.md`, "- My accountant is Ana");
       yield* commitAll(vault, "Your edits");
+      // The first pass reads the last days' commits, which git dates by the real clock.
+      yield* TestClock.setTime(Number(yield* gitIn(vault, ["log", "-1", "--format=%ct"])) * 1000);
       const { root: elsewhere } = yield* makeVault();
       yield* fs.writeFileString(`${elsewhere}/.majordome/runner`, "env-elsewhere\n");
       yield* fs.writeFileString(`${elsewhere}/note.md`, "- Something new");
