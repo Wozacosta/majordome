@@ -8,7 +8,7 @@ The section for a version is also the text of its release on GitHub.
 **New**
 
 - **Try topics on [majord.me](https://majord.me).** The new landing page lets you
-  explore a day with Majordome using sample notes, without installing the app.
+  switch topics in a sample chat and open Mac screenshots of Topics, Routines and the Library.
 
 **Try this**
 
