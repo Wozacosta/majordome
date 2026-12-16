@@ -6,7 +6,8 @@ your notes, your errands, your reading, your paperwork.
 
 This page lists what is Majordome's own. Keep it current: a change that adds, removes or hides
 something T3 Code does not have gets a line here, in the same commit as its `CHANGELOG.md` entry.
-The landing page and the README show a short version of this list.
+The [landing page demo](https://majord.me/#how) shows how a lunch receipt in Money changes
+the budget in Trips. The README gives a short version of this list.
 
 ## In one table
 

@@ -3,6 +3,17 @@
 Newest first. Each version says what changed and what is worth trying, in the app's own words.
 The section for a version is also the text of its release on GitHub.
 
+## Next
+
+**New**
+
+- **Try topics on [majord.me](https://majord.me).** The new landing page lets you
+  explore a day with Majordome using sample notes, without installing the app.
+
+**Try this**
+
+- Log the lunch receipt in Money, then open Trips to see what’s left for the hotel.
+
 ## 0.10.128
 
 **Fixed**
