@@ -7,6 +7,7 @@ import {
   friendlyDate,
   noteLines,
   noteSections,
+  pickVault,
   toggleTodo,
   topicRows,
   type TodayStore,
@@ -142,6 +143,22 @@ const KEPT: TodayStore = {
   topics: [{ id: "accounting", title: "Accounting", threadId: null, preview: null }],
   hiddenRoutines: ["Morning brief"],
 };
+
+it("keeps the notes folder shown last while its own computer has still to answer", () => {
+  const folder = (environmentId: EnvironmentId) => ({
+    environmentId,
+    projectId: ProjectId.make("notes"),
+    title: "Notes",
+    linked: undefined,
+  });
+  const last = KEPT.vault;
+  // The other computer answered first: its topics must not take the list, then give it back.
+  expect(pickVault([folder(OTHER)], undefined, last, true)).toBeNull();
+  expect(pickVault([folder(OTHER), folder(MAC)], undefined, last, false)).toEqual(folder(MAC));
+  // Its computer is off: the one that answers takes over.
+  expect(pickVault([folder(OTHER)], undefined, last, false)).toEqual(folder(OTHER));
+  expect(pickVault([folder(OTHER)], undefined, null, false)).toEqual(folder(OTHER));
+});
 
 it("forgets the note, topics and waiting lines of a computer the phone no longer has", () => {
   expect(forgetRemovedComputers(KEPT, (id) => id === OTHER)).toEqual({

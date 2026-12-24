@@ -4,23 +4,25 @@ import { AsyncResult } from "effect/reactivity";
 import { useEffect, useMemo } from "react";
 
 import { useProjects } from "../state/entities";
+import { useWorkspaceEnvironments } from "../state/workspace";
 import { vaultBackupStatusesAtom, vaultTopicsAtom } from "./state";
-import { finishedTopics, type FinishedTopic } from "./topic.logic";
+import { finishedTopics } from "./topic.logic";
 import {
   pickVault,
   topicRows,
+  type FinishedTopic,
   type TodayStore,
   type TopicRow,
   type VaultChoice,
 } from "./today.logic";
 import { updateTodayStore } from "./todayStore";
 
-const sameRows = (left: ReadonlyArray<TopicRow>, right: ReadonlyArray<TopicRow>) =>
+const sameRows = <T>(left: ReadonlyArray<T>, right: ReadonlyArray<T>) =>
   JSON.stringify(left) === JSON.stringify(right);
 
 /**
  * The notes folder among the listed projects and its topics, or what this phone last saw of both
- * when the server cannot be reached. Finished topics are only known while it can.
+ * when the server cannot be reached.
  */
 export function useVault(store: TodayStore | null): {
   readonly vault: TodayStore["vault"];
@@ -62,7 +64,22 @@ export function useVault(store: TodayStore | null): {
           : AsyncResult.getOrElse(status, () => null)?.peer != null,
     };
   });
-  const picked = pickVault(choices, store?.chosenVault, store?.vault ?? null);
+  const last = store?.vault ?? null;
+  const lastIndex =
+    last === null
+      ? -1
+      : projects.findIndex(
+          (project) =>
+            project.environmentId === last.environmentId && project.id === last.projectId,
+        );
+  const lastConnection = useWorkspaceEnvironments().find(
+    (environment) => environment.isEnabled && environment.environmentId === last?.environmentId,
+  )?.connectionState;
+  // Only while its computer may still answer: one that is off gives way to the others.
+  const lastPending =
+    results[lastIndex]?._tag === "Initial" &&
+    (lastConnection === "connecting" || lastConnection === "connected");
+  const picked = pickVault(choices, store?.chosenVault, last, lastPending);
   const index =
     picked === null
       ? -1
@@ -73,7 +90,9 @@ export function useVault(store: TodayStore | null): {
   const found = index === -1 ? undefined : projects[index];
   const listed = index === -1 ? null : AsyncResult.getOrElse(results[index]!, () => null);
   const topics = listed ? topicRows(listed.topics) : null;
-  const finishedKey = JSON.stringify(listed ? finishedTopics(listed.topics) : []);
+  const finishedKey = JSON.stringify(
+    listed ? finishedTopics(listed.topics) : (store?.finished ?? []),
+  );
   const readyKey = JSON.stringify(listed?.readyTopics ?? []);
   const previewsKey = JSON.stringify(listed?.routinePreviews ?? {});
   const foundEnvironmentId = found?.environmentId;
@@ -85,18 +104,21 @@ export function useVault(store: TodayStore | null): {
       return;
     }
     const rows = JSON.parse(topicsKey) as ReadonlyArray<TopicRow>;
+    const closed = JSON.parse(finishedKey) as ReadonlyArray<FinishedTopic>;
     updateTodayStore((current) =>
       current.vault?.environmentId === foundEnvironmentId &&
       current.vault.projectId === foundProjectId &&
-      sameRows(current.topics, rows)
+      sameRows(current.topics, rows) &&
+      sameRows(current.finished ?? [], closed)
         ? current
         : {
             ...current,
             vault: { environmentId: foundEnvironmentId, projectId: foundProjectId },
             topics: rows,
+            finished: closed,
           },
     );
-  }, [foundEnvironmentId, foundProjectId, topicsKey]);
+  }, [foundEnvironmentId, foundProjectId, topicsKey, finishedKey]);
   // The same rows by value keep one identity, so the lists drawn from them are not redrawn.
   const shownKey = found && topicsKey !== null ? topicsKey : JSON.stringify(store?.topics ?? []);
   const shown = useMemo(() => JSON.parse(shownKey) as ReadonlyArray<TopicRow>, [shownKey]);

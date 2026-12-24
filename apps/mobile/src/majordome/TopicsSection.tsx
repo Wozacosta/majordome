@@ -28,10 +28,10 @@ import { useAtomCommand } from "../state/use-atom-command";
 import { chatRowLabel, topicLine, topicMenuActions } from "./chat.logic";
 import { ChatListLabel, ChatRowContent, TopicSymbolView } from "./ChatRow";
 import { majordomeEnvironment } from "./state";
-import type { TopicRow } from "./today.logic";
-import { routineChats } from "./routine.logic";
+import type { FinishedTopic, TopicRow } from "./today.logic";
+import { routineChats, routinesKnown } from "./routine.logic";
 import { todayStoreAtom, updateTodayStore } from "./todayStore";
-import { placeTopics, type FinishedTopic } from "./topic.logic";
+import { placeTopics } from "./topic.logic";
 import { TONE_COLORS, TOPIC_SYMBOLS, type ChatTopics } from "./topicFaces";
 import { useVault } from "./useVault";
 
@@ -64,7 +64,7 @@ export function useChatListTopics(
   // Every computer's chats: a routine that ran on another computer before it moved here is still
   // the same routine, one row with its runs folded under it.
   const routineOf = routineChats(
-    tasks.data?.tasks ?? [],
+    routinesKnown(tasks.data?.tasks ?? null, store?.routines),
     threads.map((thread) => ({
       id: String(thread.id),
       title: thread.title,

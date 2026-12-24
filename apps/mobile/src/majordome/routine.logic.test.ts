@@ -8,6 +8,7 @@ import {
   routineHeadline,
   routineRows,
   routinesForDay,
+  routinesKnown,
   routineStatus,
   withRoutineHidden,
   type RoutineRow,
@@ -31,6 +32,31 @@ it("knows a routine's chats: the one it keeps and the earlier runs that carry it
     ["kept", "Tidy my memory"],
     ["old-run", "Tidy my memory"],
   ]);
+});
+
+it("gathers a routine's chats from the phone's copy until the computer lists its routines", () => {
+  const threads = [
+    { id: "kept", title: "Renamed since", createdBy: "agent" },
+    { id: "old-run", title: "Tidy my memory", createdBy: "agent" },
+  ];
+  const tasks = [
+    {
+      id: "tidy",
+      title: "Tidy my memory",
+      threadId: "kept",
+      enabled: true,
+      schedule: { type: "cron" },
+      nextRunAt: null,
+      lastRunAt: null,
+      lastRunStatus: "never",
+    },
+  ];
+  const connected = [...routineChats(routinesKnown(tasks, undefined), threads)];
+  expect(connected).toHaveLength(2);
+  expect([...routineChats(routinesKnown(null, routineRows(tasks)), threads)]).toEqual(connected);
+  // The computer's own list wins, even an empty one.
+  expect(routinesKnown([], routineRows(tasks))).toEqual([]);
+  expect(routinesKnown(null, undefined)).toEqual([]);
 });
 
 it("gathers each routine's chats under its latest run and leaves out hidden routines", () => {

@@ -111,6 +111,7 @@ import { pruneNewTaskBranchCheckouts } from "./features/threads/NewTaskDraftRout
 import { installAppUpdateChecks } from "./features/updates/app-updates";
 
 import { isMajordome } from "./majordome/env";
+import { loadTodayStore, todayStoreAtom } from "./majordome/todayStore";
 import { UpdateReadyNotice } from "./majordome/UpdateReadyNotice";
 import { installTalkShortcut } from "./majordome/voice-mode/talkShortcut";
 import { installFreshStart } from "./majordome/freshInstall";
@@ -223,6 +224,9 @@ function handleNavigationReady(): void {
 
 declare const module: { readonly hot?: FoundationHotModule } | undefined;
 
+// Read now, not when Home mounts: its first frame needs to know where the topics go.
+if (isMajordome) void loadTodayStore();
+
 const appServiceDisposers = [
   installUiRuntimeMemoryWarningGc(),
   subscribeComposerDraftModelReconciliation({
@@ -258,6 +262,7 @@ const SPLASH_WAIT_MS = 1_500;
 function SplashScreenCoordinator() {
   const { isReady } = useAppearancePreferences();
   const shellCachesRead = useAtomValue(shellCachesReadAtom);
+  const topicsCopyRead = useAtomValue(todayStoreAtom, (copy) => copy !== null) || !isMajordome;
   const homeRowsPending = useLaunchSplashHomeRowsPending();
   const [waitEnded, setWaitEnded] = useState(false);
   const hidden = useRef(false);
@@ -273,6 +278,7 @@ function SplashScreenCoordinator() {
     const canHide = splashCanHide({
       preferencesReady: isReady,
       shellCachesRead,
+      topicsCopyRead,
       // Home holds the splash in a layout effect of the commit that gives it rows. That can be
       // this commit, after this render read the store.
       homeRowsPending: homeRowsPending || launchSplashHomeRowsPending(),
@@ -282,7 +288,7 @@ function SplashScreenCoordinator() {
     hidden.current = true;
     settleLaunchSplashHomeRows();
     void SplashScreen.hide();
-  }, [isReady, shellCachesRead, homeRowsPending, waitEnded]);
+  }, [isReady, shellCachesRead, topicsCopyRead, homeRowsPending, waitEnded]);
 
   return null;
 }

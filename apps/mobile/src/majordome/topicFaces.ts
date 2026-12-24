@@ -2,8 +2,7 @@ import type { MajordomeReadyTopic, MajordomeTopicIcon } from "@t3tools/contracts
 import type { TopicTone } from "@t3tools/shared/majordomeTopicIcons";
 import type { SFSymbol } from "expo-symbols";
 
-import type { FinishedTopic } from "./topic.logic";
-import type { TopicRow } from "./today.logic";
+import type { FinishedTopic, TopicRow } from "./today.logic";
 
 /** The desktop's topic icons as the iPhone's own symbols. */
 export const TOPIC_SYMBOLS: Record<MajordomeTopicIcon, SFSymbol> = {

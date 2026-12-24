@@ -1,17 +1,8 @@
 import type { MajordomeTopicIcon } from "@t3tools/contracts";
-import { topicIcon, topicTone, type TopicTone } from "@t3tools/shared/majordomeTopicIcons";
+import { topicIcon, topicTone } from "@t3tools/shared/majordomeTopicIcons";
 
 import { chatMatchesSearch } from "./chat.logic";
-import type { TopicRow } from "./today.logic";
-
-/** A topic marked as finished, as the Chats list offers to bring it back. */
-export interface FinishedTopic {
-  readonly id: string;
-  readonly title: string;
-  readonly threadId: string | null;
-  readonly icon: MajordomeTopicIcon;
-  readonly tone: TopicTone;
-}
+import type { FinishedTopic, TopicRow } from "./today.logic";
 
 /** The finished topics, the one finished last first. */
 export function finishedTopics(

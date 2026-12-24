@@ -5,6 +5,7 @@ import { createLaunchSplashHomeRows, splashCanHide } from "./home-launch-splash"
 const launched = {
   preferencesReady: true,
   shellCachesRead: true,
+  topicsCopyRead: true,
   homeRowsPending: false,
   waitEnded: false,
 };
@@ -23,6 +24,11 @@ it.each([
   {
     name: "waits for the cached shells when Home has no rows yet",
     input: { ...launched, shellCachesRead: false },
+    hides: false,
+  },
+  {
+    name: "waits for the phone's copy of the topics, which says where the chats go",
+    input: { ...launched, topicsCopyRead: false },
     hides: false,
   },
   {

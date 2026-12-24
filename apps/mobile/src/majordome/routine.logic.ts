@@ -40,6 +40,24 @@ export function routineChats(
 }
 
 /**
+ * The routines `routineChats` goes by: the computer's own list, or the phone's copy until it
+ * answers, so a routine's chats are gathered from the first time the list is drawn.
+ */
+export function routinesKnown(
+  tasks: Parameters<typeof routineChats>[0] | null,
+  kept: ReadonlyArray<RoutineRow> | undefined,
+): Parameters<typeof routineChats>[0] {
+  return (
+    tasks ??
+    (kept ?? []).map(({ title, threadId }) => ({
+      title,
+      threadId,
+      schedule: { type: "routine" },
+    }))
+  );
+}
+
+/**
  * The Chats list with a routine's chats gathered: the hidden routines' chats are left out, and of
  * each other routine the first listed chat (its latest run) carries the rest as its fold.
  * `threadIdOf` answers null for a row that stays as it is.

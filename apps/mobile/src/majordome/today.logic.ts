@@ -26,12 +26,23 @@ export interface TodayStore {
   readonly captures: ReadonlyArray<NoteCapture>;
   /** The topics as the server last listed them. */
   readonly topics: ReadonlyArray<TopicRow>;
+  /** The closed topics, whose chats Home leaves out; absent from a copy an older build stored. */
+  readonly finished?: ReadonlyArray<FinishedTopic>;
   /** The routines, by name, whose chats the owner took out of the Chats list. */
   readonly hiddenRoutines?: ReadonlyArray<string>;
   /** The routines as the computer last listed them; absent from a copy an older build stored. */
   readonly routines?: ReadonlyArray<RoutineRow>;
   /** The one-time reminders, kept the same way. */
   readonly reminders?: ReadonlyArray<ReminderRow>;
+}
+
+/** A topic marked as finished, as the Chats list offers to bring it back. */
+export interface FinishedTopic {
+  readonly id: string;
+  readonly title: string;
+  readonly threadId: string | null;
+  readonly icon: MajordomeTopicIcon;
+  readonly tone: TopicTone;
 }
 
 /** One topic as the phone lists it: a conversation with its latest message. */
@@ -90,13 +101,17 @@ const sameVault = (
 
 /**
  * Which notes folder the phone shows: the one the owner picked, else the one kept in step with
- * their computer, else the first. While that is not known yet, the one shown last stays.
+ * their computer, else the first. While that is not known yet, the one shown last stays: null
+ * when its own computer has still to answer (`lastPending`), so the phone's copy of it is shown
+ * rather than the folder of whichever computer answered first.
  */
 export function pickVault(
   vaults: ReadonlyArray<VaultChoice>,
   chosen: TodayStore["chosenVault"],
   lastShown: TodayStore["vault"],
+  lastPending = false,
 ): VaultChoice | null {
+  if (lastPending && !vaults.some((vault) => sameVault(vault, lastShown))) return null;
   const picked = vaults.find((vault) => sameVault(vault, chosen));
   if (picked !== undefined || vaults.length <= 1) return picked ?? vaults[0] ?? null;
   const last = vaults.find((vault) => sameVault(vault, lastShown));

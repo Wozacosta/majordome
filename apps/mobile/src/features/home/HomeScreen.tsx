@@ -9,7 +9,7 @@ import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSi
 import type { ThreadMoveDestination } from "../threads/threadOrder";
 import type { LegendListRef } from "@legendapp/list/react-native";
 import { AnimatedLegendList } from "@legendapp/list/reanimated";
-import { THREAD_LIST_ROW_LAYOUT } from "../threads/threadListAnimations";
+import { THREAD_LIST_ROW_LAYOUT, THREAD_LIST_ROW_NO_LAYOUT } from "../threads/threadListAnimations";
 import {
   type EnvironmentProject,
   type EnvironmentThreadShell,
@@ -190,6 +190,8 @@ const ESTIMATED_THREAD_LIST_V2_ROW_HEIGHT = 72;
 // swipe-row-activation), so render further ahead: a fast fling then reaches
 // rows that are already built instead of rows still being rebuilt.
 const THREAD_LIST_V2_DRAW_DISTANCE = 1_000;
+// How long the rows of a list that just opened may still change place as they are measured.
+const ROWS_MEASURED_MS = 600;
 
 function HomeTopContentSpacer() {
   return <View className="h-4" />;
@@ -325,6 +327,10 @@ export function HomeScreen(props: HomeScreenProps) {
       rows.slice(Math.max(0, state.start - 2), state.end + 3).map((row) => row.key),
     );
   };
+  const [rowsMove, setRowsMove] = useState(false);
+  const rowsMoveTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears the row animation timer on unmount
+  useEffect(() => () => clearTimeout(rowsMoveTimerRef.current), []);
   // Status-bar, accessibility and programmatic scrolls bypass the gate; activate visible rows after settling.
   const activationTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears the row activation timer on unmount
@@ -446,6 +452,15 @@ export function HomeScreen(props: HomeScreenProps) {
   } = listEnvironments;
   const resolveProviderInstance = useThreadRowProviderInstanceResolver(providersByEnvironmentId);
   const pendingOrder = usePendingThreadOrder();
+  // Every Majordome server can mark chats as done and snooze them. Waiting to hear it from each
+  // one would list those chats among the open ones at launch, then take them out.
+  const listedEnvironmentKey = JSON.stringify(
+    props.environments.map((environment) => environment.environmentId),
+  );
+  const listedEnvironmentIds = useMemo(
+    () => new Set(JSON.parse(listedEnvironmentKey) as ReadonlyArray<EnvironmentId>),
+    [listedEnvironmentKey],
+  );
   const {
     layout: threadListV2Layout,
     items: upstreamListItems,
@@ -458,8 +473,8 @@ export function HomeScreen(props: HomeScreenProps) {
     projectRefs: v2ScopedProjectGroup === null ? null : v2ScopedProjectGroup.projectRefs,
     searchQuery: props.searchQuery,
     searchMatches: threadSearchMatchByKey,
-    settlementEnvironmentIds,
-    snoozeEnvironmentIds,
+    settlementEnvironmentIds: isMajordome ? listedEnvironmentIds : settlementEnvironmentIds,
+    snoozeEnvironmentIds: isMajordome ? listedEnvironmentIds : snoozeEnvironmentIds,
     pinReorderEnvironmentIds,
     activeReorderEnvironmentIds,
     queuedThreadKeys,
@@ -867,7 +882,7 @@ export function HomeScreen(props: HomeScreenProps) {
     props.pendingTasks.length > 0 ||
     threadListV2Layout.settledCount > 0;
   // A hidden list gets no layout, so it never reports its rows as laid out.
-  const showsList = !isMajordome || home.showsList;
+  const showsList = !isMajordome || (home.showsList && home.copyRead);
   const hasRowsToLayOut =
     props.visible && showsList && hasAnyThreads && threadListV2Items.length > 0;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- holds the native launch splash, which is outside React, until the rows are gone or this list unmounts; a layout effect runs before the splash hides in this commit
@@ -906,6 +921,9 @@ export function HomeScreen(props: HomeScreenProps) {
     ) : (
       content
     );
+
+  // Drawn before the phone's copy is read, the chats would all move once it is.
+  if (isMajordome && !home.copyRead && home.showsList) return framed(null);
 
   if (isMajordome && !hasAnyThreads) {
     return framed(
@@ -1101,10 +1119,12 @@ export function HomeScreen(props: HomeScreenProps) {
     <SwipeableScrollGateProvider enabled={swipeEnabled} activation={swipeRowActivation}>
       <GestureDetector gesture={homeScrollGesture}>
         <AnimatedLegendList
-          itemLayoutAnimation={THREAD_LIST_ROW_LAYOUT}
+          itemLayoutAnimation={rowsMove ? THREAD_LIST_ROW_LAYOUT : THREAD_LIST_ROW_NO_LAYOUT}
           ref={listRef}
           onLoad={() => {
             settleLaunchSplashHomeRows();
+            clearTimeout(rowsMoveTimerRef.current);
+            rowsMoveTimerRef.current = setTimeout(() => setRowsMove(true), ROWS_MEASURED_MS);
             activateVisibleRows(threadListV2Items);
           }}
           onTouchStart={(event) => trackListTouches(event, true)}
@@ -1142,8 +1162,9 @@ export function HomeScreen(props: HomeScreenProps) {
               {isMajordome && !hasSearchQuery ? (
                 <>
                   {firstRecentKey === null ? unopenedAfter : null}
-                  {chatTopics.total === 0 ? null : <MajordomeMoreTopics topics={chatTopics} />}
                   <MajordomeDoneTopics topics={chatTopics} />
+                  {/* Last: it comes once the computer answers, and must not push anything down. */}
+                  {chatTopics.total === 0 ? null : <MajordomeMoreTopics topics={chatTopics} />}
                 </>
               ) : null}
             </>

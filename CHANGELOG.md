@@ -10,8 +10,17 @@ The section for a version is also the text of its release on GitHub.
 - **Try topics on [majord.me](https://majord.me).** The new landing page lets you
   switch topics in a sample chat and open Mac screenshots of Topics, Routines and the Library.
 
+**Fixed**
+
+- **The phone's list no longer rearranges itself when you open the app.** It was drawn before the
+  app knew your topics and routines, so a routine's chat started under "Needs you" and a closed
+  topic's chat showed for a moment, then everything slid into place. The app now remembers both
+  and opens with every chat where you left it. With two computers, the one that answers first no
+  longer lends the list its topics.
+
 **Try this**
 
+- Close the phone app fully and open it again: the list stays still while it connects.
 - Log the lunch receipt in Money, then open Trips to see what’s left for the hotel.
 
 ## 0.10.128

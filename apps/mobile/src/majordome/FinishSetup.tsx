@@ -42,6 +42,7 @@ import { majordomeEnvironment, vaultTopicsAtom } from "./state";
 export function AssistantSetup(props: {
   readonly environmentId: EnvironmentId;
   readonly onlyWhenNeeded?: boolean;
+  readonly className?: string;
 }) {
   const { environmentId } = props;
   const machine = useMachineName(environmentId);
@@ -55,17 +56,19 @@ export function AssistantSetup(props: {
   if (props.onlyWhenNeeded && !waiting && claudeStep.kind === "idle") return null;
   if (providers == null) {
     return (
-      <Card>
-        <Text textRole="footnote" className="text-foreground-muted">
-          Checking…
-        </Text>
-      </Card>
+      <View className={props.className}>
+        <Card>
+          <Text textRole="footnote" className="text-foreground-muted">
+            Checking…
+          </Text>
+        </Card>
+      </View>
     );
   }
   // A Claude sign-in under way keeps its card when another AI gets ready meanwhile.
   const ais = claudeStep.kind === "idle" ? listedAssistantAis(providers) : assistantAis(providers);
   return (
-    <View className="gap-4">
+    <View className={cn("gap-4", props.className)}>
       {ais.map((ai) =>
         ai.provider.driver === "claudeAgent" ? (
           <ClaudeSignInCard key={ai.provider.instanceId} environmentId={environmentId} />

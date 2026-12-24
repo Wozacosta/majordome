@@ -41,6 +41,8 @@ export interface HomeSetup {
   readonly keep: (words: string) => void;
   /** The chats are what home shows: the notes are known, or nothing is known yet. */
   readonly showsList: boolean;
+  /** The phone's copy of the topics and routines is read, which says where each chat goes. */
+  readonly copyRead: boolean;
 }
 
 /** What home has to work with: the notes folder and its computer, or the one thing missing. */
@@ -58,6 +60,7 @@ export function useHomeSetup(): HomeSetup {
     reconnect,
     keep,
     showsList: setup === "ready" || setup === "starting",
+    copyRead: store !== null,
   };
 }
 
@@ -106,10 +109,9 @@ export function HomeListTop(props: { readonly home: HomeSetup }) {
       </View>
     );
   }
+  // The space around it is its own: left behind here, it would nudge the list on connecting.
   return (
-    <View className="px-5 pb-2">
-      <AssistantSetup environmentId={vault.environmentId} onlyWhenNeeded />
-    </View>
+    <AssistantSetup environmentId={vault.environmentId} onlyWhenNeeded className="px-5 pb-2" />
   );
 }
 
