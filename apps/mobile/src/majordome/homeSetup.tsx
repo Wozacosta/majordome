@@ -13,6 +13,7 @@ import { SymbolView } from "../components/ui/AppSymbol";
 import { hasAccountPublicConfig } from "../features/cloud/publicConfig";
 import { openSettings } from "../features/settings/settings-navigation";
 import { useEnvironmentQuery } from "../state/query";
+import { shellCachesReadAtom } from "../state/shell";
 import { MAJORDOME_USE_COMPUTER } from "./connectWording";
 import { AssistantSetup, FinishSetup } from "./FinishSetup";
 import { HomeAsk, useHomeJournal } from "./homeAsk";
@@ -41,8 +42,30 @@ export interface HomeSetup {
   readonly keep: (words: string) => void;
   /** The chats are what home shows: the notes are known, or nothing is known yet. */
   readonly showsList: boolean;
-  /** The phone's copy of the topics and routines is read, which says where each chat goes. */
-  readonly copyRead: boolean;
+  /** The phone's own copies are read: the chats, and the topics and routines that place them. */
+  readonly copiesRead: boolean;
+}
+
+// The longest home stays empty for the phone's copy of its chats, for one that cannot be read.
+const COPIES_WAIT_MS = 3_000;
+
+/**
+ * True once the phone has read what it kept: drawn earlier, on a slow start, the list would show
+ * the topics alone and then again among the chats. It stays true: a computer added later has a
+ * copy to read too, and must not empty the list.
+ */
+function useCopiesRead(topicsRead: boolean): boolean {
+  const chatsRead = useAtomValue(shellCachesReadAtom);
+  const [waited, setWaited] = useState(false);
+  const [read, setRead] = useState(false);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- starts the limit on how long home waits for the phone's copies
+  useEffect(() => {
+    const timer = setTimeout(() => setWaited(true), COPIES_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  const ready = read || (topicsRead && (chatsRead || waited));
+  if (ready && !read) setRead(true);
+  return ready;
 }
 
 /** What home has to work with: the notes folder and its computer, or the one thing missing. */
@@ -60,7 +83,7 @@ export function useHomeSetup(): HomeSetup {
     reconnect,
     keep,
     showsList: setup === "ready" || setup === "starting",
-    copyRead: store !== null,
+    copiesRead: useCopiesRead(store !== null),
   };
 }
 

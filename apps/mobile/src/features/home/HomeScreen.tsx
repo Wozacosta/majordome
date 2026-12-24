@@ -882,7 +882,7 @@ export function HomeScreen(props: HomeScreenProps) {
     props.pendingTasks.length > 0 ||
     threadListV2Layout.settledCount > 0;
   // A hidden list gets no layout, so it never reports its rows as laid out.
-  const showsList = !isMajordome || (home.showsList && home.copyRead);
+  const showsList = !isMajordome || (home.showsList && home.copiesRead);
   const hasRowsToLayOut =
     props.visible && showsList && hasAnyThreads && threadListV2Items.length > 0;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- holds the native launch splash, which is outside React, until the rows are gone or this list unmounts; a layout effect runs before the splash hides in this commit
@@ -922,8 +922,8 @@ export function HomeScreen(props: HomeScreenProps) {
       content
     );
 
-  // Drawn before the phone's copy is read, the chats would all move once it is.
-  if (isMajordome && !home.copyRead && home.showsList) return framed(null);
+  // Drawn before the phone's copies are read, the chats would all move once they are.
+  if (isMajordome && !home.copiesRead && home.showsList) return framed(null);
 
   if (isMajordome && !hasAnyThreads) {
     return framed(
